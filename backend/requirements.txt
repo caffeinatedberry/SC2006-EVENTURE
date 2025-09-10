@@ -1,0 +1,9 @@
+asgiref==3.9.1
+click==7.1.2
+click-didyoumean==0.3.1
+Django==5.2.5
+djangorestframework==3.16.1
+psycopg==3.2.9
+psycopg-binary==3.2.9
+sqlparse==0.5.3
+typing_extensions==4.15.0

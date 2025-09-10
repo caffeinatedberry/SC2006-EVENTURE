@@ -1,0 +1,48 @@
+services:
+  db:
+    container_name: postgres-db
+    image: postgres:15
+    restart: always
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data/
+    environment:
+      POSTGRES_DB: mydb
+      POSTGRES_USER: myuser
+      POSTGRES_PASSWORD: mypassword
+  backend:
+    container_name: django-backend
+    image: backend_image
+    ports:
+      - '8000:8000'
+    depends_on:
+      - db
+    build:
+      context: ./backend
+    volumes:
+      - ./backend:/app
+    environment:
+      POSTGRES_DB: mydb
+      POSTGRES_USER: myuser
+      POSTGRES_PASSWORD: mypassword
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+  frontend:
+    container_name: nextjs-frontend
+    image: frontend_image
+    ports:
+      - '3000:3000'
+    depends_on:
+      - backend
+    build:
+      context: ./frontend
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    environment:
+      NODE_ENV: development
+    command: npm run dev
+
+volumes:
+  postgres_data:
