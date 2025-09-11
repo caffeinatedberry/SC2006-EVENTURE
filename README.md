@@ -37,7 +37,7 @@ This project is developed as part of the SC2006, Software Engineering, module as
 
 ![Django Badge](https://img.shields.io/badge/Django-092E20?style=for-the-badge&logo=django&labelColor=222222&color=092E20)
 &nbsp;
-![Nextdotjs Badge](https://img.shields.io/badge/nextdotjs-000000?style=for-the-badge&logo=nextdotjs&labelColor=222222)
+![Next.js Badge](https://img.shields.io/badge/next.js-000000?style=for-the-badge&logo=nextdotjs&labelColor=222222)
 &nbsp;
 ![TailwindCSS Badge](https://img.shields.io/badge/tailwindcss-06B6D4?style=for-the-badge&logo=tailwindcss&labelColor=222222)
 &nbsp;
@@ -73,44 +73,95 @@ docker-compose up --build
 
 Note: You can hit the `CTRL + C` keys simultaneously in the terminal to stop the application.
 
-### 3. Run Database Migrations & Create Superuser
+### 3. Run Database Migrations
+
+Apply migrations to set up the database for the first time:
 
 ```shell
 # Run migrations
 docker-compose exec backend python manage.py migrate
-
-# Create superuser
-docker-compose exec backend python manage.py createsuperuser
 ```
 
-### 4. Access the Applications
-- Frontend (*Next.js*): http://localhost:3000/
-- Backend (*Django REST API*): http://localhost:8000/
-- Database (*PostgreSQL*) for pgAdmin: `localhost:5432`
+### 4. Load Initial Data
+
+Populate the database with initial sample data:
+
+```shell
+# Load initial sample data
+docker-compose exec backend python manage.py loaddata sample_data
+```
+
+Upon loading initial data, the **superuser** (*Admin user*) will be created with the following credentials:
+- Username: `admin`
+- Password: `password`
+
+Note: These credentials are for local development and testing only!
+
+### 5. Accessing the Applications
+
+Once all the containers are up and running, you will be able to access the various parts of the application:
+
+- **Frontend (*Next.js*)**: http://localhost:3000/  
+    Runs the client-side application with hot reload enabled for development environment.
+
+- **Backend (*Django REST API*)**: http://localhost:8000/  
+    Main API endpoint of the application.
+
+  - **Django Admin Site**: http://localhost:8000/admin/  
+        Admin interface for us to quickly and easily manage model data (*e.g. add new user, change user's email address*). To log in, use the superuser credentials as detailed above, [here](#4-load-sample-data).
+
+- **Database (*PostgreSQL*) for pgAdmin**: `localhost:5432`  
+    Credentials for establishing a connection are defined in the `docker-compose.yml` file under the `db` service.
 
 ##
 
 ### Useful Commands
 
-#### Makemigrations
+#### Makemigrations (Backend)
 
 To generate new migration files when you edit Django models (*e.g. creating a new model, changing a field*).
 
 ```shell
+# Make migrations
 docker-compose exec backend python manage.py makemigrations
 ```
 
 Note: This command does not actually apply any changes to the actual database, for that, you will have to run the `migrate` command as detailed below.
 
-#### Migrate
+#### Migrate (Backend)
 
 To apply changes defined in the migration files to the database.
 
 ```shell
+# Run migrations
 docker-compose exec backend python manage.py migrate
 ```
 
-Note: Run this command after pulling code that contains new migration files, or after running the above command, `makemigrations`, yourself.
+When to use:
+- after you have pulled code that contains new or update migration files, or 
+- after running the above command, `makemigrations`, yourself to apply your own model changes.
+
+#### Installing New Dependencies (Backend)
+
+1. To install new Python packages inside the Docker container. You would use this instead of `pip install <package-name>`:
+    ```shell
+    docker-compose exec backend pip install <package-name>
+    ```
+
+2. Freeze all currently installed Python packages (*with their exact versions*) in the virtual environment and write them to `requirements.txt`, to ensure that the environment is consistent across everyone's devices:
+    ```shell
+    docker-compose exec backend pip freeze > backend/requirements.txt
+    ```
+
+#### Installing New Dependencies (Frontend)
+
+1. To install new npm packages inside the Docker container. You would use this instead of `npm install <package-name>`:
+    ```shell
+    docker-compose exec frontend npm install <package-name>
+    ```
+
+2. The above command automatically updates the `package.json` and `package-lock.json`. No action required here.
+
 
 ## License
 
