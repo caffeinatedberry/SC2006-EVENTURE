@@ -108,10 +108,60 @@ Once all the containers are up and running, you will be able to access the vario
     Main API endpoint of the application.
 
   - **Django Admin Site**: http://localhost:8000/admin/  
-        Admin interface for us to quickly and easily manage model data (*e.g. add new user, change user's email address*). To log in, use the superuser credentials as detailed above, [here](#4-load-sample-data).
+        Admin interface for us to quickly and easily manage model data (*e.g. add new user, change user's email address*). To log in, use the superuser credentials as detailed above, [here](#4-load-initial-data).
 
 - **Database (*PostgreSQL*) for pgAdmin**: `localhost:5432`  
     Credentials for establishing a connection are defined in the `docker-compose.yml` file under the `db` service.
+
+### 6. Set up development environment
+
+To start development, we will create a dedicated virtual environment on our local machines for this project.
+
+```shell
+cd backend
+python3 -m venv venv
+```
+
+To activate the virtual environment we just created, follow the instructions for your respective operating system.
+
+#### Unix-based Systems (e.g. Linux, macOS)
+
+Use the `source` command:
+
+```shell
+source venv/bin/activate
+```
+
+#### Windows
+
+In Command Prompt (cmd.exe):
+
+```cmd
+venv\Scripts\activate.bat
+```
+
+In PowerShell:
+
+```ps
+venv\Scripts\Activate.ps1
+```
+
+#### (DONT DO THIS YET) Deactivate the Virtual Environment
+
+```shell
+deactivate
+```
+
+### 7. Install Packages in New Virtual Environment
+
+Install all required dependencies to finish setting up our virtual environment.
+
+```shell
+pip install -r requirements.txt
+```
+
+Note: Run the above command everytime a new package is installed, or dependencies have been updated in a new commit.
+
 
 ##
 
