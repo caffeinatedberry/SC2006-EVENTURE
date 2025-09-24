@@ -16,6 +16,7 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
+from django.views.generic.base import RedirectView
 from rest_framework import routers
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,
@@ -27,6 +28,10 @@ from api import views
 
 router = routers.DefaultRouter()
 router.register(r'accounts', views.AccountViewSet)
+router.register(r'users', views.UserViewSet)
+router.register(r'organisers', views.OrganiserViewSet)
+router.register(r'admins', views.AdminViewSet)
+router.register(r'register', views.RegistrationViewSet, basename='register')
 
 urlpatterns = [
     # Automatic URL routing
@@ -39,4 +44,6 @@ urlpatterns = [
     path('api/token/verify/', TokenVerifyView.as_view(), name='token_verify'),
     # Login URLs for the browsable API
     path('auth/', include('rest_framework.urls', namespace='rest_framework')),
+    # Redirect to API root
+    path('', RedirectView.as_view(url="api/")),
 ]

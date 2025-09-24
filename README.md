@@ -123,8 +123,8 @@ Once all the containers are up and running, you will be able to access the vario
 - **Backend (*Django REST API*)**: http://localhost:8000/api/  
     The root API endpoint of the application.
 
-  - **Login**: http://localhost:8000/auth/login/  
-        Authenticate and obtain the JWT access and refresh tokens, along with the User object. To log in, use the superuser credentials as detailed above, [here](#4-load-initial-data).
+  - **Obtain Access Token**: http://localhost:8000/api/token/  
+        Obtain the JWT access and refresh tokens for API authentication. To log in, use the superuser credentials as detailed above, [here](#4-load-initial-data).
 
   - **Django Admin Site**: http://localhost:8000/admin/  
         Admin interface for us to quickly and easily manage model data (*e.g. add new user, change user's email address*). To log in, use the superuser credentials as detailed above, [here](#4-load-initial-data).
