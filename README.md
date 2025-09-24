@@ -7,6 +7,9 @@
 &nbsp;
 [![Sequence Diagrams Badge](https://img.shields.io/badge/Sequence%20Diagrams-FFF6B6?style=for-the-badge&logo=miro&logoSize=auto&labelColor=222222)](https://github.com/softwarelab3/2006-SCSA-100/blob/main/lab2/Sequence_Diagram-AuthFlow.jpg)
 
+👆 Quick links above! 👆
+
+
 <p align="center">
 <a href="#introduction">Introduction</a> &nbsp;&bull;&nbsp;
 <a href="#project-structure">Project Structure</a> &nbsp;&bull;&nbsp;
