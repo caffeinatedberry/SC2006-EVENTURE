@@ -17,6 +17,7 @@ This project is developed as part of the SC2006, Software Engineering, module as
 
 ## Project Structure
 - `lab1`: Stores the deliverables for Lab#1 (*Functional & Non-functional Requirements, Data Dictionary, Use Case Model, and UI mockup*).
+- `lab2`: Stores the deliverables for Lab#2 (*Use Case Model, Class Diagram, Sequence Diagrams, Initial Dialog Map*).
 - `backend`: Django REST API backend files (*includes models, serialisers, views, URL routes, etc*).
 - `frontend`: Next.js web application frontend files (*includes routes/pages, components, styles, etc*).
 
