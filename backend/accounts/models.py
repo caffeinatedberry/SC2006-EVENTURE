@@ -60,6 +60,10 @@ class Account(AbstractUser):
 
     objects = AccountManager() # type: ignore
 
+    class Meta:
+        verbose_name = 'Account'
+        verbose_name_plural = 'Accounts'
+
     def verify_email(self):
         self.email_verified = True
         self.save(update_fields=["email_verified"])
@@ -74,15 +78,27 @@ class Account(AbstractUser):
 
 
 class User(Account):
-    account = models.OneToOneField(Account, on_delete=models.CASCADE, related_name="user_account")
+    account = models.OneToOneField(
+        Account, 
+        on_delete=models.CASCADE, 
+        related_name="user_account"
+    )
     # TODO: saved_event
     # TODO: dismissed_event
 
 
 class Organiser(Account):
-    account = models.OneToOneField(Account, on_delete=models.CASCADE, related_name="organiser_account")
+    account = models.OneToOneField(
+        Account, 
+        on_delete=models.CASCADE, 
+        related_name="organiser_account"
+    )
     # TODO: created_events
 
 
 class Admin(Account):
-    account = models.OneToOneField(Account, on_delete=models.CASCADE, related_name="admin_account")
+    account = models.OneToOneField(
+        Account, 
+        on_delete=models.CASCADE, 
+        related_name="admin_account"
+    )

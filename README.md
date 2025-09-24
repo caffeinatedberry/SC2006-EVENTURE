@@ -120,8 +120,11 @@ Once all the containers are up and running, you will be able to access the vario
 - **Frontend (*Next.js*)**: http://localhost:3000/  
     Runs the client-side application with hot reload enabled for development environment.
 
-- **Backend (*Django REST API*)**: http://localhost:8000/  
-    Main API endpoint of the application.
+- **Backend (*Django REST API*)**: http://localhost:8000/api/  
+    The root API endpoint of the application.
+
+  - **Login**: http://localhost:8000/auth/login/  
+        Authenticate and obtain the JWT access and refresh tokens, along with the User object. To log in, use the superuser credentials as detailed above, [here](#4-load-initial-data).
 
   - **Django Admin Site**: http://localhost:8000/admin/  
         Admin interface for us to quickly and easily manage model data (*e.g. add new user, change user's email address*). To log in, use the superuser credentials as detailed above, [here](#4-load-initial-data).
