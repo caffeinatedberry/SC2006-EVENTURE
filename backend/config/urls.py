@@ -17,26 +17,21 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 from rest_framework import routers
-from rest_framework_simplejwt.views import (
-    TokenObtainPairView,
-    TokenRefreshView,
-    TokenVerifyView,
-)
 from api import views
 
 
 router = routers.DefaultRouter()
-router.register(r'users', views.UserViewSet)
+router.register(r'accounts', views.AccountViewSet)
 
 urlpatterns = [
     # Automatic URL routing
-    path('', include(router.urls)),
+    path('api/', include(router.urls)),
     # Admin site URL
     path('admin/', admin.site.urls),
-    # Simple JWT Routes
-    path('api/token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
-    path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
-    path('api/token/verify/', TokenVerifyView.as_view(), name='token_verify'),
+    # Auth Routes
+    path('auth/', include('dj_rest_auth.urls')),
+    path('auth/account/', include('allauth.urls')),
+    path('auth/registration/', include('dj_rest_auth.registration.urls')),
     # Login URLs for the browsable API
-    # path('api-auth/', include('rest_framework.urls', namespace='rest_framework')),
+    # path('auth/', include('rest_framework.urls', namespace='rest_framework')),
 ]
