@@ -51,11 +51,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'rest_framework.authtoken',
     'rest_framework_simplejwt',
-    'allauth',
-    'allauth.account',
-    'allauth.socialaccount',
-    'dj_rest_auth.registration',
-    # custom applications
+    # our custom applications
     'api',
     'accounts',
 ]
@@ -69,7 +65,6 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'corsheaders.middleware.CorsMiddleware',
-    'allauth.account.middleware.AccountMiddleware',     # account middleware
 ]
 
 ROOT_URLCONF = 'config.urls'
@@ -168,22 +163,11 @@ REST_FRAMEWORK = {
 }
 
 
-# Auth
-# https://docs.allauth.org/en/latest/installation/quickstart.html
+# Authentication settings
 AUTH_USER_MODEL = "accounts.Account"
-SITE_ID = 1     # for allauth to identify site
-ACCOUNT_LOGIN_METHODS = {"email"}
 
 LOGIN_REDIRECT_URL = "/api"
 
 AUTHENTICATION_BACKENDS = [
-    # Needed to login by username in Django admin, regardless of `allauth`
     'django.contrib.auth.backends.ModelBackend',
-    # `allauth` specific authentication methods, such as login by email
-    'allauth.account.auth_backends.AuthenticationBackend',
 ]
-
-REST_AUTH = {
-    'USE_JWT': True,
-    'JWT_AUTH_HTTPONLY': False
-}

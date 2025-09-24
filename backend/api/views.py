@@ -1,5 +1,5 @@
 from django.contrib.auth import get_user_model
-from rest_framework import viewsets
+from rest_framework import permissions, viewsets
 from api.serializers import AccountSerializer
 
 
@@ -8,4 +8,4 @@ class AccountViewSet(viewsets.ModelViewSet):
     Account = get_user_model()
     queryset = Account.objects.all().order_by('-date_joined')
     serializer_class = AccountSerializer
-    # permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated]

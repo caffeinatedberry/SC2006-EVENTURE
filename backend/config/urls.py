@@ -17,6 +17,11 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 from rest_framework import routers
+from rest_framework_simplejwt.views import (
+    TokenObtainPairView,
+    TokenRefreshView,
+    TokenVerifyView,
+)
 from api import views
 
 
@@ -28,10 +33,10 @@ urlpatterns = [
     path('api/', include(router.urls)),
     # Admin site URL
     path('admin/', admin.site.urls),
-    # Auth Routes
-    path('auth/', include('dj_rest_auth.urls')),
-    path('auth/account/', include('allauth.urls')),
-    path('auth/registration/', include('dj_rest_auth.registration.urls')),
+    # JWT routes
+    path('api/token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
+    path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
+    path('api/token/verify/', TokenVerifyView.as_view(), name='token_verify'),
     # Login URLs for the browsable API
-    # path('auth/', include('rest_framework.urls', namespace='rest_framework')),
+    path('auth/', include('rest_framework.urls', namespace='rest_framework')),
 ]
