@@ -3,6 +3,10 @@
 <div align="center">
 <p>NTU AY2025/26 Semester 1 | 2006-SCSA-100 Group Project</p>
 
+[![Class Diagram Badge](https://img.shields.io/badge/Class%20Diagram-F8CECC?style=for-the-badge&logo=diagramsdotnet&logoColor=FFFFFF&logoSize=auto&labelColor=222222)](https://github.com/softwarelab3/2006-SCSA-100/blob/main/lab2/Class_Diagram.png)
+&nbsp;
+[![Sequence Diagrams Badge](https://img.shields.io/badge/Sequence%20Diagrams-FFF6B6?style=for-the-badge&logo=miro&logoSize=auto&labelColor=222222)](https://github.com/softwarelab3/2006-SCSA-100/blob/main/lab2/Sequence_Diagram-AuthFlow.jpg)
+
 <p align="center">
 <a href="#introduction">Introduction</a> &nbsp;&bull;&nbsp;
 <a href="#project-structure">Project Structure</a> &nbsp;&bull;&nbsp;
@@ -36,15 +40,23 @@ This project is developed as part of the SC2006, Software Engineering, module as
 
 ## Tech Stack
 
-![Django Badge](https://img.shields.io/badge/Django-092E20?style=for-the-badge&logo=django&labelColor=222222&color=092E20)
-&nbsp;
+### Containerisation
+
+![Docker Badge](https://img.shields.io/badge/docker-2496ED?style=for-the-badge&logo=docker&labelColor=222222)
+
+### Front-End
 ![Next.js Badge](https://img.shields.io/badge/next.js-000000?style=for-the-badge&logo=nextdotjs&labelColor=222222)
 &nbsp;
 ![TailwindCSS Badge](https://img.shields.io/badge/tailwindcss-06B6D4?style=for-the-badge&logo=tailwindcss&labelColor=222222)
 &nbsp;
+![TypeScript Badge](https://img.shields.io/badge/typescript-3178C6?style=for-the-badge&logo=typescript&labelColor=222222)
+
+### Back-End
+![Django Badge](https://img.shields.io/badge/Django-092E20?style=for-the-badge&logo=django&labelColor=222222&color=092E20)
+&nbsp;
 ![PostgreSQL Badge](https://img.shields.io/badge/postgresql-4169E1?style=for-the-badge&logo=postgresql&labelColor=222222)
 &nbsp;
-![Docker Badge](https://img.shields.io/badge/docker-2496ED?style=for-the-badge&logo=docker&labelColor=222222)
+![Python Badge](https://img.shields.io/badge/python-3776AB?style=for-the-badge&logo=python&labelColor=222222)
 
 
 ## Getting Started
@@ -93,7 +105,7 @@ docker-compose exec backend python manage.py loaddata sample_data
 ```
 
 Upon loading initial data, the **superuser** (*Admin user*) will be created with the following credentials:
-- Username: `admin`
+- Email: `admin@example.com`
 - Password: `password`
 
 Note: These credentials are for local development and testing only!
