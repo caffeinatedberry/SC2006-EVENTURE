@@ -23,15 +23,21 @@ from rest_framework_simplejwt.views import (
     TokenRefreshView,
     TokenVerifyView,
 )
-from api import views
+from accounts.views import (
+    AccountViewSet,
+    UserViewSet,
+    OrganiserViewSet,
+    AdminViewSet,
+    RegistrationViewSet,
+)
 
 
 router = routers.DefaultRouter()
-router.register(r'accounts', views.AccountViewSet)
-router.register(r'users', views.UserViewSet)
-router.register(r'organisers', views.OrganiserViewSet)
-router.register(r'admins', views.AdminViewSet)
-router.register(r'register', views.RegistrationViewSet, basename='register')
+router.register(r'accounts', AccountViewSet)
+router.register(r'users', UserViewSet)
+router.register(r'organisers', OrganiserViewSet)
+router.register(r'admins', AdminViewSet)
+router.register(r'register', RegistrationViewSet, basename='register')
 
 urlpatterns = [
     # Automatic URL routing
