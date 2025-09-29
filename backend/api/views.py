@@ -1,6 +1,7 @@
 from django.contrib.auth import get_user_model
 from rest_framework import permissions, viewsets
 from rest_framework.decorators import action
+from rest_framework.filters import SearchFilter
 from api.serializers import AccountSerializer, RegistrationSerializer
 from accounts.models import User, Organiser, Admin
 
@@ -18,6 +19,8 @@ class AccountViewSet(viewsets.ModelViewSet):
     queryset = Account.objects.all().order_by('-date_joined')
     serializer_class = AccountSerializer
     permission_classes = [permissions.IsAuthenticated]
+    filter_backends = [SearchFilter]
+    search_fields = ['display_name', 'email']
 
 
 class RegistrationViewSet(viewsets.ModelViewSet):
@@ -48,6 +51,8 @@ class UserViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = User.objects.all()
     serializer_class = AccountSerializer
     permission_classes = [permissions.IsAuthenticated]
+    filter_backends = [SearchFilter]
+    search_fields = ['display_name', 'email']
 
 
 class OrganiserViewSet(viewsets.ReadOnlyModelViewSet):
@@ -59,6 +64,8 @@ class OrganiserViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Organiser.objects.all()
     serializer_class = AccountSerializer
     permission_classes = [permissions.IsAuthenticated]
+    filter_backends = [SearchFilter]
+    search_fields = ['display_name', 'email', 'organiser_profile__organisation_name']
 
 
 class AdminViewSet(viewsets.ReadOnlyModelViewSet):
@@ -70,3 +77,5 @@ class AdminViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Admin.objects.all()
     serializer_class = AccountSerializer
     permission_classes = [permissions.IsAuthenticated]
+    filter_backends = [SearchFilter]
+    search_fields = ['display_name', 'email']
