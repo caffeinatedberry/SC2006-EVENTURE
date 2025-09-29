@@ -23,10 +23,22 @@ This project is developed as part of the SC2006, Software Engineering, module as
 
 
 ## Project Structure
-- `lab1`: Stores the deliverables for Lab#1 (*Functional & Non-functional Requirements, Data Dictionary, Use Case Model, and UI mockup*).
-- `lab2`: Stores the deliverables for Lab#2 (*Use Case Model, Class Diagram, Sequence Diagrams, Initial Dialog Map*).
-- `backend`: Django REST API backend files (*includes models, serialisers, views, URL routes, etc*).
-- `frontend`: Next.js web application frontend files (*includes routes/pages, components, styles, etc*).
+- `lab1/`  
+  Stores the deliverables for Lab#1 (*Functional & Non-functional Requirements, Data Dictionary, Use Case Model, and UI mockup*).
+- `lab2/`  
+  Stores the deliverables for Lab#2 (*Use Case Model, Class Diagram, Sequence Diagrams, Initial Dialog Map*).
+- `backend/`  
+  **Django REST API backend files.** Handles server-side logic and database management.
+  - `accounts/` Handles account management and authentication APIs.
+  - `api/` Handles generic application logic and APIs.
+  - `config/` Main Django project configuration and URL routing.
+- `frontend/`  
+  **Next.js web application frontend files.** Handles client-side UI and user interaction.
+  - `src/`
+    - `app/` App router.
+    - `components/` Reusable UI components (*e.g. navigation bar, forms, etc*).
+    - `styles/` Global and component-specific styling.
+  - `public/` Static assets (*e.g. images, icons, etc*).
 
 
 ## Team Members
