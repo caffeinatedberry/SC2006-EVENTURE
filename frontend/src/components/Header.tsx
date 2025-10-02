@@ -28,7 +28,6 @@ export default function Header() {
               alt="Logo"
               className="object-cover aspect-square"
               fill
-              quality={100}
               priority
             />
           </div>
@@ -39,7 +38,7 @@ export default function Header() {
       </div>
       <div className="lg:row-span-1 not-lg:col-span-4 w-full not-lg:text-center">
         <a href="/" className="">Explore</a>
-        <hr className="opacity-100 -mb-1 lg:hidden w-1/3 h-0.5 not-lg:mx-auto border-0 bg-gray-100 dark:bg-gray-700" />
+        <hr className="opacity-100 -mb-1 lg:hidden w-1/3 h-0.5 not-lg:mx-auto border-0 dark:bg-gray-100 bg-gray-700" />
       </div>
       <div className="lg:row-span-1 not-lg:col-span-4 w-full not-lg:text-center opacity-50">
         <a href="/" className="">This Week</a>
@@ -72,7 +71,6 @@ export default function Header() {
             alt="Search icon"
             className="object-cover aspect-square dark:invert invert-0"
             fill
-            quality={100}
             priority
           />
         </div>

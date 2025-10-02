@@ -14,7 +14,6 @@ export default function Footer() {
               alt="Home icon"
               className="object-cover aspect-square dark:invert invert-0"
               fill
-              quality={100}
               priority
             />
           </div>
@@ -30,7 +29,6 @@ export default function Footer() {
               alt="Saved icon"
               className="object-cover aspect-square dark:invert invert-0"
               fill
-              quality={100}
               priority
             />
           </div>
@@ -46,7 +44,6 @@ export default function Footer() {
               alt="Calendar icon"
               className="object-cover aspect-square dark:invert invert-0"
               fill
-              quality={100}
               priority
             />
           </div>
@@ -62,7 +59,6 @@ export default function Footer() {
               alt="Profile icon"
               className="object-cover aspect-square dark:invert invert-0"
               fill
-              quality={100}
               priority
             />
           </div>

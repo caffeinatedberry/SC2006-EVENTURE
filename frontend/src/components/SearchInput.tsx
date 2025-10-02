@@ -185,7 +185,7 @@ export function SearchInput({
     >
       <canvas
         className={cn(
-          "absolute pointer-events-none text-base transform scale-50 top-[20%] left-2 sm:left-8 origin-top-left filter invert dark:invert-0 pr-20",
+          "absolute pointer-events-none text-base transform scale-50 top-[20%] left-12 sm:left-12 origin-top-left filter invert dark:invert-0 pr-20",
           !animating ? "opacity-0" : "opacity-100"
         )}
         ref={canvasRef}
@@ -252,7 +252,6 @@ export function SearchInput({
             alt="Search icon"
             className="object-cover aspect-square dark:invert invert-0"
             fill
-            quality={100}
             priority
           />
         </div>
