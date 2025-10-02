@@ -21,7 +21,7 @@ export default function Header() {
     <div className="grid lg:grid-rows-12 not-lg:grid-cols-12 lg:items-end not-lg:items-center lg:justify-items-start not-lg:justify-items-center lg:p-10 uppercase font-semibold h-full">
       <div className="lg:row-span-1 not-lg:col-span-2 self-center">
         <a href="/" className="lg:grid lg:grid-cols-[auto_1fr]">
-          <div className="relative h-10 w-10 rounded-full bg-white border-4 dark:border-white">
+          <div className="relative h-10 w-10 rounded-full bg-white border-4 border-white">
             <Image 
               id="logo"
               src="/logo.svg"
@@ -70,7 +70,7 @@ export default function Header() {
             id="search"
             src="/search.svg"
             alt="Search icon"
-            className="object-cover aspect-square invert dark:invert-0"
+            className="object-cover aspect-square dark:invert invert-0"
             fill
             quality={100}
             priority

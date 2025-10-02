@@ -12,7 +12,7 @@ export default function Footer() {
               id="home"
               src="/home.svg"
               alt="Home icon"
-              className="object-cover aspect-square invert dark:invert-0"
+              className="object-cover aspect-square dark:invert invert-0"
               fill
               quality={100}
               priority
@@ -28,7 +28,7 @@ export default function Footer() {
               id="saved"
               src="/saved.svg"
               alt="Saved icon"
-              className="object-cover aspect-square invert dark:invert-0"
+              className="object-cover aspect-square dark:invert invert-0"
               fill
               quality={100}
               priority
@@ -44,7 +44,7 @@ export default function Footer() {
               id="calendar"
               src="/calendar.svg"
               alt="Calendar icon"
-              className="object-cover aspect-square invert dark:invert-0"
+              className="object-cover aspect-square dark:invert invert-0"
               fill
               quality={100}
               priority
@@ -60,7 +60,7 @@ export default function Footer() {
               id="profile"
               src="/user.svg"
               alt="Profile icon"
-              className="object-cover aspect-square invert dark:invert-0"
+              className="object-cover aspect-square dark:invert invert-0"
               fill
               quality={100}
               priority

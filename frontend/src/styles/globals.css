@@ -9,19 +9,26 @@
 
 /* GLOBAL STYLING */
 @theme {
-  --color-background: #171717;
-  --color-foreground: #ffffff;
+  --color-foreground: #171717;
+  --color-background: #ffffff;
   --color-primary: #171717;
   --color-secondary: #e7d9d9;
   --color-accent: #3b82f6;
 }
 
 :root {
-  --background: #171717;
-  --foreground: #ffffff;
+  --foreground: #171717;
+  --background: #ffffff;
   --primary: #171717;
   --secondary: #e7d9d9;
   --accent: #3b82f6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --foreground: #ffffff;
+    --background: #171717;
+  }
 }
 
 @theme inline {
@@ -29,16 +36,7 @@
   --color-foreground: var(--foreground);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: var(--foreground);
-    --foreground: var(--background);
-  }
-}
-
 body {
-  background: var(--background);
-  color: var(--foreground);
   font-family: "Outfit", sans-serif;
   font-style: normal;
 }

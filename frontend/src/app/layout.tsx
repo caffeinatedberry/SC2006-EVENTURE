@@ -19,7 +19,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="overflow-x-hidden lg:overflow-x-auto">
-      <body className="antialiased select-none">
+      <body className="antialiased select-none bg-background text-foreground">
         {children}
       </body>
     </html>

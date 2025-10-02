@@ -36,9 +36,10 @@ This project is developed as part of the SC2006, Software Engineering, module as
   **Next.js web application frontend files.** Handles client-side UI and user interaction.
   - `src/`
     - `app/` App router.
-    - `components/` Reusable UI components (*e.g. navigation bar, forms, etc*).
+    - `components/` Reusable UI components (*e.g. header, footer, search input, etc*).
+    - `lib/` Utility functions.
     - `styles/` Global and component-specific styling.
-  - `public/` Static assets (*e.g. images, icons, etc*).
+  - `public/` Static assets (*e.g. images, icons, fonts, etc*).
 
 
 ## Team Members
