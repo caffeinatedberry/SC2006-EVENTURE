@@ -1,26 +1,44 @@
 @import "tailwindcss";
 
+
+/* FONT FAMILY */
+@font-face {
+  font-family: "Outfit";
+  src: url("../../public/fonts/Outfit-VariableFont_wght.ttf");
+}
+
+/* GLOBAL STYLING */
+@theme {
+  --color-background: #171717;
+  --color-foreground: #ffffff;
+  --color-primary: #171717;
+  --color-secondary: #e7d9d9;
+  --color-accent: #3b82f6;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #171717;
+  --foreground: #ffffff;
+  --primary: #171717;
+  --secondary: #e7d9d9;
+  --accent: #3b82f6;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: var(--foreground);
+    --foreground: var(--background);
   }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: "Outfit", sans-serif;
+  font-style: normal;
 }
