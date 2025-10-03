@@ -79,7 +79,7 @@ const Card = ({
     <div>
       <motion.div
         key={id}
-        className="absolute bg-background h-full w-full rounded-3xl p-2 shadow-xl border border-neutral-200 dark:border-white/[0.1]  shadow-black/[0.1] dark:shadow-white/[0.05] flex flex-col justify-between hover:cursor-grab active:cursor-grabbing"
+        className="absolute bg-background h-full w-full rounded-3xl p-2 border border-neutral-200 dark:border-white/[0.1] flex flex-col justify-between hover:cursor-grab active:cursor-grabbing"
         style={{
           transformOrigin: "bottom",
           gridRow: 1,
