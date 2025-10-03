@@ -1,9 +1,9 @@
+import "@/styles/globals.css";
 import type { Metadata, Viewport } from "next";
-import "../styles/globals.css";
 
 export const metadata: Metadata = {
-  title: "Eventure",
-  description: "Discover events easily!",
+  title: "Eventure - Find events easily!",
+  description: "Start your Eventure today!",
 };
 
 export const viewport: Viewport = {
