@@ -284,14 +284,14 @@ const DraggableDrawer = ({
             }}
             className="absolute bottom-0 h-[75vh] w-full overflow-hidden rounded-t-3xl bg-background"
           >
-            <div className="absolute left-0 right-0 top-0 z-10 flex justify-center bg-background p-4">
+            <div className="absolute left-0 right-0 top-0 z-10 flex justify-center bg-background">
               <button
                 onPointerDown={(e) => {
                   controls.start(e);
                 }}
-                className="h-4 w-full cursor-grab active:cursor-grabbing touch-none bg-background"
+                className="h-6 w-full z-10 !cursor-grab active:!cursor-grabbing touch-none opacity-0"
               />
-              <hr className="absolute h-1 w-14 rounded-full bg-foreground opacity-50" />
+              <hr className="absolute top-3 h-1 w-14 rounded-full bg-foreground opacity-50" />
             </div>
             <div className="relative z-0 h-full overflow-y-scroll grid lg:grid-cols-12 p-8 pt-12">
               <div className="lg:col-span-3 not-lg:hidden" />
