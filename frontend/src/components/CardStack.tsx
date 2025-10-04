@@ -259,10 +259,10 @@ const DraggableDrawer = ({
             }}
             dragElastic={{
               top: 0.1,
-              bottom: 0.5,
+              bottom: 1,
             }}
             onDragEnd={() => {
-              if (y.get() >= 100) {
+              if (y.get() >= 150) {
                 handleClose();
               }
             }}
