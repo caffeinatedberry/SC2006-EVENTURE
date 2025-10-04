@@ -2,6 +2,7 @@
 import Image from "next/image";
 import SVG from "@/components/SVG";
 import useMeasure from "react-use-measure";
+import { convertDates } from "@/lib/dateRange";
 import { Dispatch, SetStateAction, useState } from "react";
 import {
   motion,
@@ -15,8 +16,9 @@ type Card = {
   id: number;
   title: string;
   description: string;
+  tags: string[];
   venue: string;
-  dates: string;
+  dates: string[];
   media: string[];
 };
 
@@ -37,6 +39,7 @@ const Card = ({
   id,
   title,
   description,
+  tags,
   venue,
   dates,
   media,
@@ -46,8 +49,9 @@ const Card = ({
   id: number;
   title: string;
   description: string;
+  tags: string[];
   venue: string;
-  dates: string;
+  dates: string[];
   media: string[];
   cards: Card[];
   setCards: Dispatch<SetStateAction<Card[]>>;
@@ -113,22 +117,12 @@ const Card = ({
           {/* Inset shadow if we wish to change to it in the future */}
           {/* <div className="absolute bottom-0 z-20 inset-x-0 h-48 bg-gradient-to-t via-30% from-background dark:from-background via-background dark:via-background to-transparent w-full pointer-events-none text-foreground text-start grid grid-rows-6 px-4" /> */}
         </div>
-        <div className="text-foreground text-start px-2 grid grid-rows-4 not-lg:text-sm mb-8">
-          <p className="font-medium text-2xl row-span-2 self-end truncate">
+        <div className="text-foreground text-start px-2 grid auto-rows-auto not-lg:text-sm mt-2 mb-8">
+          <p className="font-medium text-accent truncate">{convertDates(dates)}</p>
+          <p className="font-medium text-2xl text-foreground self-end truncate">
             {title}
           </p>
-          <div className="inline-flex items-center truncate font-light">
-            <div className="relative h-4 w-4 mr-2">
-              <SVG icon={'pin'} className={"fill-accent"} />
-            </div>
-            <p>{venue}</p>
-          </div>
-          <div className="inline-flex items-center truncate font-light">
-            <div className="relative h-4 w-4 mr-2">
-              <SVG icon={'calendar'} className={"fill-accent"} />
-            </div>
-            <p>{dates}</p>
-          </div>
+          <p className="truncate opacity-50">{venue}</p>
         </div>
         <motion.div
           drag="y"
@@ -140,38 +134,55 @@ const Card = ({
             top: 0,
             bottom: 0,
           }}
-          onDragEnd={() => {setOpen(true)}}
+          onDragEnd={() => {
+            setOpen(true);
+          }}
           onClick={() => setOpen(true)}
           className="absolute left-0 bottom-2 w-full grid grid-row-2 items-center justify-items-center text-sm opacity-50 cursor-grab active:cursor-grabbing touch-none"
         >
           <div className="relative h-4 w-6">
             <SVG icon={"chevron-up"} className={"stroke-foreground"} />
           </div>
-          <u><i>more details</i></u>
+          <u>
+            <i>swipe up for more details</i>
+          </u>
         </motion.div>
       </motion.div>
       {/* Event Details Drawer - Draggable Component */}
       <DraggableDrawer open={open} setOpen={setOpen}>
         <div className="grid auto-rows text-left">
-          <div className="grid auto-rows">
+          <div className="grid auto-rows gap-2">
             <p className="text-3xl font-semibold mb-2">{title}</p>
-            <div className="inline-flex items-center truncate font-light">
-              <div className="relative h-4 w-4 mr-2">
-                <SVG icon={'pin'} className={"fill-accent"} />
+            <div className="inline-flex font-light">
+              <div className="h-4 w-4 mt-1">
+                <SVG icon={"pin"} className={"fill-accent"} />
               </div>
+              <p className="font-medium text-accent mx-2">Venue:</p>
               <p>{venue}</p>
             </div>
-            <div className="inline-flex items-center truncate font-light">
-              <div className="relative h-4 w-4 mr-2">
-                <SVG icon={'calendar'} className={"fill-accent"} />
+            <div className="inline-flex font-light">
+              <div className="relative h-4 w-4 mt-1">
+                <SVG icon={"calendar"} className={"fill-accent"} />
               </div>
-              <p>{dates}</p>
+              <p className="font-medium text-accent mx-2">Dates:</p>
+              <ul className="">
+                {dates.map((date, i) => (
+                  <li key={i}>{ convertDates([date]) }</li>
+                ))}
+              </ul>
             </div>
           </div>
-          <hr className="h-0.5 w-3/4 mx-auto bg-foreground opacity-15 my-4" />
-          <div className="">
-            <p className="text-xl font-semibold pb-2">Description</p>
-            <p className="whitespace-pre-wrap">{ description }</p>
+          <div className="my-8 h-[1px] w-full bg-gradient-to-r from-transparent via-neutral-300 to-transparent dark:via-neutral-700" />
+          <div className="grid auto-rows-auto gap-8">
+            <div className="inline-flex flex-wrap gap-2 font-medium">
+              {tags.map((tag, i) => (
+                <p key={i} className="bg-neutral-300 dark:bg-neutral-600 text-foreground opacity-60 rounded-full px-3 py-1.5 w-fit">#{ tag }</p>
+              ))}
+            </div>
+            <div className="">
+              <p className="text-xl font-semibold pb-2">Description</p>
+              <p className="whitespace-pre-wrap">{description}</p>
+            </div>
           </div>
         </div>
       </DraggableDrawer>
@@ -223,6 +234,7 @@ const DraggableDrawer = ({
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
+          transition={{ duration: 0.125 }}
           onClick={handleClose}
           ref={scope}
           className="fixed inset-0 z-50 bg-neutral-950/70"
@@ -245,7 +257,7 @@ const DraggableDrawer = ({
               bottom: 0,
             }}
             dragElastic={{
-              top: 0,
+              top: 0.1,
               bottom: 0.5,
             }}
             onDragEnd={() => {
@@ -253,7 +265,7 @@ const DraggableDrawer = ({
                 handleClose();
               }
             }}
-            className="absolute bottom-0 h-[75vh] w-full overflow-hidden rounded-t-3xl bg-background"
+            className="absolute -bottom-10 h-[75vh] w-full overflow-hidden rounded-t-3xl bg-background"
           >
             <div className="absolute left-0 right-0 top-0 z-10 flex justify-center bg-background">
               <button
@@ -264,7 +276,7 @@ const DraggableDrawer = ({
               />
               <hr className="absolute top-3 h-1 w-14 rounded-full bg-foreground opacity-50" />
             </div>
-            <div className="relative z-0 h-full overflow-y-scroll grid lg:grid-cols-12 p-8 pt-12">
+            <div className="relative z-0 h-full overflow-y-scroll grid lg:grid-cols-12 p-8 pt-10 pb-20">
               <div className="lg:col-span-3 not-lg:hidden" />
               <div className="lg:col-span-6">{children}</div>
               <div className="lg:col-span-3 not-lg:hidden" />
