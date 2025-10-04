@@ -12,7 +12,7 @@
   --color-foreground: #171717;
   --color-background: #ffffff;
   --color-primary: #171717;
-  --color-secondary: #e7d9d9;
+  --color-secondary: #dedede;
   --color-accent: #858fff;
   --color-destructive: #e7000b;
 }
@@ -21,7 +21,7 @@
   --foreground: #171717;
   --background: #ffffff;
   --primary: #171717;
-  --secondary: #e7d9d9;
+  --secondary: #dedede;
   --accent: #858fff;
   --destructive: #e7000b;
 }

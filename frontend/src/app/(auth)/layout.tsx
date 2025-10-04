@@ -13,13 +13,14 @@ export default function AuthLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const currentPath = "profile";
   return (
     <html lang="en" className="overflow-x-hidden lg:overflow-x-auto">
       <body className="antialiased select-none bg-background text-foreground">
         <main id="feed" className="grid lg:grid-cols-12 not-lg:grid-rows-12 min-h-dvh">
           {/* Desktop-only Header */}
           <div className="lg:col-span-3 not-lg:hidden">
-            <Header />
+            <Header currentPath={currentPath} />
           </div>
           {/* Mobile-only Header */}
           <div className="lg:hidden not-lg:row-span-1 grid grid-cols-6 justify-items-center items-end">

@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import SVG from "@/components/SVG";
 import useMeasure from "react-use-measure";
 import { Dispatch, SetStateAction, useState } from "react";
 import {
@@ -116,27 +117,15 @@ const Card = ({
           <p className="font-medium text-2xl row-span-2 self-end truncate">
             {title}
           </p>
-          <div className="inline-flex items-center truncate">
-            <div className="relative h-4 w-4 mr-1">
-              <Image
-                id={"event" + id + "_location"}
-                src="/pin.svg"
-                alt={"Location icon for event " + id}
-                className="object-cover aspect-square dark:invert invert-0"
-                fill
-              />
+          <div className="inline-flex items-center truncate font-light">
+            <div className="relative h-4 w-4 mr-2">
+              <SVG icon={'pin'} className={"fill-accent"} />
             </div>
             <p>{venue}</p>
           </div>
-          <div className="inline-flex items-center truncate">
-            <div className="relative h-4 w-4 mr-1">
-              <Image
-                id={"event" + id + "_dates"}
-                src="/calendar.svg"
-                alt={"Dates icon for event " + id}
-                className="object-cover aspect-square dark:invert invert-0"
-                fill
-              />
+          <div className="inline-flex items-center truncate font-light">
+            <div className="relative h-4 w-4 mr-2">
+              <SVG icon={'calendar'} className={"fill-accent"} />
             </div>
             <p>{dates}</p>
           </div>
@@ -155,14 +144,8 @@ const Card = ({
           onClick={() => setOpen(true)}
           className="absolute left-0 bottom-2 w-full grid grid-row-2 items-center justify-items-center text-sm opacity-50 cursor-grab active:cursor-grabbing touch-none"
         >
-          <div className="relative h-2 w-6">
-            <Image
-              id={"event" + id + "_details"}
-              src="/chevron-up.svg"
-              alt={"More details icon for event " + id}
-              className="object-cover aspect-square dark:invert invert-0"
-              fill
-            />
+          <div className="relative h-4 w-6">
+            <SVG icon={"chevron-up"} className={"stroke-foreground"} />
           </div>
           <u><i>more details</i></u>
         </motion.div>
@@ -172,27 +155,15 @@ const Card = ({
         <div className="grid auto-rows text-left">
           <div className="grid auto-rows">
             <p className="text-3xl font-semibold mb-2">{title}</p>
-            <div className="inline-flex items-center truncate opacity-50">
-              <div className="relative h-4 w-4 mr-1">
-                <Image
-                  id={"event" + id + "_location"}
-                  src="/pin.svg"
-                  alt={"Location icon for event " + id}
-                  className="object-cover aspect-square dark:invert invert-0"
-                  fill
-                />
+            <div className="inline-flex items-center truncate font-light">
+              <div className="relative h-4 w-4 mr-2">
+                <SVG icon={'pin'} className={"fill-accent"} />
               </div>
               <p>{venue}</p>
             </div>
-            <div className="inline-flex items-center truncate opacity-50">
-              <div className="relative h-4 w-4 mr-1">
-                <Image
-                  id={"event" + id + "_dates"}
-                  src="/calendar.svg"
-                  alt={"Dates icon for event " + id}
-                  className="object-cover aspect-square dark:invert invert-0"
-                  fill
-                />
+            <div className="inline-flex items-center truncate font-light">
+              <div className="relative h-4 w-4 mr-2">
+                <SVG icon={'calendar'} className={"fill-accent"} />
               </div>
               <p>{dates}</p>
             </div>

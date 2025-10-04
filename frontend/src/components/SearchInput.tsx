@@ -1,6 +1,5 @@
 "use client";
-
-import Image from "next/image";
+import SVG from "@/components/SVG";
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
@@ -246,14 +245,7 @@ export function SearchInput({
 
       <div className="absolute inset-0 flex items-center rounded-full pointer-events-none px-4">
         <div className="relative h-6 w-6">
-          <Image 
-            id="search"
-            src="/search.svg"
-            alt="Search icon"
-            className="object-cover aspect-square dark:invert invert-0"
-            fill
-            priority
-          />
+          <SVG icon={"search"} className={"stroke-foreground"} />
         </div>
         <AnimatePresence mode="wait">
           {!value && (
