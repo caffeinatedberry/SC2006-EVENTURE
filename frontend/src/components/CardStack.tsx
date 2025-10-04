@@ -1,6 +1,7 @@
 "use client";
 import Image from "next/image";
 import SVG from "@/components/SVG";
+import { ReadMore } from "@/components/ReadMore";
 import useMeasure from "react-use-measure";
 import { convertDates } from "@/lib/dateRange";
 import { Dispatch, SetStateAction, useState } from "react";
@@ -181,7 +182,7 @@ const Card = ({
             </div>
             <div className="">
               <p className="text-xl font-semibold pb-2">Description</p>
-              <p className="whitespace-pre-wrap">{description}</p>
+              <ReadMore id={"event" + id + "_description"} text={description} />
             </div>
           </div>
         </div>
