@@ -26,7 +26,7 @@ type Card = {
 export const CardStack = ({ items }: { items: Card[] }) => {
   const [cards, setCards] = useState<Card[]>(items);
   return (
-    <div className="relative aspect-[10/16] lg:w-2/3 not-lg:w-11/12 not-lg:max-h-[55rem]">
+    <div className="relative aspect-[9/16] lg:w-3/5 not-lg:w-[88%] not-lg:max-h-[55rem]">
       {[...cards].reverse().map((card) => {
         return (
           <Card key={card.id} cards={cards} setCards={setCards} {...card} />
@@ -66,7 +66,7 @@ const Card = ({
   const isFront = id === cards[0].id;
 
   const rotate = useTransform(() => {
-    const offset = isFront ? 0 : id % 2 ? 3 : -3;
+    const offset = isFront ? 0 : id % 2 ? 2.5 : -2.5;
     return rotateRaw.get() + offset;
   });
 
@@ -85,7 +85,7 @@ const Card = ({
     <div>
       <motion.div
         key={id}
-        className="absolute bg-background h-full w-full rounded-3xl p-2 border border-neutral-200 dark:border-white/[0.1] flex flex-col justify-between hover:cursor-grab active:cursor-grabbing"
+        className="absolute bg-background h-full w-full rounded-3xl p-1.5 border border-neutral-200 dark:border-white/[0.1] flex flex-col justify-between hover:cursor-grab active:cursor-grabbing"
         style={{
           transformOrigin: "bottom",
           gridRow: 1,
@@ -106,7 +106,7 @@ const Card = ({
         }}
         onDragEnd={handleDragEnd}
       >
-        <div className="relative h-full w-full rounded-2xl overflow-hidden">
+        <div className="relative h-full w-full rounded-t-[18px] rounded-b-lg overflow-hidden">
           <Image
             id={"event" + id + "_image"}
             src={media[0]}
@@ -118,7 +118,7 @@ const Card = ({
           {/* Inset shadow if we wish to change to it in the future */}
           {/* <div className="absolute bottom-0 z-20 inset-x-0 h-48 bg-gradient-to-t via-30% from-background dark:from-background via-background dark:via-background to-transparent w-full pointer-events-none text-foreground text-start grid grid-rows-6 px-4" /> */}
         </div>
-        <div className="text-foreground text-start px-2 grid auto-rows-auto not-lg:text-sm mt-2 mb-8">
+        <div className="text-foreground text-start px-2 grid auto-rows-auto not-lg:text-sm my-2">
           <p className="font-medium text-accent truncate">{convertDates(dates)}</p>
           <p className="font-medium text-2xl text-foreground self-end truncate">
             {title}
@@ -139,14 +139,13 @@ const Card = ({
             setOpen(true);
           }}
           onClick={() => setOpen(true)}
-          className="absolute left-0 bottom-2 w-full grid grid-row-2 items-center justify-items-center text-sm opacity-50 cursor-grab active:cursor-grabbing touch-none"
+          className="w-full grid grid-row-2 items-center justify-items-center text-sm cursor-pointer touch-none text-white bg-accent rounded-b-[18px] rounded-t-lg p-2 font-medium active:opacity-75 hover:opacity-75 selection:opacity-75 duration-75"
         >
-          <div className="relative h-4 w-6">
-            <SVG icon={"chevron-up"} className={"stroke-foreground"} />
+          READ MORE
+          {/* <div className="relative h-4 w-6">
+            <SVG icon={"chevron-up"} className={"stroke-background"} />
           </div>
-          <u>
-            <i>swipe up for more details</i>
-          </u>
+          <i>details</i> */}
         </motion.div>
       </motion.div>
       {/* Event Details Drawer - Draggable Component */}
@@ -177,7 +176,7 @@ const Card = ({
           <div className="grid auto-rows-auto gap-8">
             <div className="inline-flex flex-wrap gap-2 font-medium">
               {tags.map((tag, i) => (
-                <p key={i} className="bg-neutral-300 dark:bg-neutral-600 text-foreground opacity-60 rounded-full px-3 py-1.5 w-fit">#{ tag }</p>
+                <p key={i} id={"event" + id + "_tag" + i} className="bg-neutral-300 dark:bg-neutral-600 text-foreground opacity-60 rounded-full px-3 py-1.5 w-fit">#{ tag }</p>
               ))}
             </div>
             <div className="">
@@ -266,7 +265,7 @@ const DraggableDrawer = ({
                 handleClose();
               }
             }}
-            className="absolute -bottom-10 h-[75vh] w-full overflow-hidden rounded-t-3xl bg-background"
+            className="absolute -bottom-10 lg:h-[85vh] not-lg:h-[75vh] w-full overflow-hidden rounded-t-3xl bg-background"
           >
             <div className="absolute left-0 right-0 top-0 z-10 flex justify-center bg-background">
               <button

@@ -10,10 +10,10 @@ export default function Home() {
       <div className="lg:col-span-3 not-lg:row-span-1">
         <Header currentPath={currentPath} />
       </div>
-      <div className="lg:col-span-6 not-lg:row-span-10 text-center self-center">
-      <div className="h-full w-full flex items-center justify-center not-lg:overflow-x-clip">
-        <CardStack items={CARDS} />
-      </div>
+      <div className="lg:col-span-6 not-lg:row-span-10 text-center self-center block h-full">
+        <div className="h-full w-full flex items-center justify-center not-lg:overflow-x-clip">
+          <CardStack items={CARDS} />
+        </div>
       </div>
       <div className="lg:col-span-3 not-lg:row-span-1">
         {/* Footer only visible on mobile */}
