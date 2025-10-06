@@ -1,6 +1,7 @@
 from rest_framework import serializers
 from django.contrib.auth import get_user_model
 from .models import Role, UserProfile, OrganiserProfile
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 
 Account = get_user_model()
@@ -24,9 +25,10 @@ class AccountSerializer(serializers.HyperlinkedModelSerializer):
 
     class Meta:
         model = Account
-        fields = ['id', 'url', 'display_name', 'email', 'date_joined', 'role', 'user_profile', 'organiser_profile']
+        fields = ['id', 'url', 'display_name', 'email',
+                  'date_joined', 'role', 'user_profile', 'organiser_profile']
         read_only_fields = ["id", "email_verified", "date_joined"]
-    
+
     def to_representation(self, instance):
         data = super().to_representation(instance)
         # Remove null profile fields so they dont appear in the JSON
@@ -39,20 +41,45 @@ class AccountSerializer(serializers.HyperlinkedModelSerializer):
 
 
 class RegistrationSerializer(serializers.HyperlinkedModelSerializer):
-    role = serializers.ChoiceField(choices=Account._meta.get_field("role").choices, required=False)
+    role = serializers.ChoiceField(
+        choices=Account._meta.get_field("role").choices, required=False)
 
     class Meta:
         model = Account
         fields = ['url', 'display_name', 'email', 'password', 'role']
 
     def create(self, validated_data):
-        role = validated_data.pop("role", None) or Account._meta.get_field("role").default
+        role = validated_data.pop(
+            "role", None) or Account._meta.get_field("role").default
         if role == Role.ADMIN:
             account = Account.objects.create_superuser(**validated_data)
         else:
-            account = Account.objects.create_account(role=role, **validated_data) # type: ignore
+            account = Account.objects.create_account( # type: ignore
+                role=role, **validated_data)  # type: ignore
             if role == Role.ORGANISER:
                 OrganiserProfile.objects.create(account=account)
             elif role == Role.USER:
                 UserProfile.objects.create(account=account)
         return account
+
+
+class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
+    @classmethod
+    def get_token(cls, user):
+        token = super().get_token(user)
+
+        token['username'] = user.display_name
+
+        return token
+
+    def validate(self, attrs):
+        data = super().validate(attrs)
+        
+        data['account'] = { # type: ignore
+            'id': self.user.id, # type: ignore
+            'email': self.user.email, # type: ignore
+            'display_name': self.user.display_name, # type: ignore
+            'role': self.user.role, # type: ignore
+        }
+
+        return data

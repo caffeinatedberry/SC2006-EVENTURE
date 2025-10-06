@@ -2,8 +2,9 @@ from django.contrib.auth import get_user_model
 from rest_framework import permissions, viewsets
 from rest_framework.decorators import action
 from rest_framework.filters import SearchFilter
-from .serializers import AccountSerializer, RegistrationSerializer
+from .serializers import AccountSerializer, CustomTokenObtainPairSerializer, RegistrationSerializer
 from .models import User, Organiser, Admin
+from rest_framework_simplejwt.views import TokenObtainPairView
 
 
 Account = get_user_model()
@@ -79,3 +80,7 @@ class AdminViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = [permissions.IsAuthenticated]
     filter_backends = [SearchFilter]
     search_fields = ['display_name', 'email']
+
+
+class CustomTokenObtainPairView(TokenObtainPairView):
+    serializer_class = CustomTokenObtainPairSerializer
