@@ -1,3 +1,4 @@
+from datetime import timedelta
 from rest_framework import serializers
 from django.contrib.auth import get_user_model
 from .models import Role, UserProfile, OrganiserProfile
@@ -74,7 +75,8 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
 
     def validate(self, attrs):
         data = super().validate(attrs)
-        
+
+        data['expiresIn'] = timedelta(minutes=60).seconds # type: ignore
         data['account'] = { # type: ignore
             'id': self.user.id, # type: ignore
             'email': self.user.email, # type: ignore

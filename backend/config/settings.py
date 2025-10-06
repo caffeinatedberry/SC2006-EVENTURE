@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 
 from os import getenv
 from pathlib import Path
+from datetime import timedelta
 
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -173,3 +174,10 @@ LOGIN_REDIRECT_URL = "/api"
 AUTHENTICATION_BACKENDS = [
     'django.contrib.auth.backends.ModelBackend',
 ]
+
+SIMPLE_JWT = {
+    # Access tokens expire after 60 minutes
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=60),
+    # Refresh tokens expire after 1 day(s)
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=1),
+}
