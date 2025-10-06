@@ -5,6 +5,9 @@ import { Label } from "@/components/ui/Label";
 import { Input } from "@/components/ui/Input";
 import { useRouter, useSearchParams } from "next/navigation";
 
+// Retrieve Backend API base URL from public environment variable
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
+
 export default function Signup() {
   const router = useRouter();
   const callbackUrl = useSearchParams().get("callback_url");
@@ -45,7 +48,7 @@ export default function Signup() {
 
     // send POST req to backend
     try {
-      const res = await fetch("http://localhost:8000/api/register/", {
+      const res = await fetch(`${API_BASE_URL}/register/`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
