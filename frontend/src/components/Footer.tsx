@@ -7,7 +7,7 @@ export default function Footer() {
   const callback_url: string | null = useSearchParams().get("callback_url");
   const currentPath: string = pathname + "?callback_url=" + callback_url;
 
-  const borderStyle = pathname === "/" ? "" : " border-t border-secondary";
+  const borderStyle = pathname === "/" ? "" : " border-t border-neutral-200 dark:border-white/[0.1]";
 
   return (
     <footer className={"grid lg:grid-rows-12 not-lg:grid-cols-12 items-center lg:justify-items-start not-lg:justify-items-center lg:p-10 uppercase font-semibold text-[8px] fixed inset-x-0 left-0 bottom-0 w-full py-4 bg-background"+borderStyle}>

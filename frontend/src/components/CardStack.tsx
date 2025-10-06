@@ -1,9 +1,10 @@
 "use client";
 import Image from "next/image";
 import SVG from "@/components/SVG";
-import { ReadMore } from "@/components/ReadMore";
 import useMeasure from "react-use-measure";
 import { convertDates } from "@/lib/dateRange";
+import { ReadMore } from "@/components/ReadMore";
+import CloseButton from "@/components/CloseButton";
 import { Dispatch, SetStateAction, useState } from "react";
 import {
   motion,
@@ -117,9 +118,18 @@ const Card = ({
           />
           {/* Inset shadow if we wish to change to it in the future */}
           {/* <div className="absolute bottom-0 z-20 inset-x-0 h-48 bg-gradient-to-t via-30% from-background dark:from-background via-background dark:via-background to-transparent w-full pointer-events-none text-foreground text-start grid grid-rows-6 px-4" /> */}
+          {/* Start Date Container */}
+          <div className="absolute right-0 bg-background p-2 w-16 h-16 overflow-hidden m-2 rounded-xl text-center leading-tight grid items-center justify-items-center border border-neutral-200 dark:border-white/[0.1] uppercase">
+            <p className="text-2xl font-bold">
+              {convertDates([dates[0]], { shortMonth: true }).split(" ")[0]}
+            </p>
+            <p className="text-sm -mt-1.5">
+              {convertDates([dates[0]], { shortMonth: true }).split(" ")[1]}
+            </p>
+          </div>
         </div>
         <div className="text-foreground text-start px-2 grid auto-rows-auto not-lg:text-sm my-2">
-          <p className="font-medium text-accent truncate">{convertDates(dates)}</p>
+          {/* <p className="font-medium text-accent truncate">{convertDates(dates)}</p> */}
           <p className="font-medium text-2xl text-foreground self-end truncate">
             {title}
           </p>
@@ -141,7 +151,7 @@ const Card = ({
           onClick={() => setOpen(true)}
           className="w-full grid grid-row-2 items-center justify-items-center text-sm cursor-pointer touch-none text-white bg-accent rounded-b-[18px] rounded-t-lg p-2 font-medium active:opacity-75 hover:opacity-75 selection:opacity-75 duration-75"
         >
-          READ MORE
+          FIND OUT MORE!
           {/* <div className="relative h-4 w-6">
             <SVG icon={"chevron-up"} className={"stroke-background"} />
           </div>
@@ -167,7 +177,7 @@ const Card = ({
               <p className="font-medium text-accent mx-2">Dates:</p>
               <ul className="">
                 {dates.map((date, i) => (
-                  <li key={i}>{ convertDates([date]) }</li>
+                  <li key={i}>{convertDates([date])}</li>
                 ))}
               </ul>
             </div>
@@ -176,7 +186,13 @@ const Card = ({
           <div className="grid auto-rows-auto gap-8">
             <div className="inline-flex flex-wrap gap-2 font-medium">
               {tags.map((tag, i) => (
-                <p key={i} id={"event" + id + "_tag" + i} className="bg-neutral-300 dark:bg-neutral-600 text-foreground opacity-60 rounded-full px-3 py-1.5 w-fit">#{ tag }</p>
+                <p
+                  key={i}
+                  id={"event" + id + "_tag" + i}
+                  className="bg-neutral-300 dark:bg-neutral-600 text-foreground opacity-60 rounded-full px-3 py-1.5 w-fit"
+                >
+                  #{tag}
+                </p>
               ))}
             </div>
             <div className="">
@@ -239,6 +255,12 @@ const DraggableDrawer = ({
           ref={scope}
           className="fixed inset-0 z-50 bg-neutral-950/70"
         >
+          <div
+            className="absolute left-4 top-4 z-50 cursor-pointer"
+            onClick={handleClose}
+          >
+            <CloseButton />
+          </div>
           <motion.div
             id="drawer"
             ref={drawerRef}
