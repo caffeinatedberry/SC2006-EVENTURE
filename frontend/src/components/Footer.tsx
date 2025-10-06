@@ -1,29 +1,31 @@
 "use client";
 import SVG from "@/components/SVG";
+import { usePathname, useSearchParams } from "next/navigation";
 
-export default function Footer({ currentPath }: { currentPath: string }) {
+export default function Footer() {
+  const pathname: string = usePathname();
+  const callback_url: string | null = useSearchParams().get("callback_url");
+  const currentPath: string = pathname + "?callback_url=" + callback_url;
+
+  const borderStyle = pathname === "/" ? "" : " border-t border-secondary";
+
   return (
-    <div className="grid lg:grid-rows-12 not-lg:grid-cols-12 items-center lg:justify-items-start not-lg:justify-items-center lg:p-10 uppercase font-semibold h-full text-[8px]">
+    <footer className={"grid lg:grid-rows-12 not-lg:grid-cols-12 items-center lg:justify-items-start not-lg:justify-items-center lg:p-10 uppercase font-semibold text-[8px] fixed inset-x-0 left-0 bottom-0 w-full py-4 bg-background"+borderStyle}>
       <div
         className={
-          (currentPath === "home" ? "opacity-100 text-accent" : "opacity-50") +
-          " col-span-3 w-full not-lg:text-center"
+          (pathname === "/" || callback_url === "/"
+            ? "opacity-100 text-accent"
+            : "opacity-50") + " col-span-3 w-full not-lg:text-center"
         }
       >
         <a href="/" className="grid justify-items-center">
           <div className="relative h-6 w-6">
-            {/* <Image
-              id="home"
-              src="/home.svg"
-              alt="Home icon"
-              className="object-cover aspect-square dark:invert invert-0"
-              fill
-              priority
-            /> */}
             <SVG
               icon={"home"}
               className={
-                currentPath === "home" ? "stroke-accent" : "stroke-foreground"
+                pathname === "/" || callback_url === "/"
+                  ? "stroke-accent"
+                  : "stroke-foreground"
               }
             />
           </div>
@@ -32,8 +34,9 @@ export default function Footer({ currentPath }: { currentPath: string }) {
       </div>
       <div
         className={
-          (currentPath === "saved" ? "opacity-100 text-accent" : "opacity-50") +
-          " col-span-3 w-full not-lg:text-center"
+          (currentPath.includes("saved")
+            ? "opacity-100 text-accent"
+            : "opacity-50") + " col-span-3 w-full not-lg:text-center"
         }
       >
         <a href="/saved" className="grid justify-items-center">
@@ -41,7 +44,9 @@ export default function Footer({ currentPath }: { currentPath: string }) {
             <SVG
               icon={"saved"}
               className={
-                currentPath === "saved" ? "fill-accent" : "fill-foreground"
+                currentPath.includes("saved")
+                  ? "fill-accent"
+                  : "fill-foreground"
               }
             />
           </div>
@@ -50,7 +55,7 @@ export default function Footer({ currentPath }: { currentPath: string }) {
       </div>
       <div
         className={
-          (currentPath === "calendar"
+          (currentPath.includes("calendar")
             ? "opacity-100 text-accent"
             : "opacity-50") + " col-span-3 w-full not-lg:text-center"
         }
@@ -60,7 +65,9 @@ export default function Footer({ currentPath }: { currentPath: string }) {
             <SVG
               icon={"calendar"}
               className={
-                currentPath === "calendar" ? "fill-accent" : "fill-foreground"
+                currentPath.includes("calendar")
+                  ? "fill-accent"
+                  : "fill-foreground"
               }
             />
           </div>
@@ -69,7 +76,7 @@ export default function Footer({ currentPath }: { currentPath: string }) {
       </div>
       <div
         className={
-          (currentPath === "profile"
+          (currentPath.includes("profile")
             ? "opacity-100 text-accent"
             : "opacity-50") + " col-span-3 w-full not-lg:text-center"
         }
@@ -79,13 +86,15 @@ export default function Footer({ currentPath }: { currentPath: string }) {
             <SVG
               icon={"user"}
               className={
-                currentPath === "profile" ? "stroke-accent" : "stroke-foreground"
+                currentPath.includes("profile")
+                  ? "stroke-accent"
+                  : "stroke-foreground"
               }
             />
           </div>
           PROFILE
         </a>
       </div>
-    </div>
+    </footer>
   );
 }

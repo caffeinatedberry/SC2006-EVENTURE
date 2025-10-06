@@ -4,11 +4,10 @@ import Header from '@/components/Header';
 import { CardStack } from '@/components/CardStack';
 
 export default function Home() {
-  const currentPath = "home";
   return (
     <main id="feed" className="grid lg:grid-cols-12 not-lg:grid-rows-12 min-h-dvh">
       <div className="lg:col-span-3 not-lg:row-span-1">
-        <Header currentPath={currentPath} />
+        <Header />
       </div>
       <div className="lg:col-span-6 not-lg:row-span-10 text-center self-center block h-full">
         <div className="h-full w-full flex items-center justify-center not-lg:overflow-x-clip">
@@ -18,7 +17,7 @@ export default function Home() {
       <div className="lg:col-span-3 not-lg:row-span-1">
         {/* Footer only visible on mobile */}
         <div className="lg:hidden w-full h-full">
-          <Footer currentPath='home' />
+          <Footer />
         </div>
       </div>
     </main>
@@ -26,7 +25,7 @@ export default function Home() {
 }
 
 // Dummy data for testing only
-const CARDS = [
+export const CARDS = [
   {
     id: 0,
     title: "Halloween Horror Nights 13",

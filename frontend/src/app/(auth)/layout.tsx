@@ -13,15 +13,14 @@ export default function AuthLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const currentPath = "profile";
   return (
-    <main id="auth" className="grid lg:grid-cols-12 not-lg:grid-rows-12 min-h-dvh">
+    <main id="auth" className="grid lg:grid-cols-12 not-lg:grid-rows-[auto] min-h-dvh">
       {/* Desktop-only Header */}
-      <div className="lg:col-span-3 not-lg:hidden">
-        <Header currentPath={currentPath} />
+      <div className="lg:col-span-3 not-lg:hidden max-h-dvh sticky top-0">
+        <Header />
       </div>
       {/* Mobile-only Header */}
-      <div className="lg:hidden not-lg:row-span-1 grid grid-cols-6 justify-items-center items-end">
+      <div className="lg:hidden not-lg:row-span-1 grid grid-cols-6 justify-items-center items-center content-baseline py-4">
         <BackButton />
         <a href="/" className="grid grid-cols-[auto_1fr] col-span-4">
           <div className="relative h-10 w-10 rounded-full bg-white border-4 border-white">

@@ -26,7 +26,7 @@ type Card = {
 export const CardStack = ({ items }: { items: Card[] }) => {
   const [cards, setCards] = useState<Card[]>(items);
   return (
-    <div className="relative aspect-[9/16] lg:w-3/5 not-lg:w-[88%] not-lg:max-h-[55rem]">
+    <div className="relative aspect-[9/16] lg:w-3/5 not-lg:w-[88%] not-lg:max-h-[55rem] z-10">
       {[...cards].reverse().map((card) => {
         return (
           <Card key={card.id} cards={cards} setCards={setCards} {...card} />

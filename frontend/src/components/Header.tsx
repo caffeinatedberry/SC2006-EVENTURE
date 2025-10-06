@@ -2,8 +2,13 @@
 import Image from "next/image";
 import SVG from "@/components/SVG";
 import { SearchInput } from "@/components/SearchInput";
+import { usePathname, useSearchParams } from "next/navigation";
 
-export default function Header({ currentPath }: { currentPath: string }) {
+export default function Header() {
+  const pathname: string = usePathname();
+  const callback_url: string | null = useSearchParams().get("callback_url");
+  const currentPath: string = pathname + "?callback_url=" + callback_url;
+
   const placeholders = ["Search", "Looking for something?", "Type here"];
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     console.log(e.target.value);
@@ -34,7 +39,9 @@ export default function Header({ currentPath }: { currentPath: string }) {
       </div>
       <div
         className={
-          (currentPath === "home" ? "opacity-100" : "opacity-50") +
+          (pathname === "/" || callback_url === "/"
+            ? "opacity-100"
+            : "opacity-50") +
           " lg:row-span-1 not-lg:col-span-4 w-full not-lg:text-center"
         }
       >
@@ -45,7 +52,7 @@ export default function Header({ currentPath }: { currentPath: string }) {
       </div>
       <div
         className={
-          (currentPath === "this_week" ? "opacity-100" : "opacity-50") +
+          (currentPath.includes("this_week") ? "opacity-100" : "opacity-50") +
           " lg:row-span-1 not-lg:col-span-4 w-full not-lg:text-center"
         }
       >
@@ -56,7 +63,7 @@ export default function Header({ currentPath }: { currentPath: string }) {
       {/* Desktop-only Navigation */}
       <div
         className={
-          (currentPath === "saved" ? "opacity-100" : "opacity-50") +
+          (currentPath.includes("saved") ? "opacity-100" : "opacity-50") +
           " lg:row-span-1 not-lg:hidden w-full not-lg:text-center"
         }
       >
@@ -66,7 +73,7 @@ export default function Header({ currentPath }: { currentPath: string }) {
       </div>
       <div
         className={
-          (currentPath === "calendar" ? "opacity-100" : "opacity-50") +
+          (currentPath.includes("calendar") ? "opacity-100" : "opacity-50") +
           " lg:row-span-1 not-lg:hidden w-full not-lg:text-center"
         }
       >
@@ -76,7 +83,7 @@ export default function Header({ currentPath }: { currentPath: string }) {
       </div>
       <div
         className={
-          (currentPath === "profile" ? "opacity-100" : "opacity-50") +
+          (currentPath.includes("profile") ? "opacity-100" : "opacity-50") +
           " lg:row-span-1 not-lg:hidden w-full not-lg:text-center"
         }
       >
