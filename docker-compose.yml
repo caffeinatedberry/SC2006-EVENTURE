@@ -42,7 +42,10 @@ services:
       - /app/node_modules
     environment:
       NODE_ENV: development
+      NEXTAUTH_SECRET: FKKbE54xytGK6hQdOkTK/XpH/Nlglkt9FC8mm/0qcHE=
+      NEXTAUTH_URL: http://localhost:3000
       NEXT_PUBLIC_API_URL: http://localhost:8000/api
+      NEXT_PUBLIC_API_BASE_URL: http://django-backend:8000/api
     command: npm run dev
 
 volumes:

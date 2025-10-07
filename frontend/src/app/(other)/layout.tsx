@@ -32,7 +32,7 @@ export default function ProfileLayout({
           </div>
         </a>
       </div>
-      <div className="lg:col-span-6 not-lg:row-span-10 text-center self-start py-8 overflow-y-auto">
+      <div className="lg:col-span-6 not-lg:row-span-10 text-center self-start py-12 not-lg:pt-4 not-lg:pb-20 h-full">
         {children}
       </div>
       <div className="lg:col-span-3 not-lg:row-span-1">

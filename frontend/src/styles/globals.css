@@ -14,7 +14,7 @@
   --color-primary: #171717;
   --color-secondary: #dedede;
   --color-accent: #858fff;
-  --color-destructive: #e7000b;
+  --color-destructive: #ff6467;
 }
 
 :root {
@@ -23,7 +23,7 @@
   --primary: #171717;
   --secondary: #dedede;
   --accent: #858fff;
-  --destructive: #e7000b;
+  --destructive: #ff6467;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -32,7 +32,6 @@
     --background: #171717;
     --color-foreground: #ffffff;
     --color-background: #171717;
-    --color-destructive: #ff6467;
   }
 }
 

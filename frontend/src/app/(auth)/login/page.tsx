@@ -1,22 +1,22 @@
 "use client";
 import { cn } from "@/lib/utils";
 import React, { useState } from "react";
+import { signIn } from "next-auth/react";
 import { Label } from "@/components/ui/Label";
 import { Input } from "@/components/ui/Input";
 import { useRouter, useSearchParams } from "next/navigation";
 
-// Retrieve Backend API base URL from public environment variable
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
-
 export default function Login() {
   const router = useRouter();
   const callbackUrl = useSearchParams().get("callback_url");
+  const [loading, setLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [nonFieldError, setNonFieldError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     console.log("Form submitted");
     e.preventDefault();
+    setLoading(true);
     setNonFieldError(null);
 
     // retrieve form input data values
@@ -24,25 +24,18 @@ export default function Login() {
     const email = String(formData.get("email") ?? "").trim();
     const password = String(formData.get("password") ?? "");
 
-    // payload to send backend
-    const payload = {
-      email,
-      password,
-    };
-
     setIsSubmitting(true);
 
     // send POST req to backend
     try {
-      const res = await fetch(`${API_BASE_URL}/register/`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-        // credentials: "include",
+      const res = await signIn("credentials", {
+        email,
+        password,
+        redirect: false,
       });
 
-      if (!res.ok) {
-        setNonFieldError("Login failed! Please try again.");
+      if (res?.error) {
+        setNonFieldError("Invalid credentials! Please try again.");
         setIsSubmitting(false);
         return;
       }
@@ -54,6 +47,7 @@ export default function Login() {
       setNonFieldError("Network error. Please try again.");
       setIsSubmitting(false);
     } finally {
+      setLoading(false);
       setIsSubmitting(false);
     }
   };
@@ -91,33 +85,26 @@ export default function Login() {
         <p className="mb-4 text-sm text-destructive">{nonFieldError}&nbsp;</p>
 
         <button
-          className="group/btn relative block h-10 w-full rounded-md bg-accent font-medium text-white shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:shadow-[0px_1px_0px_0px_#27272a_inset,0px_-1px_0px_0px_#27272a_inset]"
+          className="group/btn relative block h-10 w-full rounded-md bg-accent font-medium text-white duration-150 hover:opacity-75 selection:opacity-75 active:opacity-75 shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:shadow-[0px_1px_0px_0px_#27272a_inset,0px_-1px_0px_0px_#27272a_inset]"
           type="submit"
           disabled={isSubmitting}
         >
           {isSubmitting ? "Logging in..." : "Log in →"}
-          <BottomGradient />
         </button>
       </form>
       <div className="my-8 h-[1px] w-full bg-gradient-to-r from-transparent via-neutral-300 to-transparent dark:via-neutral-700" />
       <p className="">
         Don't have an account with us?{" "}
-        <a href={ callbackUrl ? "/signup?callback_url="+callbackUrl : "/signup"} className="underline font-semibold text-accent">
+        <a
+          href={callbackUrl ? "/signup?callback_url=" + callbackUrl : "/signup"}
+          className="underline font-semibold text-accent"
+        >
           Sign up here
         </a>
       </p>
     </div>
   );
 }
-
-const BottomGradient = () => {
-  return (
-    <>
-      <span className="absolute inset-x-0 -bottom-px block h-px w-full bg-gradient-to-r from-transparent via-cyan-500 to-transparent opacity-0 transition duration-500 group-hover/btn:opacity-100" />
-      <span className="absolute inset-x-10 -bottom-px mx-auto block h-px w-1/2 bg-gradient-to-r from-transparent via-indigo-500 to-transparent opacity-0 blur-sm transition duration-500 group-hover/btn:opacity-100" />
-    </>
-  );
-};
 
 const LabelInputContainer = ({
   children,

@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import AuthGuard from "@/components/auth/AuthGuard";
 
 export const metadata: Metadata = {
   title: "Profile - Eventure",
@@ -9,5 +10,5 @@ export default function ProfileLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  return <>{children}</>;
+  return <AuthGuard>{children}</AuthGuard>;
 }

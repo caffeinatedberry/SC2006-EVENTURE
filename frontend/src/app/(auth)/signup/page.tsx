@@ -141,18 +141,20 @@ export default function Signup() {
         <p className="mb-4 text-sm text-destructive">{nonFieldError}&nbsp;</p>
 
         <button
-          className="group/btn relative block h-10 w-full rounded-md bg-accent font-medium text-white shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:shadow-[0px_1px_0px_0px_#27272a_inset,0px_-1px_0px_0px_#27272a_inset]"
+          className="group/btn relative block h-10 w-full rounded-md bg-accent font-medium text-white duration-150 hover:opacity-75 selection:opacity-75 active:opacity-75 shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:shadow-[0px_1px_0px_0px_#27272a_inset,0px_-1px_0px_0px_#27272a_inset]"
           type="submit"
           disabled={isSubmitting}
         >
           {isSubmitting ? "Signing up..." : "Sign up →"}
-          <BottomGradient />
         </button>
       </form>
       <div className="my-8 h-[1px] w-full bg-gradient-to-r from-transparent via-neutral-300 to-transparent dark:via-neutral-700" />
       <p className="">
         Already have an account?{" "}
-        <a href={ callbackUrl ? "/login?callback_url="+callbackUrl : "/login"} className="underline font-semibold text-accent">
+        <a
+          href={callbackUrl ? "/login?callback_url=" + callbackUrl : "/login"}
+          className="underline font-semibold text-accent"
+        >
           Log in here
         </a>
       </p>
@@ -167,15 +169,6 @@ const FieldErrors = ({ errors }: { errors: string[] }) => (
     ))}
   </ul>
 );
-
-const BottomGradient = () => {
-  return (
-    <>
-      <span className="absolute inset-x-0 -bottom-px block h-px w-full bg-gradient-to-r from-transparent via-cyan-500 to-transparent opacity-0 transition duration-500 group-hover/btn:opacity-100" />
-      <span className="absolute inset-x-10 -bottom-px mx-auto block h-px w-1/2 bg-gradient-to-r from-transparent via-indigo-500 to-transparent opacity-0 blur-sm transition duration-500 group-hover/btn:opacity-100" />
-    </>
-  );
-};
 
 const LabelInputContainer = ({
   children,
