@@ -128,6 +128,8 @@ export const authOptions: AuthOptions = {
       session.user.display_name = token.display_name;
       session.user.role = token.role;
       session.expires = token.accessTokenExpires;
+      session.accessToken = token.accessToken;
+      session.error = token.error;
 
       return session;
     },
