@@ -59,6 +59,7 @@ const Card = ({
   setCards: Dispatch<SetStateAction<Card[]>>;
 }) => {
   const [open, setOpen] = useState(false);
+  const cardDragControls = useDragControls();
   // Swipe interaction
   const x = useMotionValue(0);
   const opacity = useTransform(x, [-150, 0, 150], [0, 1, 0]);
@@ -99,22 +100,28 @@ const Card = ({
             ? "0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)"
             : undefined,
           scale: isFront ? 1 : 0.95,
+          touchAction: "pan-y",  
         }}
         drag="x"
+        dragControls={cardDragControls}             // ← 2) hook controls to parent
+        dragListener={false}
         dragConstraints={{
           left: 0,
           right: 0,
         }}
         onDragEnd={handleDragEnd}
       >
-        <div className="relative h-full w-full rounded-t-[18px] rounded-b-lg overflow-hidden">
+        <div className="relative h-full w-full rounded-t-[18px] rounded-b-lg overflow-hidden"
+        onPointerDown={(e) => cardDragControls.start(e)}>
           <Image
             id={"event" + id + "_image"}
             src={media[0]}
             alt="Card Image"
-            className="object-cover"
+            className="object-cover select-none"
             fill
             priority
+            draggable={false}                                 // ← 4) disable native drag
+            onDragStart={(e) => e.preventDefault()}
           />
           {/* Inset shadow if we wish to change to it in the future */}
           {/* <div className="absolute bottom-0 z-20 inset-x-0 h-48 bg-gradient-to-t via-30% from-background dark:from-background via-background dark:via-background to-transparent w-full pointer-events-none text-foreground text-start grid grid-rows-6 px-4" /> */}
