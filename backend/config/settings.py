@@ -58,6 +58,7 @@ INSTALLED_APPS = [
     # our custom applications
     'api',
     'accounts',
+    'event',
 ]
 
 MIDDLEWARE = [

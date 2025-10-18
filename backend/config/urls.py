@@ -17,7 +17,7 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 from django.views.generic.base import RedirectView
-from rest_framework import routers
+from rest_framework.routers import DefaultRouter
 from rest_framework_simplejwt.views import (
     TokenRefreshView,
     TokenVerifyView,
@@ -30,14 +30,24 @@ from accounts.views import (
     AdminViewSet,
     RegistrationViewSet,
 )
+from event.views import (
+    TagViewSet,
+    VenueViewSet,
+    EventMediaViewSet,
+    EventViewSet
+)
 
 
-router = routers.DefaultRouter()
+router = DefaultRouter()
 router.register(r'accounts', AccountViewSet)
 router.register(r'users', UserViewSet)
 router.register(r'organisers', OrganiserViewSet)
 router.register(r'admins', AdminViewSet)
 router.register(r'register', RegistrationViewSet, basename='register')
+router.register(r'tag', TagViewSet)
+router.register(r'venue', VenueViewSet)
+router.register(r'media', EventMediaViewSet)
+router.register(r'events', EventViewSet)
 
 urlpatterns = [
     # Automatic URL routing
