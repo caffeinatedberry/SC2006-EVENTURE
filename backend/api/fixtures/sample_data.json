@@ -4,7 +4,7 @@
   "pk": 1,
   "fields": {
     "password": "pbkdf2_sha256$1000000$BEUBeKtqnTP2UMMDy8qKRM$RCEV4MbedvrZl3b0pSx7lkYWI9B7C//Fsk9Wpxnw+Vc=",
-    "last_login": null,
+    "last_login": "2025-10-17T17:39:16.968Z",
     "is_superuser": true,
     "display_name": "admin",
     "email": "admin@example.com",
@@ -18,6 +18,269 @@
     "date_joined": "2025-09-24T14:30:25.634Z",
     "groups": [],
     "user_permissions": []
+  }
+},
+{
+  "model": "accounts.account",
+  "pk": 2,
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$KfOowIU6NT3AJ4JVFFPmXs$vWEzAi2sM8uKo55/SjgnQrFZN8o2HaFHS85udLPH+A4=",
+    "last_login": "2025-09-24T14:47:20.135Z",
+    "is_superuser": false,
+    "display_name": "org1",
+    "email": "org1@example.com",
+    "first_name": "",
+    "last_name": "",
+    "avatar": "",
+    "role": "O",
+    "email_verified": false,
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2025-09-24T14:46:55.949Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.organiserprofile",
+  "pk": 1,
+  "fields": {
+    "account": 2,
+    "organisation_name": "TicketMaster"
+  }
+},
+{
+  "model": "event.tag",
+  "pk": 1,
+  "fields": {
+    "slug": "entertainment",
+    "display_name": "entertainment"
+  }
+},
+{
+  "model": "event.tag",
+  "pk": 2,
+  "fields": {
+    "slug": "seasonal",
+    "display_name": "seasonal"
+  }
+},
+{
+  "model": "event.tag",
+  "pk": 3,
+  "fields": {
+    "slug": "halloween",
+    "display_name": "halloween"
+  }
+},
+{
+  "model": "event.tag",
+  "pk": 4,
+  "fields": {
+    "slug": "social",
+    "display_name": "social"
+  }
+},
+{
+  "model": "event.tag",
+  "pk": 5,
+  "fields": {
+    "slug": "horror",
+    "display_name": "horror"
+  }
+},
+{
+  "model": "event.tag",
+  "pk": 6,
+  "fields": {
+    "slug": "in_person",
+    "display_name": "in_person"
+  }
+},
+{
+  "model": "event.tag",
+  "pk": 7,
+  "fields": {
+    "slug": "outdoor",
+    "display_name": "outdoor"
+  }
+},
+{
+  "model": "event.tag",
+  "pk": 8,
+  "fields": {
+    "slug": "concert",
+    "display_name": "concert"
+  }
+},
+{
+  "model": "event.tag",
+  "pk": 9,
+  "fields": {
+    "slug": "indoor",
+    "display_name": "indoor"
+  }
+},
+{
+  "model": "event.tag",
+  "pk": 10,
+  "fields": {
+    "slug": "market",
+    "display_name": "market"
+  }
+},
+{
+  "model": "event.tag",
+  "pk": 11,
+  "fields": {
+    "slug": "festive",
+    "display_name": "festive"
+  }
+},
+{
+  "model": "event.tag",
+  "pk": 12,
+  "fields": {
+    "slug": "christmas",
+    "display_name": "christmas"
+  }
+},
+{
+  "model": "event.venue",
+  "pk": 1,
+  "fields": {
+    "name": "Universal Studios Singapore, Sentosa Gateway",
+    "address": "8 Sentosa Gateway, 098269",
+    "lat": "1.254020",
+    "lng": "103.823810",
+    "type": "OUTDOOR"
+  }
+},
+{
+  "model": "event.venue",
+  "pk": 2,
+  "fields": {
+    "name": "National Stadium",
+    "address": "1 Stadium Drive Singapore, 397629",
+    "lat": "1.304010",
+    "lng": "103.874840",
+    "type": "INDOOR"
+  }
+},
+{
+  "model": "event.venue",
+  "pk": 3,
+  "fields": {
+    "name": "The Cube, Asia Square",
+    "address": "12 Marina View, Singapore 018961",
+    "lat": "1.278500",
+    "lng": "103.850800",
+    "type": "INDOOR"
+  }
+},
+{
+  "model": "event.event",
+  "pk": 1,
+  "fields": {
+    "title": "Halloween Horror Nights 13",
+    "description": "This year’s Halloween special unfolds in three thrilling chapters, each more terrifying and unforgettable than the last. Dare to see if you survive the night!",
+    "venue": "Universal Studios Singapore, Sentosa Gateway",
+    "dates": "2025-10-09,2025-10-10,2025-10-11,2025-10-16,2025-10-17,, 2025-10-18,2025-10-19,2025-10-23,2025-10-24,2025-10-25,2025-10-26,2025-10-30,2025-10-31,2025-11-01",
+    "price_type": "P",
+    "status": "ONGOING",
+    "ticket_url": "https://www.klook.com/en-SG/activity/5877-universal-studios-singapore-halloween-horror-nights-ticket/?clickId=cc45db8562",
+    "organiser": 2,
+    "created_at": "2025-10-17T16:06:18.981Z",
+    "updated_at": "2025-10-17T16:11:42.855Z",
+    "published_at": "2025-10-01T00:00:00Z",
+    "tags": [
+      1,
+      3,
+      5,
+      6,
+      7,
+      2,
+      4
+    ]
+  }
+},
+{
+  "model": "event.event",
+  "pk": 2,
+  "fields": {
+    "title": "BLACKPINK World Tour, Singapore",
+    "description": "Global icons BLACKPINK announced the highly anticipated Asia leg of their WORLD TOUR <DEADLINE>, set to launch this fall. Promoted by Live Nation, the newly added dates kick off Saturday, October 18 in Kaohsiung at Kaohsiung National Stadium and include multi-night runs in Bangkok, Jakarta, Manila, and Singapore, before concluding with back-to-back shows at Kai Tak Stadium in Hong Kong in January 2026.\\n\\nThe Asia leg follows BLACKPINK’s stadium tour across North America, Europe, and the UK this summer. The WORLD TOUR <DEADLINE> marks the group’s first headline trek since their historic Born Pink World Tour (2022–2023), which became the highest-grossing tour by a girl group and drew over 1.8 million fans worldwide. With their powerful live shows and record-breaking milestones, BLACKPINK continues to redefine what global success looks like in pop. The group also remains the most-subscribed artist on YouTube, with over 98.8 million subscribers.",
+    "venue": "National Stadium",
+    "dates": "2025-11-29,2025-11-30",
+    "price_type": "P",
+    "status": "UPCOMING",
+    "ticket_url": "https://ticketmaster.sg/activity/detail/25sg_blackpink",
+    "organiser": null,
+    "created_at": "2025-10-17T16:11:31.510Z",
+    "updated_at": "2025-10-17T16:11:31.511Z",
+    "published_at": "2025-10-17T00:00:00Z",
+    "tags": [
+      8,
+      1,
+      9,
+      6,
+      4
+    ]
+  }
+},
+{
+  "model": "event.event",
+  "pk": 3,
+  "fields": {
+    "title": "The Christmas Atelier 2025",
+    "description": "Step into Singapore’s favourite holiday market - The Christmas Atelier, curated by The Atelier & Co. This highly anticipated annual event brings together over 100 artisanal brands, offering the finest in fashion, beauty, lifestyle, home, and gourmet delights. Prepare for a day of exquisite shopping, immersive experiences, and festive photo opportunities, all set within a magical Christmas wonderland brought to life by The Floral Atelier’s signature large-scale styling artistry.\\n\\nThis year’s decorative theme for The Christmas Atelier is Candy Emporium. Asia Square will be transformed into a whimsical wonderland filled with vibrant colours, decadent treats, and irresistible holiday charm. The Christmas Atelier is more than a fair - it’s the ultimate celebration of the art of giving. Whether you’re looking for the perfect gift, an afternoon of festive indulgence, or simply to immerse yourself in the season’s magic, this is the event to mark on your calendar.\\n\\nDon’t miss the chance to experience Singapore’s most anticipated holiday market. Join us at The Christmas Atelier and make this festive season truly unforgettable. 🎄🛍️🎁✨",
+    "venue": "The Cube, Asia Square",
+    "dates": "2025-11-27,2025-11-28,2025-11-29,2025-11-30",
+    "price_type": "F",
+    "status": "UPCOMING",
+    "ticket_url": "https://www.klook.com/en-SG/activity/175740-the-christmas-atelier-2025/?clickId=26a3816738",
+    "organiser": 2,
+    "created_at": "2025-10-17T16:15:17.028Z",
+    "updated_at": "2025-10-17T16:16:09.816Z",
+    "published_at": "2025-10-17T00:00:00Z",
+    "tags": [
+      12,
+      11,
+      9,
+      6,
+      10,
+      2
+    ]
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 1,
+  "fields": {
+    "event": 1,
+    "url": "https://media.universalparksusa.com/wp-content/uploads/2025/08/Chainsaw-Man-The-Chaos-key-art-HHN-at-USH-2025.jpg",
+    "alt_text": "Chainsaw Man at Halloween Horror Nights 2025",
+    "sort_order": 0
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 2,
+  "fields": {
+    "event": 2,
+    "url": "https://res.klook.com/image/upload/v1749625194/dbdfb6buwsnxhvernffx.jpg",
+    "alt_text": "BLACKPINK World Tour Singapore",
+    "sort_order": 0
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 3,
+  "fields": {
+    "event": 3,
+    "url": "https://res.klook.com/image/upload/TCA_KV_for_Klook_Splash_Ad_-_800x1066_jsusdw.webp",
+    "alt_text": "The Christmas Atelier 2025 on Klook",
+    "sort_order": 0
   }
 }
 ]
