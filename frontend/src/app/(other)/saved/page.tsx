@@ -1,7 +1,10 @@
 "use client";
-import { useState } from "react";
-import { CARDS } from "@/app/page";
+import { useEffect, useState } from "react";
+import { EventApiResponse } from "@/app/page";
 import { convertDates } from "@/lib/dateRange";
+import { Loader } from "@/components/ui/Loader";
+
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
 type Card = {
   id: number;
@@ -14,16 +17,53 @@ type Card = {
 };
 
 export default function Timeline() {
-  const [cards, setCards] = useState<Card[]>(CARDS);
+  const [cards, setCards] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchEvents() {
+      try {
+        const res = await fetch(`${API_BASE_URL}/events/`, {
+          next: { revalidate: 60 }, // optional caching hint
+        });
+        const data = await res.json();
+
+        // convert backend data into CardStack’s format
+        const formatted = data.results.map((event: EventApiResponse) => ({
+          id: event.id,
+          title: event.title,
+          description: event.description,
+          tags: event.tags,
+          venue: event.venue,
+          dates: event.dates.split(",").filter(Boolean),
+          media: event.media.map((m) => m.url),
+        }));
+
+        setCards(formatted);
+      } catch (err) {
+        console.error("Failed to fetch events:", err);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchEvents();
+  }, []);
   return (
     <div className="px-4 text-left">
-      <ol className="relative border-s border-gray-200 dark:border-gray-700">
-        { [...cards].map((card) => {
-          return (
-            <Card key={card.id} {...card} />
-          )
-        }) }
-      </ol>
+      {loading ? (
+        <div className="h-full flex justify-center items-center">
+          <Loader />
+        </div>
+      ) : (
+        <ol className="relative border-s border-gray-200 dark:border-gray-700">
+          { [...cards].map((card) => {
+            return (
+              <Card key={card.id} {...card} />
+            )
+          }) }
+        </ol>
+      )}
     </div>
   );
 }

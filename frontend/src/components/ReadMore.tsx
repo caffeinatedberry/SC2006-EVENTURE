@@ -8,7 +8,9 @@ interface ReadMoreProps {
 
 export const ReadMore = ({ id, text, wordLimit = 48 }: ReadMoreProps) => {
   const [isExpanded, setIsExpanded] = useState(false);
-  const splitText = text.split(" ");
+  // need to normalise /n now that we are pulling from API
+  const normalized = text.replace(/\\n/g, "\n");
+  const splitText = normalized.split(" ");
   const exceedLimit = splitText.length > wordLimit;
   const beginText = exceedLimit
     ? splitText.slice(0, wordLimit - 1).join(" ")

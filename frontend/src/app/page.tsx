@@ -1,17 +1,73 @@
 "use client";
-import Footer from '@/components/Footer';
-import Header from '@/components/Header';
-import { CardStack } from '@/components/CardStack';
+import Footer from "@/components/Footer";
+import Header from "@/components/Header";
+import { CardStack } from "@/components/CardStack";
+import { useState, useEffect } from "react";
+import { Loader } from "@/components/ui/Loader";
+
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
+
+export type EventApiResponse = {
+  id: number;
+  title: string;
+  description: string;
+  tags: string[];
+  venue: string;
+  dates: string; // comma-separated string from backend
+  media: { id: number; url: string; alt_text: string }[];
+};
 
 export default function Home() {
+  const [cards, setCards] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchEvents() {
+      try {
+        const res = await fetch(`${API_BASE_URL}/events/`, {
+          next: { revalidate: 60 }, // optional caching hint
+        });
+        const data = await res.json();
+
+        // convert backend data into CardStack’s format
+        const formatted = data.results.map((event: EventApiResponse) => ({
+          id: event.id,
+          title: event.title,
+          description: event.description,
+          tags: event.tags,
+          venue: event.venue,
+          dates: event.dates.split(",").filter(Boolean),
+          media: event.media.map((m) => m.url),
+        }));
+
+        setCards(formatted);
+      } catch (err) {
+        console.error("Failed to fetch events:", err);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchEvents();
+  }, []);
+
   return (
-    <main id="feed" className="grid lg:grid-cols-12 not-lg:grid-rows-12 min-h-dvh">
+    <main
+      id="feed"
+      className="grid lg:grid-cols-12 not-lg:grid-rows-12 min-h-dvh"
+    >
       <div className="lg:col-span-3 not-lg:row-span-1">
         <Header />
       </div>
       <div className="lg:col-span-6 not-lg:row-span-10 text-center self-center block h-full">
         <div className="h-full w-full flex items-center justify-center not-lg:overflow-x-clip">
-          <CardStack items={CARDS} />
+          {loading ? (
+            <div className="h-full flex justify-center items-center">
+              <Loader />
+            </div>
+          ) : (
+            <CardStack items={cards} />
+          )}
         </div>
       </div>
       <div className="lg:col-span-3 not-lg:row-span-1">
@@ -29,7 +85,8 @@ export const CARDS = [
   {
     id: 0,
     title: "Halloween Horror Nights 13",
-    description: "This year’s Halloween special unfolds in three thrilling chapters, each more terrifying and unforgettable than the last. Dare to see if you survive the night!",
+    description:
+      "This year’s Halloween special unfolds in three thrilling chapters, each more terrifying and unforgettable than the last. Dare to see if you survive the night!",
     tags: [
       "entertainment",
       "seasonal",
@@ -63,19 +120,11 @@ export const CARDS = [
   {
     id: 1,
     title: "BLACKPINK World Tour, Singapore",
-    description: "Global icons BLACKPINK announced the highly anticipated Asia leg of their WORLD TOUR <DEADLINE>, set to launch this fall. Promoted by Live Nation, the newly added dates kick off Saturday, October 18 in Kaohsiung at Kaohsiung National Stadium and include multi-night runs in Bangkok, Jakarta, Manila, and Singapore, before concluding with back-to-back shows at Kai Tak Stadium in Hong Kong in January 2026.\n\nThe Asia leg follows BLACKPINK’s stadium tour across North America, Europe, and the UK this summer. The WORLD TOUR <DEADLINE> marks the group’s first headline trek since their historic Born Pink World Tour (2022–2023), which became the highest-grossing tour by a girl group and drew over 1.8 million fans worldwide. With their powerful live shows and record-breaking milestones, BLACKPINK continues to redefine what global success looks like in pop. The group also remains the most-subscribed artist on YouTube, with over 98.8 million subscribers.",
-    tags: [
-      "concert",
-      "entertainment",
-      "social",
-      "in_person",
-      "indoor",
-    ],
+    description:
+      "Global icons BLACKPINK announced the highly anticipated Asia leg of their WORLD TOUR <DEADLINE>, set to launch this fall. Promoted by Live Nation, the newly added dates kick off Saturday, October 18 in Kaohsiung at Kaohsiung National Stadium and include multi-night runs in Bangkok, Jakarta, Manila, and Singapore, before concluding with back-to-back shows at Kai Tak Stadium in Hong Kong in January 2026.\n\nThe Asia leg follows BLACKPINK’s stadium tour across North America, Europe, and the UK this summer. The WORLD TOUR <DEADLINE> marks the group’s first headline trek since their historic Born Pink World Tour (2022–2023), which became the highest-grossing tour by a girl group and drew over 1.8 million fans worldwide. With their powerful live shows and record-breaking milestones, BLACKPINK continues to redefine what global success looks like in pop. The group also remains the most-subscribed artist on YouTube, with over 98.8 million subscribers.",
+    tags: ["concert", "entertainment", "social", "in_person", "indoor"],
     venue: "National Stadium",
-    dates: [
-      "2025-11-29",
-      "2025-11-30",
-    ],
+    dates: ["2025-11-29", "2025-11-30"],
     media: [
       "https://res.klook.com/image/upload/v1749625194/dbdfb6buwsnxhvernffx.jpg",
     ],
@@ -83,22 +132,11 @@ export const CARDS = [
   {
     id: 2,
     title: "The Christmas Atelier 2025",
-    description: "Step into Singapore’s favourite holiday market - The Christmas Atelier, curated by The Atelier & Co. This highly anticipated annual event brings together over 100 artisanal brands, offering the finest in fashion, beauty, lifestyle, home, and gourmet delights. Prepare for a day of exquisite shopping, immersive experiences, and festive photo opportunities, all set within a magical Christmas wonderland brought to life by The Floral Atelier’s signature large-scale styling artistry.\n\nThis year’s decorative theme for The Christmas Atelier is Candy Emporium. Asia Square will be transformed into a whimsical wonderland filled with vibrant colours, decadent treats, and irresistible holiday charm. The Christmas Atelier is more than a fair - it’s the ultimate celebration of the art of giving. Whether you’re looking for the perfect gift, an afternoon of festive indulgence, or simply to immerse yourself in the season’s magic, this is the event to mark on your calendar.\n\nDon’t miss the chance to experience Singapore’s most anticipated holiday market. Join us at The Christmas Atelier and make this festive season truly unforgettable. 🎄🛍️🎁✨",
-    tags: [
-      "market",
-      "seasonal",
-      "festive",
-      "christmas",
-      "in_person",
-      "indoor",
-    ],
+    description:
+      "Step into Singapore’s favourite holiday market - The Christmas Atelier, curated by The Atelier & Co. This highly anticipated annual event brings together over 100 artisanal brands, offering the finest in fashion, beauty, lifestyle, home, and gourmet delights. Prepare for a day of exquisite shopping, immersive experiences, and festive photo opportunities, all set within a magical Christmas wonderland brought to life by The Floral Atelier’s signature large-scale styling artistry.\n\nThis year’s decorative theme for The Christmas Atelier is Candy Emporium. Asia Square will be transformed into a whimsical wonderland filled with vibrant colours, decadent treats, and irresistible holiday charm. The Christmas Atelier is more than a fair - it’s the ultimate celebration of the art of giving. Whether you’re looking for the perfect gift, an afternoon of festive indulgence, or simply to immerse yourself in the season’s magic, this is the event to mark on your calendar.\n\nDon’t miss the chance to experience Singapore’s most anticipated holiday market. Join us at The Christmas Atelier and make this festive season truly unforgettable. 🎄🛍️🎁✨",
+    tags: ["market", "seasonal", "festive", "christmas", "in_person", "indoor"],
     venue: "The Cube, Asia Square",
-    dates: [
-      "2025-11-27",
-      "2025-11-28",
-      "2025-11-29",
-      "2025-11-30",
-    ],
+    dates: ["2025-11-27", "2025-11-28", "2025-11-29", "2025-11-30"],
     media: [
       "https://res.klook.com/image/upload/TCA_KV_for_Klook_Splash_Ad_-_800x1066_jsusdw.webp",
     ],
