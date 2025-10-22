@@ -1,11 +1,13 @@
 "use client";
 import Image from "next/image";
 import SVG from "@/components/SVG";
+import type { Card } from "@/app/page";
 import useMeasure from "react-use-measure";
+import { useSession } from "next-auth/react";
 import { convertDates } from "@/lib/dateRange";
 import { ReadMore } from "@/components/ReadMore";
 import CloseButton from "@/components/CloseButton";
-import { Dispatch, SetStateAction, useState } from "react";
+import { Dispatch, SetStateAction, useEffect, useState } from "react";
 import {
   motion,
   useMotionValue,
@@ -14,23 +16,32 @@ import {
   useAnimate,
 } from "motion/react";
 
-type Card = {
-  id: number;
-  title: string;
-  description: string;
-  tags: string[];
-  venue: string;
-  dates: string[];
-  media: string[];
-};
 
-export const CardStack = ({ items }: { items: Card[] }) => {
+export const CardStack = ({ items, onEmpty }: { items: Card[], onEmpty?: () => void }) => {
+  const { data: session } = useSession();
+  let user_id: number | null = null;
+  if (session) {
+    user_id = session.user.id;
+  }
   const [cards, setCards] = useState<Card[]>(items);
+
+  useEffect(() => {
+    if (cards.length === 0) {
+      onEmpty?.();
+    }
+  }, [cards, onEmpty]);
+
   return (
     <div className="relative aspect-[9/16] lg:w-3/5 not-lg:w-[88%] not-lg:max-h-[55rem] z-10">
       {[...cards].reverse().map((card) => {
         return (
-          <Card key={card.id} cards={cards} setCards={setCards} {...card} />
+          <Card
+            key={card.id}
+            cards={cards}
+            setCards={setCards}
+            user_id={user_id}
+            {...card}
+          />
         );
       })}
     </div>
@@ -47,6 +58,7 @@ const Card = ({
   media,
   cards,
   setCards,
+  user_id,
 }: {
   id: number;
   title: string;
@@ -57,6 +69,7 @@ const Card = ({
   media: string[];
   cards: Card[];
   setCards: Dispatch<SetStateAction<Card[]>>;
+  user_id: number | null;
 }) => {
   const [open, setOpen] = useState(false);
   const cardDragControls = useDragControls();
@@ -73,13 +86,16 @@ const Card = ({
   });
 
   const handleDragEnd = () => {
+    if (user_id) {
+      console.log(`Action by USER ${user_id}`);
+    }
     if (x.get() > 50) {
       // TODO: Send request to backend to add SavedEvent
-      console.log("SAVED");
+      console.log(`SAVED EVENT ${id}`);
       setCards((pv) => pv.filter((v) => v.id !== id));
     } else if (x.get() < -50) {
       // TODO: Send request to backend to add DismissedEvent
-      console.log("DISMISSED");
+      console.log(`DISMISSED EVENT ${id}`);
       setCards((pv) => pv.filter((v) => v.id !== id));
     }
   };
@@ -100,10 +116,10 @@ const Card = ({
             ? "0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)"
             : undefined,
           scale: isFront ? 1 : 0.95,
-          touchAction: "pan-y",  
+          touchAction: "pan-y",
         }}
         drag="x"
-        dragControls={cardDragControls}             // ← 2) hook controls to parent
+        dragControls={cardDragControls} // ← 2) hook controls to parent
         dragListener={false}
         dragConstraints={{
           left: 0,
@@ -111,8 +127,10 @@ const Card = ({
         }}
         onDragEnd={handleDragEnd}
       >
-        <div className="relative h-full w-full rounded-t-[18px] rounded-b-lg overflow-hidden"
-        onPointerDown={(e) => cardDragControls.start(e)}>
+        <div
+          className="relative h-full w-full rounded-t-[18px] rounded-b-lg overflow-hidden"
+          onPointerDown={(e) => cardDragControls.start(e)}
+        >
           <Image
             id={"event" + id + "_image"}
             src={media[0]}
@@ -120,7 +138,7 @@ const Card = ({
             className="object-cover select-none"
             fill
             priority
-            draggable={false}                                 // ← 4) disable native drag
+            draggable={false} // ← 4) disable native drag
             onDragStart={(e) => e.preventDefault()}
           />
           {/* Inset shadow if we wish to change to it in the future */}

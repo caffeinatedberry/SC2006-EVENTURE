@@ -1,11 +1,12 @@
 "use client";
+import SVG from "@/components/SVG";
+import { fetchData } from "@/lib/api";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
-import { CardStack } from "@/components/CardStack";
-import { useState, useEffect } from "react";
 import { Loader } from "@/components/ui/Loader";
-
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
+import { useInfiniteQuery } from "@tanstack/react-query";
+import { CardStack } from "@/components/CardStack";
+import { useCallback, useState } from "react";
 
 export type EventApiResponse = {
   id: number;
@@ -17,39 +18,77 @@ export type EventApiResponse = {
   media: { id: number; url: string; alt_text: string }[];
 };
 
+export type Card = {
+  id: number;
+  title: string;
+  description: string;
+  tags: string[];
+  venue: string;
+  dates: string[];
+  media: string[];
+};
+
+// fetch a page from the backend (pageParam is the page number)
+async function fetchEventsPage({
+  pageParam = 1,
+}): Promise<{ cards: Card[]; nextPage?: number; raw: any }> {
+  const res = await fetchData<{ results: EventApiResponse[]; next?: string }>(
+    `/events/?page=${pageParam}`
+  );
+  if (!res.ok) {
+    throw new Error(res.error?.detail || `HTTP ${res.status}`);
+  }
+
+  const cards = (res.data!.results || []).map((event) => ({
+    id: event.id,
+    title: event.title,
+    description: event.description,
+    tags: event.tags,
+    venue: event.venue,
+    dates: event.dates ? event.dates.split(",").filter(Boolean) : [],
+    media: (event.media || []).map((m) => (m ? m.url : "")),
+  }));
+
+  const nextPage = res.data!.next ? pageParam + 1 : undefined;
+  return { cards, nextPage, raw: res.data };
+}
+
 export default function Home() {
-  const [cards, setCards] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [exhausted, setExhausted] = useState(false);
 
-  useEffect(() => {
-    async function fetchEvents() {
-      try {
-        const res = await fetch(`${API_BASE_URL}/events/`, {
-          next: { revalidate: 60 }, // optional caching hint
-        });
-        const data = await res.json();
+  const {
+    data,
+    isLoading,
+    isError,
+    error,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    refetch,
+  } = useInfiniteQuery<Card[], Error>({
+    queryKey: ["events"],
+    queryFn: fetchEventsPage,
+    getNextPageParam: (lastPage) => lastPage.nextPage, // undefined = no more pages
+    staleTime: 60_000,
+    retry: 1,
+    refetchOnWindowFocus: true,
+  });
 
-        // convert backend data into CardStack’s format
-        const formatted = data.results.map((event: EventApiResponse) => ({
-          id: event.id,
-          title: event.title,
-          description: event.description,
-          tags: event.tags,
-          venue: event.venue,
-          dates: event.dates.split(",").filter(Boolean),
-          media: event.media.map((m) => m.url),
-        }));
+  // flatten the pages into one array
+  const cards = data?.pages.flatMap((p) => p.cards) ?? [];
 
-        setCards(formatted);
-      } catch (err) {
-        console.error("Failed to fetch events:", err);
-      } finally {
-        setLoading(false);
-      }
+  // When CardStack reports empty:
+  const handleCardStackEmpty = useCallback(() => {
+    // If there are more pages, fetch next page automatically
+    if (hasNextPage && !isFetchingNextPage) {
+      fetchNextPage().catch((e) => {
+        console.error("Failed to fetch next page:", e);
+      });
+    } else {
+      // no more pages: show exhausted message
+      setExhausted(true);
     }
-
-    fetchEvents();
-  }, []);
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   return (
     <main
@@ -61,12 +100,37 @@ export default function Home() {
       </div>
       <div className="lg:col-span-6 not-lg:row-span-10 text-center self-center block h-full">
         <div className="h-full w-full flex items-center justify-center not-lg:overflow-x-clip">
-          {loading ? (
+          {isLoading ? (
             <div className="h-full flex justify-center items-center">
               <Loader />
             </div>
+          ) : isError ? (
+            <div className="text-destructive p-4">
+              Failed to load events: {(error as Error)?.message}
+              <div className="mt-2">
+                <button
+                  onClick={() => refetch()}
+                  className="px-3 py-1 rounded bg-accent text-white"
+                >
+                  Retry
+                </button>
+              </div>
+            </div>
+          ) : exhausted ? (
+            <div className="px-8">
+              <div className="mx-auto h-24 w-24 mb-6">
+                <SVG icon={"home"} className={"stroke-neutral-500"} />
+              </div>
+              <h3 className="mb-2 text-lg font-semibold">
+                You have swiped through all events.
+              </h3>
+              <p className="mb-6 text-md max-w-md opacity-50">
+                Check back again later for new events!
+              </p>
+            </div>
           ) : (
-            <CardStack items={cards} />
+            // pass onEmpty handler so CardStack tells us when it's depleted
+            <CardStack items={cards} onEmpty={handleCardStackEmpty} />
           )}
         </div>
       </div>
