@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Tag, Venue, Event, EventMedia
+from .models import Tag, Venue, Event, EventMedia, SavedEvent, DismissedEvent
 
 
 # Register your models here.
@@ -33,3 +33,14 @@ class EventAdmin(admin.ModelAdmin):
     list_display = ['id', 'title', 'venue', 'price_type', 'status', 'ticket_url']
     list_filter = ['tags', 'venue', 'price_type', 'status']
     search_fields = ['title', 'description']
+
+
+@admin.register(SavedEvent)
+class SavedEventAdmin(admin.ModelAdmin):
+    list_display = ['user', 'event', 'saved_at', 'add_to_calendar', 'is_removed']
+    list_filter = ['add_to_calendar', 'is_removed']
+
+
+@admin.register(DismissedEvent)
+class DismissedEventAdmin(admin.ModelAdmin):
+    list_display = ['user', 'event', 'dismissed_at']

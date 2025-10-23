@@ -1,9 +1,14 @@
 from django.db import models
+from django.conf import settings
+from django.utils import timezone
 from accounts.models import Organiser
 from django.utils.translation import gettext_lazy as _
 
 
-# ENUMERATION CLASSES
+# Get default User model
+User = settings.AUTH_USER_MODEL
+
+
 # PriceType enum
 class PriceType(models.TextChoices):
     FREE = "F", "Free"
@@ -29,7 +34,6 @@ class VenueType(models.TextChoices):
     HYBRID = "HYBRID", "Hybrid"
 
 
-# ENTITY CLASSES
 # Tag Class
 class Tag(models.Model):
     slug = models.CharField(_("slug"), max_length=150, unique=True)
@@ -122,3 +126,83 @@ class EventMedia(models.Model):
 
     def __str__(self):
         return f"{self.event.title} - media #{self.sort_order}"
+
+# Saved Events Controller
+class SavedEventManager(models.Manager):
+    def for_user(self, user):
+        return self.filter(user=user).select_related("event", "event__venue").prefetch_related("collections")
+
+    def active_for_user(self, user):
+        return self.for_user(user).filter(is_removed=False) # retrieve only non-removed
+
+# SavedEvent Class
+class SavedEvent(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="saved_event")
+    event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name="saved_by")
+    saved_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    add_to_calendar = models.BooleanField(default=False)
+    # for soft-removal
+    is_removed = models.BooleanField(default=False)
+    removed_at = models.DateTimeField(null=True, blank=True)
+
+    objects = SavedEventManager()
+
+    class Meta:
+        verbose_name = "Saved Event"
+        verbose_name_plural = "Saved Events"
+        unique_together = ("user", "event")
+        indexes = [
+            models.Index(fields=["user", "saved_at"]),
+            models.Index(fields=["event"]),
+        ]
+        ordering = ["-saved_at"]
+
+    def __str__(self):
+        return f"SavedEvent(user={self.user_id}, event={self.event_id})" # type: ignore
+    
+    def remove(self, *, soft=True):
+        """
+        Remove/un-save the event. If soft, mark removed and keep record for undo.
+        If not soft, hard-delete.
+        """
+        if soft:
+            self.is_removed = True
+            self.removed_at = timezone.now()
+            self.save(update_fields=["is_removed", "removed_at", "updated_at"])
+        else:
+            self.delete()
+
+    def restore(self):
+        """Restore a previously removed saved event (undo)."""
+        if self.is_removed:
+            self.is_removed = False
+            self.removed_at = None
+            self.save(update_fields=["is_removed", "removed_at", "updated_at"])
+
+
+# Dismissed Event Controller
+class DismissedEventManager(models.Manager):
+    def for_user(self, user):
+        return self.filter(user=user).select_related("event")
+
+# DismissedEvent Class
+class DismissedEvent(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="dismissed_events")
+    event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name="dismissed_by")
+    dismissed_at = models.DateTimeField(auto_now_add=True)
+
+    objects = DismissedEventManager()
+
+    class Meta:
+        verbose_name = "Dismissed Event"
+        verbose_name_plural = "Dismissed Events"
+        unique_together = ("user", "event")
+        indexes = [
+            models.Index(fields=["user", "dismissed_at"]),
+            models.Index(fields=["event"]),
+        ]
+        ordering = ["-dismissed_at"]
+
+    def __str__(self):
+        return f"DismissedEvent(user={self.user_id}, event={self.event_id})" # type: ignore
