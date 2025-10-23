@@ -41,7 +41,7 @@ export default function Signup() {
       display_name: email.split("@")[0],
       email,
       password,
-      role: "U",
+      role: "O",
     };
 
     setIsSubmitting(true);
