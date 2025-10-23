@@ -114,7 +114,18 @@ export default function Login() {
           Sign up here
         </a>
       </p>
+      <hr className="my-4 border-t border-dashed border-gray-300" />
+      <p className="">
+        Or {" "}
+        <a
+          href={callbackUrl ? "/Orgsignup?callback_url=" + callbackUrl : "/Orgsignup"}
+          className="underline font-semibold text-accent"
+        >
+          Join us as an organiser!
+        </a>
+      </p>
     </div>
+    
   );
 }
 
