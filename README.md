@@ -93,7 +93,17 @@ git clone git@github.com:softwarelab3/2006-SCSA-100.git
 cd 2006-SCSA-100
 ```
 
-### 2. Build and Run the Application
+### 2. Load Environment Variables
+
+Load the required environment variables from `.env` file by copying from the example file:
+
+```shell
+cp ./backend/.env.example ./backend/.env
+```
+
+Then, replace the placeholders in `./backend/.env`, such as API keys and secrets, with its actual values.
+
+### 3. Build and Run the Application
 
 Build the container images and start them:
 
@@ -103,7 +113,7 @@ docker-compose up --build
 
 Note: You can hit the `CTRL + C` keys simultaneously in the terminal to stop the application.
 
-### 3. Run Database Migrations
+### 4. Run Database Migrations
 
 Apply migrations to set up the database for the first time:
 
@@ -112,7 +122,7 @@ Apply migrations to set up the database for the first time:
 docker-compose exec backend python manage.py migrate
 ```
 
-### 4. Load Initial Data
+### 5. Load Initial Data
 
 Populate the database with initial sample data:
 
@@ -127,7 +137,7 @@ Upon loading initial data, the **superuser** (*Admin user*) will be created with
 
 Note: These credentials are for local development and testing only!
 
-### 5. Accessing the Applications
+### 6. Accessing the Applications
 
 Once all the containers are up and running, you will be able to access the various parts of the application:
 
@@ -146,7 +156,7 @@ Once all the containers are up and running, you will be able to access the vario
 - **Database (*PostgreSQL*) for pgAdmin**: `localhost:5432`  
     Credentials for establishing a connection are defined in the `docker-compose.yml` file under the `db` service.
 
-### 6. Set up development environment
+### 7. Set up development environment
 
 To start development, we will create a dedicated virtual environment on our local machines for this project.
 
