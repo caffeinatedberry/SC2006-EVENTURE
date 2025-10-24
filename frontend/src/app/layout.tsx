@@ -1,6 +1,7 @@
 import "@/styles/globals.css";
 import type { Metadata, Viewport } from "next";
 import SessionProvider from "@/app/providers/SessionProvider";
+import { ReactQueryProvider } from "./providers/QueryProvider";
 
 export const metadata: Metadata = {
   title: "Eventure - Find events easily!",
@@ -21,7 +22,9 @@ export default function RootLayout({
   return (
     <html lang="en" className="overflow-x-hidden lg:overflow-x-auto">
       <body className="antialiased select-none bg-background text-foreground">
-        <SessionProvider>{children}</SessionProvider>
+        <ReactQueryProvider>
+          <SessionProvider>{children}</SessionProvider>
+        </ReactQueryProvider>
       </body>
     </html>
   );

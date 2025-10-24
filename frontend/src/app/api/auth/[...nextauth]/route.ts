@@ -81,8 +81,8 @@ export const authOptions: AuthOptions = {
           email: authResult.account.email,
           display_name: authResult.account.display_name,
           role: authResult.account.role,
-          accessToken: authResult.accessToken,
-          refreshToken: authResult.refreshToken,
+          accessToken: authResult.access,
+          refreshToken: authResult.refresh,
           accessTokenExpires: Date.now() + authResult.expiresIn * 1000,
         };
       },

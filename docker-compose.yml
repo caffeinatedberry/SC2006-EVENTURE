@@ -46,6 +46,7 @@ services:
       NEXTAUTH_URL: http://localhost:3000
       NEXT_PUBLIC_API_URL: http://localhost:8000/api
       NEXT_PUBLIC_API_BASE_URL: http://django-backend:8000/api
+      API_INTERNAL_URL: http://django-backend:8000/api
     command: npm run dev
 
 volumes:
