@@ -23,10 +23,10 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-!-1ly-si9m)*t1cbz_2$zm0@w$=dd*1)$jf1pr4@42h)7g2o_@'
+SECRET_KEY = getenv('SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = getenv('DEBUG')
 
 ALLOWED_HOSTS = [
     '0.0.0.0',
@@ -184,3 +184,8 @@ SIMPLE_JWT = {
     # Refresh tokens expire after 1 day(s)
     "REFRESH_TOKEN_LIFETIME": timedelta(days=1),
 }
+
+
+# External API config
+TICKETMASTER_API_BASE = "https://app.ticketmaster.com/"
+TICKETMASTER_API_KEY = getenv('TICKETMASTER_API_KEY')
