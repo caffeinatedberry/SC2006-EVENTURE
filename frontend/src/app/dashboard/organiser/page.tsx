@@ -1,11 +1,7 @@
-import React from 'react';
-
-function App() {
+export default function Organiser() {
   return (
     <div>
       <h1>Hello Organiser</h1>
     </div>
   );
 }
-
-export default App;

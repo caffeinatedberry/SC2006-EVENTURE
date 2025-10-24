@@ -1,9 +1,9 @@
 "use client";
 import { cn } from "@/lib/utils";
-import React, { useState } from "react";
-import { signIn, useSession } from "next-auth/react";
 import { Label } from "@/components/ui/Label";
 import { Input } from "@/components/ui/Input";
+import React, { useEffect, useState } from "react";
+import { signIn, useSession } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 export default function Login() {
@@ -12,10 +12,21 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [nonFieldError, setNonFieldError] = useState<string | null>(null);
-  const {data: session} = useSession();
+  const { data: session, status } = useSession();
 
-  const role = session?.user?.role;
-  console.log("Role from session:", role);  // Check the role
+  // Redirect based on role after session is updated
+  useEffect(() => {
+    if (status === "authenticated" && session?.user?.role) {
+      console.log("Role from session:", session.user.role);
+      if (session.user.role === "O") {
+        router.push("/dashboard/organiser");
+      } else if (session.user.role === "A") {
+        router.push("/");   // TODO: Create admin dashboard page
+      } else {
+        router.push("/");
+      }
+    }
+  }, [status, session, router]);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     console.log("Form submitted");
@@ -44,14 +55,8 @@ export default function Login() {
         return;
       }
 
-      if (session?.user.role === "O") {
-        router.push("/O_dashboard");  // Organizer dashboard
-      } else if (session?.user.role === "A") {
-        router.push("/");             // TODO: Admin dashboard
-      } else {
-        router.push("/");
-      }
-
+      // Session will be updated, and useEffect will handle redirection
+      // no need to do anything here :)
     } catch (err: any) {
       console.error("Error!", err);
       setNonFieldError("Network error. Please try again.");
