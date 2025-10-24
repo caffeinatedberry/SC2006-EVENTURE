@@ -1,0 +1,210 @@
+import requests
+from django.conf import settings
+from urllib.parse import urljoin
+from django.db import transaction
+from django.utils import timezone
+from django.core.management.base import BaseCommand
+from event.models import Event, PriceType, Venue, EventMedia, Tag, VenueType
+
+
+IMPORT_SOURCE = "TicketMaster"
+TM_API_BASE = settings.TICKETMASTER_API_BASE
+TM_API_KEY = settings.TICKETMASTER_API_KEY
+TM_VENUE_ID_LIST = [
+    "Z2ymWIMJlyZziZ766", "Z2ymWIMJlyZziZ7ke", "Z2ymWIMJlyZziZddk", "Z2ymWIMJlyZziZeAe", "Z7r9jZaeEX", "Z8ymWIMJlyZziZevaF", "ZFr9jZFkFk", "ZCymWIMJlyZziZev", "Z7r9jZaeEm", "Z7r9jZaen5", "ZCymWIMJlyZziZ11", "Z2ymWIMJlyZziZAdk", "Z2ymWIMJlyZziZde7", "ZCymWIMJlyZziZae", "KovZ9177tbV", "Z2ymWIMJlyZziZdva", "KovZ917AYij", "Z7r9jZaejO", "ZFr9jZ1avd", "KovZpZA66lkA", "KovZ917AsP1"
+]
+
+
+def _int_or_zero(val):
+    try:
+        return int(val)
+    except (TypeError, ValueError):
+        return 0
+
+
+def tm_get(path, params=None):
+    if params is None:
+        params = {}
+    params.update({"apikey": TM_API_KEY, "size": 50})
+    url = urljoin(TM_API_BASE, path)
+    response = requests.get(url, params=params, timeout=15)
+    response.raise_for_status()
+    return response.json()
+
+
+def merge_dates_str(existing_dates_str, new_dates):
+    """
+    Combine existing comma-separated dates and new dates into a sorted comma-separated string
+    """
+    existing = set(filter(None, [d.strip()
+                   for d in (existing_dates_str or "").split(",")]))
+    combined = existing.union(set([new_dates]))
+    combined = {d for d in combined if d}
+    sorted_list = sorted(combined)
+    return ",".join(sorted_list)
+
+
+class Command(BaseCommand):
+    help = "Fetch data from the TicketMaster API and populate the database"
+
+    def add_arguments(self, parser):
+        parser.add_argument("--page", type=int, default=0)
+        parser.add_argument("--max-pages", type=int, default=1)
+        parser.add_argument("--tags", type=str, default="")
+        parser.add_argument("--restrict-venue", type=str, default="true")
+
+    def handle(self, *args, **kwargs):
+        params = {}
+        page = kwargs["page"]
+        max_pages = kwargs["max_pages"]
+        tags = kwargs["tags"]
+        restrict_venue = kwargs["restrict_venue"].lower()
+        if restrict_venue == "true":
+            params["venueId"] = TM_VENUE_ID_LIST
+        if tags:
+            params["classificationName"] = tags
+
+        fetched_pages = 0
+        num_events = 0
+        num_created_events = 0
+
+        while True:
+            self.stdout.write(f"[Fetch_TM] ↻ Fetching events from page {page}")
+            params["page"] = page   # update page number for API result pagination
+            data = tm_get("/discovery/v2/events.json", params)
+            events = data.get("_embedded", {}).get("events", [])
+
+            if not events:
+                self.stdout.write("[Fetch_TM] ✓ No events on page, finishing.")
+                break
+
+            for ev in events:
+                try:
+                    created = self._process_event(ev)
+                    if created:
+                        num_created_events += 1
+                    num_events += 1
+                except Exception as e:
+                    self.stderr.write(
+                        f"[Fetch_TM] ⚠ Failed to import event {ev.get('id')}: {e}")
+
+            fetched_pages += 1
+            if max_pages and fetched_pages >= max_pages:
+                break
+
+            links = data.get("_links", {})
+            next_link = links.get("next", {}).get("href")
+            if not next_link:
+                break
+            page += 1
+
+        self.stdout.write(
+            f"[Fetch_TM] ✓ Fetching completed! Created {num_created_events} events from {num_events-num_created_events} external events!")
+
+    @transaction.atomic
+    def _process_event(self, ev):
+        #############
+        #   Venue   #
+        #############
+        venue_data = (ev.get("_embedded", {}).get("venues") or [None])[0]
+        venue = None
+        if venue_data:
+            venue_defaults = {
+                "address": (venue_data.get("address") or {}).get("line1", ""),
+                "lat": float((venue_data.get("location") or {}).get("latitude")) if venue_data.get("location") else None, # type: ignore
+                "lng": float((venue_data.get("location") or {}).get("longitude")) if venue_data.get("location") else None, # type: ignore
+                "type": VenueType.OUTDOOR if venue_data.get("location") else VenueType.ONLINE,
+                "imported": True,
+                "import_source": IMPORT_SOURCE,
+            }
+            venue, _ = Venue.objects.get_or_create(
+                name=venue_data.get("name"),
+                defaults=venue_defaults
+            )
+
+        #############
+        #   Event   #
+        #############
+        # check if event already exists
+        event_title = ev.get("name")
+        event_obj = Event.objects.filter(title=event_title).first()
+
+        # get event dates
+        start = ev.get("dates", {}).get("start", {})
+        event_date = start.get("localDate")
+
+        # if event already exists, add new dates to it
+        if event_obj:
+            event_date = merge_dates_str(event_obj.dates or "", event_date)
+
+        event_defaults = {
+            "description": ev.get("info") or ev.get("description") or "",
+            "ticket_url": ev.get("url"),
+            "venue": venue,
+            "dates": event_date if event_obj else ev.get("dates", {}).get("start", {}).get("localDate"),
+            "price_type": PriceType.PAID if ev.get("priceRanges") else PriceType.FREE,
+            "imported": True,
+            "import_source": IMPORT_SOURCE,
+            "updated_at": timezone.now(),
+        }
+
+        event_obj, created = Event.objects.update_or_create(
+            title=ev.get("name"),
+            defaults=event_defaults
+        )
+
+        #############################
+        #   Tags/classifications    #
+        #############################
+        for clsf in ev.get("classifications", []):
+            if clsf.get("segment"):
+                seg = clsf["segment"].get("name")
+                if seg:
+                    tag_obj, _ = Tag.objects.get_or_create(
+                        slug=seg.lower().replace(" ", "-"),
+                        defaults={
+                            "display_name": seg,
+                            "imported": True,
+                            "import_source": IMPORT_SOURCE,
+                        }
+                    )
+                    event_obj.tags.add(tag_obj)
+            for field in ("genre", "subGenre"):
+                if clsf.get(field) and clsf[field].get("name"):
+                    name = clsf[field]["name"]
+                    tag_obj, _ = Tag.objects.get_or_create(
+                        slug=name.lower().replace(" ", "-"),
+                        defaults={
+                            "display_name": name,
+                            "imported": True,
+                            "import_source": IMPORT_SOURCE,
+                        }
+                    )
+                    event_obj.tags.add(tag_obj)
+
+        ###################
+        #   Event Media   #
+        ###################
+        EventMedia.objects.filter(event=event_obj).delete()
+        event_images = ev.get("images", []) or []
+
+        # Sort by (height desc, width desc)
+        sorted_images = sorted(
+            event_images,
+            key=lambda img: (_int_or_zero(img.get("height")),
+                             _int_or_zero(img.get("width"))),
+            reverse=True
+        )
+
+        for idx, img in enumerate(sorted_images):
+            EventMedia.objects.create(
+                event=event_obj,
+                url=img.get("url"),
+                alt_text=img.get("ratio") or "",
+                sort_order=idx,
+                imported=True,
+                import_source=IMPORT_SOURCE,
+            )
+
+        self.stdout.write(f"             Imported event: {event_obj}")
+        return created

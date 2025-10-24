@@ -38,6 +38,9 @@ class VenueType(models.TextChoices):
 class Tag(models.Model):
     slug = models.CharField(_("slug"), max_length=150, unique=True)
     display_name = models.CharField(_("display_name"), max_length=150, unique=True)
+    # Fields for imported data from external APIs
+    imported = models.BooleanField(default=False)
+    import_source = models.CharField(max_length=50, blank=True, null=True)
     
     class Meta:
         verbose_name = "Tag"
@@ -58,6 +61,9 @@ class Venue(models.Model):
         choices=VenueType.choices,
         default=VenueType.ONLINE
     )
+    # Fields for imported data from external APIs
+    imported = models.BooleanField(default=False)
+    import_source = models.CharField(max_length=50, blank=True, null=True)
 
     class Meta:
         verbose_name = "Venue"
@@ -103,6 +109,9 @@ class Event(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     published_at = models.DateTimeField(null=True, blank=True)
+    # Fields for imported data from external APIs
+    imported = models.BooleanField(default=False)
+    import_source = models.CharField(max_length=50, blank=True, null=True)
 
     class Meta:
         verbose_name = 'Event'
@@ -110,7 +119,7 @@ class Event(models.Model):
         ordering = ["-published_at", "-created_at"]
 
     def __str__(self):
-        return self.title
+        return f"Event(id={self.pk}, title={self.title})"
 
 # EventMedia Class
 class EventMedia(models.Model):
@@ -118,6 +127,9 @@ class EventMedia(models.Model):
     url = models.URLField(max_length=1024, blank=True, null=True)
     alt_text = models.CharField(_("alt_text"), max_length=255, blank=True)
     sort_order = models.PositiveIntegerField(default=0)
+    # Fields for imported data from external APIs
+    imported = models.BooleanField(default=False)
+    import_source = models.CharField(max_length=50, blank=True, null=True)
 
     class Meta:
         verbose_name = "Media"
