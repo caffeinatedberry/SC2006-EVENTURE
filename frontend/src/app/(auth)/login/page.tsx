@@ -44,14 +44,12 @@ export default function Login() {
         return;
       }
 
-      if (session?.user?.role) {
-        if (session.user.role === "O") {
-          router.push("/(other)/O_dashboard");  // Organizer dashboard
-        } else if (session.user.role === "U") {
-          router.push("/");  // User landing page
-        } else if (session.user.role === "A") {
-          router.push("/(other)/A_dashboard");  // Admin dashboard
-        }
+      if (session?.user.role === "O") {
+        router.push("/O_dashboard");  // Organizer dashboard
+      } else if (session?.user.role === "A") {
+        router.push("/");             // TODO: Admin dashboard
+      } else {
+        router.push("/");
       }
 
     } catch (err: any) {

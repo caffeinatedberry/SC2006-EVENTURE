@@ -1,12 +1,11 @@
 "use client";
+import SVG from "@/components/SVG";
 import { useApi } from "@/lib/apiAuth";
 import type { Card } from "@/app/page";
 import { EventApiResponse } from "@/app/page";
 import { convertDates } from "@/lib/dateRange";
 import { Loader } from "@/components/ui/Loader";
 import { useQuery } from "@tanstack/react-query";
-import SVG from "@/components/SVG";
-import { useState } from "react";
 
 async function fetchEvents(api: ReturnType<typeof useApi>): Promise<Card[]> {
   const res = await api<{ results: EventApiResponse[] }>(
