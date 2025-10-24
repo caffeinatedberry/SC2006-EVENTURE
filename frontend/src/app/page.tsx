@@ -49,7 +49,13 @@ async function fetchEventsPage({
     media: (event.media || []).map((m) => (m ? m.url : "")),
   }));
 
-  const nextPage = res.data!.next ? pageParam + 1 : undefined;
+  // Extract next page number from the 'next' URL, if it exists
+  let nextPage: number | undefined;
+  if (res.data!.next) {
+    const url = new URL(res.data!.next);
+    const page = url.searchParams.get("page");
+    nextPage = page ? parseInt(page, 10) : pageParam + 1;
+  }
   return { cards, nextPage, raw: res.data };
 }
 
@@ -77,15 +83,15 @@ export default function Home() {
   // flatten the pages into one array
   const cards = data?.pages.flatMap((p) => p.cards) ?? [];
 
-  // When CardStack reports empty:
-  const handleCardStackEmpty = useCallback(() => {
-    // If there are more pages, fetch next page automatically
-    if (hasNextPage && !isFetchingNextPage) {
+  // Handle CardStack reporting back the number of remaining cards
+  const handlePreload = useCallback((remainingCards: number) => {
+    console.log("> PRELOAD!", remainingCards, cards.length)
+    if (remainingCards <= 2 && hasNextPage && !isFetchingNextPage) {
       fetchNextPage().catch((e) => {
         console.error("Failed to fetch next page:", e);
+        setExhausted(true);
       });
-    } else {
-      // no more pages: show exhausted message
+    } else if (remainingCards === 0 && !hasNextPage) {
       setExhausted(true);
     }
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
@@ -129,8 +135,8 @@ export default function Home() {
               </p>
             </div>
           ) : (
-            // pass onEmpty handler so CardStack tells us when it's depleted
-            <CardStack items={cards} onEmpty={handleCardStackEmpty} />
+            // pass handlePreload handler to preload cards before it runs out
+            <CardStack items={cards} handlePreload={handlePreload} />
           )}
         </div>
       </div>

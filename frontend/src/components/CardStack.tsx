@@ -7,7 +7,15 @@ import { useSession } from "next-auth/react";
 import { convertDates } from "@/lib/dateRange";
 import { ReadMore } from "@/components/ReadMore";
 import CloseButton from "@/components/CloseButton";
-import { Dispatch, SetStateAction, useEffect, useState } from "react";
+import {
+  Dispatch,
+  SetStateAction,
+  useEffect,
+  useRef,
+  useState,
+  memo,
+  useCallback,
+} from "react";
 import {
   motion,
   useMotionValue,
@@ -17,19 +25,101 @@ import {
 } from "motion/react";
 
 
-export const CardStack = ({ items, onEmpty }: { items: Card[], onEmpty?: () => void }) => {
+export const CardStack = ({
+  items,
+  handlePreload,
+  resetKey,
+}: {
+  items: Card[];
+  handlePreload?: (remainingCards: number) => void;
+  resetKey?: string | number;
+}) => {
   const { data: session } = useSession();
-  let user_id: number | null = null;
-  if (session) {
-    user_id = session.user.id;
-  }
-  const [cards, setCards] = useState<Card[]>(items);
+  const user_id = session?.user?.id ?? null;
+  const [cards, setCards] = useState<Card[]>(() => items ?? []);
+  // keep set of ids the user removed locally (so we don't re-add them when new pages arrive)
+  const removedIdsRef = useRef<Set<number>>(new Set());
+  // track a stable "feed id" so we know when to hard reset local state (new search/filters)
+  const prevResetKeyRef = useRef<any>(resetKey);
+
+  // on-mount, initialize from items
+  useEffect(() => {
+    setCards(items ?? []);
+    removedIdsRef.current.clear();
+    prevResetKeyRef.current = resetKey;
+  }, []); // run only once on mount
 
   useEffect(() => {
-    if (cards.length === 0) {
-      onEmpty?.();
+    if (resetKey !== undefined && prevResetKeyRef.current !== resetKey) {
+      prevResetKeyRef.current = resetKey;
+      removedIdsRef.current.clear();
+      setCards(items ?? []);
+      return;
     }
-  }, [cards, onEmpty]);
+
+    setCards((prevCards) => {
+      // if prevCards is empty (first load), just use items
+      if (!prevCards || prevCards.length === 0) return items ?? [];
+      const existingIds = new Set(prevCards.map((c) => c.id));
+      const removedIds = removedIdsRef.current;
+      const newItems = (items ?? []).filter(
+        (it) => !existingIds.has(it.id) && !removedIds.has(it.id)
+      );
+
+      // if no newItems, avoid rerendering
+      if (newItems.length === 0) return prevCards;
+
+      // append newItems to the end of the local stack
+      const merged = [...prevCards, ...newItems];
+      return merged;
+    });
+  }, [items, resetKey]);
+
+  // when local swipe removes an id, we add to removedIdsRef so merges won't re-insert it
+  const markRemoved = useCallback((id: number) => {
+    removedIdsRef.current.add(id);
+    setCards((pv) => pv.filter((c) => c.id !== id));
+  }, []);
+
+  // pass a wrapper setCards to Card to mark removal consistently
+  const safeSetCards = useCallback(
+    (updater: (prev: Card[]) => Card[] | Card[]) => {
+      // if updater is function
+      if (typeof updater === "function") {
+        setCards((prev) => {
+          const next = (updater as (p: Card[]) => Card[])(prev);
+          // if length decreased, those removals are local swipes -> mark them removed
+          if (prev.length > next.length) {
+            const removed = prev.filter(
+              (p) => !next.some((n) => n.id === p.id)
+            );
+            removed.forEach((r) => removedIdsRef.current.add(r.id));
+          }
+          return next;
+        });
+      } else {
+        // if updater is array
+        const next = updater as Card[];
+        setCards((prev) => {
+          if (prev.length > next.length) {
+            const removed = prev.filter(
+              (p) => !next.some((n) => n.id === p.id)
+            );
+            removed.forEach((r) => removedIdsRef.current.add(r.id));
+          }
+          return next;
+        });
+      }
+    },
+    []
+  );
+
+  // Notify parent when remaining cards is low to fetch next page
+  useEffect(() => {
+    if (cards.length <= 2) {
+      handlePreload?.(cards.length);
+    }
+  }, [cards.length, handlePreload]);
 
   return (
     <div className="relative aspect-[9/16] lg:w-3/5 not-lg:w-[88%] not-lg:max-h-[55rem] z-10">
@@ -38,7 +128,8 @@ export const CardStack = ({ items, onEmpty }: { items: Card[], onEmpty?: () => v
           <Card
             key={card.id}
             cards={cards}
-            setCards={setCards}
+            setCards={safeSetCards}
+            markRemoved={markRemoved}
             user_id={user_id}
             {...card}
           />
@@ -48,188 +139,195 @@ export const CardStack = ({ items, onEmpty }: { items: Card[], onEmpty?: () => v
   );
 };
 
-const Card = ({
-  id,
-  title,
-  description,
-  tags,
-  venue,
-  dates,
-  media,
-  cards,
-  setCards,
-  user_id,
-}: {
-  id: number;
-  title: string;
-  description: string;
-  tags: string[];
-  venue: string;
-  dates: string[];
-  media: string[];
-  cards: Card[];
-  setCards: Dispatch<SetStateAction<Card[]>>;
-  user_id: number | null;
-}) => {
-  const [open, setOpen] = useState(false);
-  const cardDragControls = useDragControls();
-  // Swipe interaction
-  const x = useMotionValue(0);
-  const opacity = useTransform(x, [-150, 0, 150], [0, 1, 0]);
-  const rotateRaw = useTransform(x, [-150, 150], [-18, 18]);
+const Card = memo(
+  ({
+    id,
+    title,
+    description,
+    tags,
+    venue,
+    dates,
+    media,
+    cards,
+    setCards,
+    markRemoved,
+    user_id,
+  }: {
+    id: number;
+    title: string;
+    description: string;
+    tags: string[];
+    venue: string;
+    dates: string[];
+    media: string[];
+    cards: Card[];
+    setCards:
+      | Dispatch<SetStateAction<Card[]>>
+      | ((updater: (prev: Card[]) => Card[]) => void);
+    markRemoved: (id: number) => void;
+    user_id: number | null;
+  }) => {
+    const [open, setOpen] = useState(false);
+    const cardDragControls = useDragControls();
+    // Swipe interaction
+    const x = useMotionValue(0);
+    const opacity = useTransform(x, [-150, 0, 150], [0, 1, 0]);
+    const rotateRaw = useTransform(x, [-150, 150], [-18, 18]);
 
-  const isFront = id === cards[0].id;
+    const isFront = id === cards[0]?.id;
 
-  const rotate = useTransform(() => {
-    const offset = isFront ? 0 : id % 2 ? 2.5 : -2.5;
-    return rotateRaw.get() + offset;
-  });
+    const rotate = useTransform(() => {
+      const offset = isFront ? 0 : id % 2 ? 2.5 : -2.5;
+      return rotateRaw.get() + offset;
+    });
 
-  const handleDragEnd = () => {
-    if (user_id) {
-      console.log(`Action by USER ${user_id}`);
-    }
-    if (x.get() > 50) {
-      // TODO: Send request to backend to add SavedEvent
-      console.log(`SAVED EVENT ${id}`);
-      setCards((pv) => pv.filter((v) => v.id !== id));
-    } else if (x.get() < -50) {
-      // TODO: Send request to backend to add DismissedEvent
-      console.log(`DISMISSED EVENT ${id}`);
-      setCards((pv) => pv.filter((v) => v.id !== id));
-    }
-  };
-  return (
-    <div>
-      <motion.div
-        key={id}
-        className="absolute bg-background h-full w-full rounded-3xl p-1.5 border border-neutral-200 dark:border-white/[0.1] flex flex-col justify-between hover:cursor-grab active:cursor-grabbing"
-        style={{
-          transformOrigin: "bottom",
-          gridRow: 1,
-          gridColumn: 1,
-          x,
-          opacity,
-          rotate,
-          transition: "0.125s ease transform",
-          boxShadow: isFront
-            ? "0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)"
-            : undefined,
-          scale: isFront ? 1 : 0.95,
-          touchAction: "pan-y",
-        }}
-        drag="x"
-        dragControls={cardDragControls} // ← 2) hook controls to parent
-        dragListener={false}
-        dragConstraints={{
-          left: 0,
-          right: 0,
-        }}
-        onDragEnd={handleDragEnd}
-      >
-        <div
-          className="relative h-full w-full rounded-t-[18px] rounded-b-lg overflow-hidden"
-          onPointerDown={(e) => cardDragControls.start(e)}
-        >
-          <Image
-            id={"event" + id + "_image"}
-            src={media[0]}
-            alt="Card Image"
-            className="object-cover select-none"
-            fill
-            priority
-            draggable={false} // ← 4) disable native drag
-            onDragStart={(e) => e.preventDefault()}
-          />
-          {/* Inset shadow if we wish to change to it in the future */}
-          {/* <div className="absolute bottom-0 z-20 inset-x-0 h-48 bg-gradient-to-t via-30% from-background dark:from-background via-background dark:via-background to-transparent w-full pointer-events-none text-foreground text-start grid grid-rows-6 px-4" /> */}
-          {/* Start Date Container */}
-          <div className="absolute right-0 bg-background p-2 w-16 h-16 overflow-hidden m-2 rounded-xl text-center leading-tight grid items-center justify-items-center border border-neutral-200 dark:border-white/[0.1] uppercase">
-            <p className="text-2xl font-bold">
-              {convertDates([dates[0]], { shortMonth: true }).split(" ")[0]}
-            </p>
-            <p className="text-sm -mt-1.5">
-              {convertDates([dates[0]], { shortMonth: true }).split(" ")[1]}
-            </p>
-          </div>
-        </div>
-        <div className="text-foreground text-start px-2 grid auto-rows-auto not-lg:text-sm my-2">
-          {/* <p className="font-medium text-accent truncate">{convertDates(dates)}</p> */}
-          <p className="font-medium text-2xl text-foreground self-end truncate">
-            {title}
-          </p>
-          <p className="truncate opacity-50">{venue}</p>
-        </div>
+    const handleDragEnd = () => {
+      if (user_id) {
+        console.log(`Action by USER ${user_id}`);
+      }
+      if (x.get() > 50) {
+        markRemoved(id);
+        setCards((pv: Card[]) => pv.filter((v) => v.id !== id));
+      } else if (x.get() < -50) {
+        markRemoved(id);
+        setCards((pv: Card[]) => pv.filter((v) => v.id !== id));
+      }
+    };
+    return (
+      <div>
         <motion.div
-          drag="y"
+          key={id}
+          className="absolute bg-background h-full w-full rounded-3xl p-1.5 border border-neutral-200 dark:border-white/[0.1] flex flex-col justify-between hover:cursor-grab active:cursor-grabbing"
+          style={{
+            transformOrigin: "bottom",
+            gridRow: 1,
+            gridColumn: 1,
+            x,
+            opacity,
+            rotate,
+            transition: "0.125s ease-out all",
+            boxShadow: isFront
+              ? "0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)"
+              : undefined,
+            scale: isFront ? 1 : 0.95,
+            touchAction: "pan-y",
+          }}
+          drag="x"
+          dragControls={cardDragControls} // ← 2) hook controls to parent
+          dragListener={false}
           dragConstraints={{
-            top: 0,
-            bottom: 0,
+            left: 0,
+            right: 0,
           }}
-          dragElastic={{
-            top: 0,
-            bottom: 0,
-          }}
-          onDragEnd={() => {
-            setOpen(true);
-          }}
-          onClick={() => setOpen(true)}
-          className="w-full grid grid-row-2 items-center justify-items-center text-sm cursor-pointer touch-none text-white bg-accent rounded-b-[18px] rounded-t-lg p-2 font-medium active:opacity-75 hover:opacity-75 selection:opacity-75 duration-75"
+          onDragEnd={handleDragEnd}
         >
-          FIND OUT MORE!
-          {/* <div className="relative h-4 w-6">
+          <div
+            className="relative h-full w-full rounded-t-[18px] rounded-b-lg overflow-hidden"
+            onPointerDown={(e) => cardDragControls.start(e)}
+          >
+            <Image
+              id={"event" + id + "_image"}
+              src={media[0]}
+              alt="Card Image"
+              className="object-cover select-none"
+              fill
+              priority
+              draggable={false} // ← 4) disable native drag
+              onDragStart={(e) => e.preventDefault()}
+            />
+            {/* Inset shadow if we wish to change to it in the future */}
+            {/* <div className="absolute bottom-0 z-20 inset-x-0 h-48 bg-gradient-to-t via-30% from-background dark:from-background via-background dark:via-background to-transparent w-full pointer-events-none text-foreground text-start grid grid-rows-6 px-4" /> */}
+            {/* Start Date Container */}
+            <div className="absolute right-0 bg-background p-2 w-16 h-16 overflow-hidden m-2 rounded-xl text-center leading-tight grid items-center justify-items-center border border-neutral-200 dark:border-white/[0.1] uppercase">
+              <p className="text-2xl font-bold">
+                {convertDates([dates[0]], { shortMonth: true }).split(" ")[0]}
+              </p>
+              <p className="text-sm -mt-1.5">
+                {convertDates([dates[0]], { shortMonth: true }).split(" ")[1]}
+              </p>
+            </div>
+          </div>
+          <div className="text-foreground text-start px-2 grid auto-rows-auto not-lg:text-sm my-2">
+            {/* <p className="font-medium text-accent truncate">{convertDates(dates)}</p> */}
+            <p className="font-medium text-2xl text-foreground self-end truncate">
+              {title}
+            </p>
+            <p className="truncate opacity-50">{venue}</p>
+          </div>
+          <motion.div
+            drag="y"
+            dragConstraints={{
+              top: 0,
+              bottom: 0,
+            }}
+            dragElastic={{
+              top: 0,
+              bottom: 0,
+            }}
+            onDragEnd={() => {
+              setOpen(true);
+            }}
+            onClick={() => setOpen(true)}
+            className="w-full grid grid-row-2 items-center justify-items-center text-sm cursor-pointer touch-none text-white bg-accent rounded-b-[18px] rounded-t-lg p-2 font-medium active:opacity-75 hover:opacity-75 selection:opacity-75 duration-75"
+          >
+            FIND OUT MORE!
+            {/* <div className="relative h-4 w-6">
             <SVG icon={"chevron-up"} className={"stroke-background"} />
           </div>
           <i>details</i> */}
+          </motion.div>
         </motion.div>
-      </motion.div>
-      {/* Event Details Drawer - Draggable Component */}
-      <DraggableDrawer open={open} setOpen={setOpen}>
-        <div className="grid auto-rows text-left">
-          <div className="grid auto-rows gap-2">
-            <p className="text-3xl font-semibold mb-2">{title}</p>
-            <div className="inline-flex font-light">
-              <div className="h-4 w-4 mt-1">
-                <SVG icon={"pin"} className={"fill-accent"} />
+        {/* Event Details Drawer - Draggable Component */}
+        <DraggableDrawer open={open} setOpen={setOpen}>
+          <div className="grid auto-rows text-left">
+            <div className="grid auto-rows gap-2">
+              <p className="text-3xl font-semibold mb-2">{title}</p>
+              <div className="inline-flex font-light">
+                <div className="h-4 w-4 mt-1">
+                  <SVG icon={"pin"} className={"fill-accent"} />
+                </div>
+                <p className="font-medium text-accent mx-2">Venue:</p>
+                <p>{venue}</p>
               </div>
-              <p className="font-medium text-accent mx-2">Venue:</p>
-              <p>{venue}</p>
+              <div className="inline-flex font-light">
+                <div className="relative h-4 w-4 mt-1">
+                  <SVG icon={"calendar"} className={"fill-accent"} />
+                </div>
+                <p className="font-medium text-accent mx-2">Dates:</p>
+                <ul className="">
+                  {dates.map((date, i) => (
+                    <li key={i}>{convertDates([date])}</li>
+                  ))}
+                </ul>
+              </div>
             </div>
-            <div className="inline-flex font-light">
-              <div className="relative h-4 w-4 mt-1">
-                <SVG icon={"calendar"} className={"fill-accent"} />
-              </div>
-              <p className="font-medium text-accent mx-2">Dates:</p>
-              <ul className="">
-                {dates.map((date, i) => (
-                  <li key={i}>{convertDates([date])}</li>
+            <div className="my-8 h-[1px] w-full bg-gradient-to-r from-transparent via-neutral-300 to-transparent dark:via-neutral-700" />
+            <div className="grid auto-rows-auto gap-8">
+              <div className="inline-flex flex-wrap gap-2 font-medium">
+                {tags.map((tag, i) => (
+                  <p
+                    key={i}
+                    id={"event" + id + "_tag" + i}
+                    className="bg-neutral-300 dark:bg-neutral-600 text-foreground opacity-60 rounded-full px-3 py-1.5 w-fit"
+                  >
+                    #{tag}
+                  </p>
                 ))}
-              </ul>
+              </div>
+              <div className="">
+                <p className="text-xl font-semibold pb-2">Description</p>
+                <ReadMore
+                  id={"event" + id + "_description"}
+                  text={description}
+                />
+              </div>
             </div>
           </div>
-          <div className="my-8 h-[1px] w-full bg-gradient-to-r from-transparent via-neutral-300 to-transparent dark:via-neutral-700" />
-          <div className="grid auto-rows-auto gap-8">
-            <div className="inline-flex flex-wrap gap-2 font-medium">
-              {tags.map((tag, i) => (
-                <p
-                  key={i}
-                  id={"event" + id + "_tag" + i}
-                  className="bg-neutral-300 dark:bg-neutral-600 text-foreground opacity-60 rounded-full px-3 py-1.5 w-fit"
-                >
-                  #{tag}
-                </p>
-              ))}
-            </div>
-            <div className="">
-              <p className="text-xl font-semibold pb-2">Description</p>
-              <ReadMore id={"event" + id + "_description"} text={description} />
-            </div>
-          </div>
-        </div>
-      </DraggableDrawer>
-    </div>
-  );
-};
+        </DraggableDrawer>
+      </div>
+    );
+  }
+);
 
 const DraggableDrawer = ({
   open,
