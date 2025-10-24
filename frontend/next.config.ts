@@ -4,8 +4,10 @@ const nextConfig: NextConfig = {
   /* config options here */
   images: {
     remotePatterns: [
-      new URL('https://media.universalparksusa.com/**'),
-      new URL('https://res.klook.com/**'),
+      {
+        protocol: 'https',
+        hostname: '**',
+      },
     ]
   }
 };
