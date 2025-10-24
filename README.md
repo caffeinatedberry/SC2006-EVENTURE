@@ -111,7 +111,7 @@ Build the container images and start them:
 docker-compose up --build
 ```
 
-Note: You can hit the `CTRL + C` keys simultaneously in the terminal to stop the application.
+> 📝 Note: You can hit the `CTRL` + `C` keys simultaneously in the terminal to stop the application.
 
 ### 4. Run Database Migrations
 
@@ -135,7 +135,7 @@ Upon loading initial data, the **superuser** (*Admin user*) will be created with
 - Email: `admin@example.com`
 - Password: `password`
 
-Note: These credentials are for local development and testing only!
+> 📝 Note: These credentials are for local development and testing only!
 
 ### 6. Accessing the Applications
 
@@ -195,7 +195,7 @@ venv\Scripts\Activate.ps1
 deactivate
 ```
 
-### 7. Install Packages in New Virtual Environment
+### 8. Install Packages in New Virtual Environment
 
 Finally, ensure that you are still in the `backend/` directory, install all required dependencies to finish setting up our virtual environment.
 
@@ -210,8 +210,33 @@ cd ../frontend
 npm i
 ```
 
-Note: Run the above commands everytime a new package is installed, or dependencies have been updated in a new commit.
+> 📝 Note: Run the above commands everytime a new package is installed, or dependencies have been updated in a new commit.
 
+### (Optional) 9. Populate the database with external API data
+
+You can optionally populate the database with real **Event** data fetched from the **Ticketmaster API**.
+
+> ⚠️ **Pre-requisite!**  
+> Ensure you’ve added a valid **Ticketmaster API key** in your `.env` file before running this command.  
+> Otherwise, the command will fail to fetch data.
+
+Run the following Django management command from the project root:
+```shell
+docker-compose exec backend python manage.py fetch_tm
+```
+
+| **Flag**           | **Description**                                                                                               | **Default** |
+|--------------------|---------------------------------------------------------------------------------------------------------------|-------------|
+| `--tags`           | Fetch events matching the given tag(s). Common examples include `music`, `pop`, `food\-\&\-drink`, `concert`. | *None*      |
+| `--restrict-venue` | Restrict events to Singapore venues. Set to `False` to fetch events globally.                                 | `True`      |
+| `--page`           | Retrieve events from a specific page of results.                                                              | `0`         |
+| `--max-pages`      | Maximum number of pages to fetch from the API.                                                                | `1`         |
+
+#### Example Usage
+The following command fetches concert events from 3 pages of results, without restricting to Singapore-only venues:
+```shell
+docker-compose exec backend python manage.py fetch_tm --restrict-venue=False --max-pages=3 --tags=concert
+```
 
 ##
 
@@ -226,7 +251,7 @@ To generate new migration files when you edit Django models (*e.g. creating a ne
 docker-compose exec backend python manage.py makemigrations
 ```
 
-Note: This command does not actually apply any changes to the actual database, for that, you will have to run the `migrate` command as detailed below.
+> 📝 Note: This command does not actually apply any changes to the actual database, for that, you will have to run the `migrate` command as detailed below.
 
 #### Migrate (Backend)
 
