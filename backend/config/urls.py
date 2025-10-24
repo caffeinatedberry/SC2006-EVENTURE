@@ -34,7 +34,9 @@ from event.views import (
     TagViewSet,
     VenueViewSet,
     EventMediaViewSet,
-    EventViewSet
+    EventViewSet,
+    SavedEventViewSet,
+    DismissedEventViewSet,
 )
 
 
@@ -48,6 +50,8 @@ router.register(r'tag', TagViewSet)
 router.register(r'venue', VenueViewSet)
 router.register(r'media', EventMediaViewSet)
 router.register(r'events', EventViewSet)
+router.register(r'saved_events', SavedEventViewSet)
+router.register(r'dismissed_events', DismissedEventViewSet)
 
 urlpatterns = [
     # Automatic URL routing

@@ -32,6 +32,7 @@ This project is developed as part of the SC2006, Software Engineering, module as
   - `accounts/` Handles account management and authentication APIs.
   - `api/` Handles generic application logic and APIs.
   - `config/` Main Django project configuration and URL routing.
+  - `event/` Handles event management and user-event interaction (*e.g. save/dismiss event*) APIs.
 - `frontend/`  
   **Next.js web application frontend files.** Handles client-side UI and user interaction.
   - `src/`
@@ -186,13 +187,20 @@ deactivate
 
 ### 7. Install Packages in New Virtual Environment
 
-Install all required dependencies to finish setting up our virtual environment.
+Finally, ensure that you are still in the `backend/` directory, install all required dependencies to finish setting up our virtual environment.
 
 ```shell
 pip install -r requirements.txt
 ```
 
-Note: Run the above command everytime a new package is installed, or dependencies have been updated in a new commit.
+And likewise, we install all the required packages for the frontend.
+
+```shell
+cd ../frontend
+npm i
+```
+
+Note: Run the above commands everytime a new package is installed, or dependencies have been updated in a new commit.
 
 
 ##
@@ -222,6 +230,22 @@ docker-compose exec backend python manage.py migrate
 When to use:
 - after you have pulled code that contains new or update migration files, or 
 - after running the above command, `makemigrations`, yourself to apply your own model changes.
+
+#### Remove All Existing Data (Backend)
+
+Deletes all existing data from the database.
+
+```shell
+# Run migrations
+docker-compose exec backend python manage.py flush
+# (Optional) Load initial sample data again
+docker-compose exec backend python manage.py loaddata sample_data
+```
+
+When to use:
+- to return the database to a clean state for testing or development, or
+- to repopulate database with updated sample data file, or
+- facing issues with data being inconsistent with database migrations (*errors when running `migrate` or `makemigrations`*).
 
 #### Installing New Dependencies (Backend)
 

@@ -1,7 +1,7 @@
 "use client";
 import { cn } from "@/lib/utils";
 import React, { useState } from "react";
-import { signIn } from "next-auth/react";
+import { signIn, useSession } from "next-auth/react";
 import { Label } from "@/components/ui/Label";
 import { Input } from "@/components/ui/Input";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -12,6 +12,10 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [nonFieldError, setNonFieldError] = useState<string | null>(null);
+  const {data: session} = useSession();
+
+  const role = session?.user?.role;
+  console.log("Role from session:", role);  // Check the role
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     console.log("Form submitted");
@@ -40,8 +44,16 @@ export default function Login() {
         return;
       }
 
-      // success — backend sets cookies and redirects to landing page
-      router.push("/");
+      if (session?.user?.role) {
+        if (session.user.role === "O") {
+          router.push("/(other)/O_dashboard");  // Organizer dashboard
+        } else if (session.user.role === "U") {
+          router.push("/");  // User landing page
+        } else if (session.user.role === "A") {
+          router.push("/(other)/A_dashboard");  // Admin dashboard
+        }
+      }
+
     } catch (err: any) {
       console.error("Error!", err);
       setNonFieldError("Network error. Please try again.");
@@ -102,7 +114,18 @@ export default function Login() {
           Sign up here
         </a>
       </p>
+      <hr className="my-4 border-t border-dashed border-gray-300" />
+      <p className="">
+        Or {" "}
+        <a
+          href={callbackUrl ? "/Orgsignup?callback_url=" + callbackUrl : "/Orgsignup"}
+          className="underline font-semibold text-accent"
+        >
+          Join us as an organiser!
+        </a>
+      </p>
     </div>
+    
   );
 }
 

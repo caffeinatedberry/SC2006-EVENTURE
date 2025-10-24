@@ -7,7 +7,7 @@ declare module "next-auth" {
   interface Session {
     error: string | null;
     user: {
-      id: string;
+      id: number;
       email: string;
       display_name: string;
       role: string;

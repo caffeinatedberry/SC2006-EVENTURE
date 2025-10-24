@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Tag, Venue, Event, EventMedia
+from .models import Tag, Venue, Event, EventMedia, SavedEvent, DismissedEvent
 
 
 class TagSerializer(serializers.ModelSerializer):
@@ -32,3 +32,13 @@ class EventSerializer(serializers.ModelSerializer):
             if tag_objs is not None:
                 data['tags'] = [tag.slug for tag in tag_objs.all()]
         return data
+
+class SavedEventSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = SavedEvent
+        fields = '__all__'
+
+class DismissedEventSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = DismissedEvent
+        fields = '__all__'
