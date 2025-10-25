@@ -26,8 +26,9 @@ class AccountSerializer(serializers.HyperlinkedModelSerializer):
 
     class Meta:
         model = Account
-        fields = ['id', 'url', 'display_name', 'email',
-                  'date_joined', 'role', 'user_profile', 'organiser_profile']
+        fields = ['id', 'url', 'display_name', 'email', 'first_name',
+                  'last_name', 'avatar', 'role', 'date_joined', 
+                  'user_profile', 'organiser_profile']
         read_only_fields = ["id", "email_verified", "date_joined"]
 
     def to_representation(self, instance):
@@ -47,7 +48,8 @@ class RegistrationSerializer(serializers.HyperlinkedModelSerializer):
 
     class Meta:
         model = Account
-        fields = ['url', 'display_name', 'email', 'password', 'role']
+        fields = ['url', 'display_name', 'first_name',
+                  'last_name', 'email', 'password', 'role']
 
     def create(self, validated_data):
         role = validated_data.pop(
@@ -55,7 +57,7 @@ class RegistrationSerializer(serializers.HyperlinkedModelSerializer):
         if role == Role.ADMIN:
             account = Account.objects.create_superuser(**validated_data)
         else:
-            account = Account.objects.create_account( # type: ignore
+            account = Account.objects.create_account(  # type: ignore
                 role=role, **validated_data)  # type: ignore
             if role == Role.ORGANISER:
                 OrganiserProfile.objects.create(account=account)
@@ -76,12 +78,12 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
     def validate(self, attrs):
         data = super().validate(attrs)
 
-        data['expiresIn'] = timedelta(minutes=60).seconds # type: ignore
-        data['account'] = { # type: ignore
-            'id': self.user.id, # type: ignore
-            'email': self.user.email, # type: ignore
-            'display_name': self.user.display_name, # type: ignore
-            'role': self.user.role, # type: ignore
+        data['expiresIn'] = timedelta(minutes=60).seconds  # type: ignore
+        data['account'] = {  # type: ignore
+            'id': self.user.id,  # type: ignore
+            'email': self.user.email,  # type: ignore
+            'display_name': self.user.display_name,  # type: ignore
+            'role': self.user.role,  # type: ignore
         }
 
         return data
