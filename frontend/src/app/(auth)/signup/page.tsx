@@ -1,5 +1,6 @@
 "use client";
 import { cn } from "@/lib/utils";
+import { fetchData } from "@/lib/api";
 import React, { useState } from "react";
 import { Label } from "@/components/ui/Label";
 import { Input } from "@/components/ui/Input";
@@ -39,6 +40,8 @@ export default function Signup() {
     // payload to send backend
     const payload = {
       display_name: email.split("@")[0],
+      first_name,
+      last_name,
       email,
       password,
       role: "U",
@@ -48,14 +51,12 @@ export default function Signup() {
 
     // send POST req to backend
     try {
-      const res = await fetch(`${API_BASE_URL}/register/`, {
+      const res = await fetchData(`/register/`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-        // credentials: "include",
+        body: payload,
       });
 
-      if (!res.ok) {
+      if (!res || !res.ok) {
         setNonFieldError("Registration failed! Please try again.");
         setIsSubmitting(false);
         return;
