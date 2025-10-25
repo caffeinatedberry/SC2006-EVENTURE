@@ -2,6 +2,7 @@
 import SVG from "@/components/SVG";
 import { useApi } from "@/lib/apiAuth";
 import type { Card } from "@/app/page";
+import { Oops } from "@/components/ui/Oops";
 import { EventApiResponse } from "@/app/page";
 import { convertDates } from "@/lib/dateRange";
 import { Loader } from "@/components/ui/Loader";
@@ -45,6 +46,7 @@ export default function Timeline() {
     isLoading,
     isError,
     error,
+    isRefetching,
     refetch,
   } = useQuery<Card[], Error>({
     queryKey: ["saved_events"],
@@ -66,17 +68,7 @@ export default function Timeline() {
           <Loader />
         </div>
       ) : isError ? (
-        <div className="text-destructive p-4">
-          Failed to load events: {error?.message}
-          <div className="mt-2">
-            <button
-              onClick={() => refetch()}
-              className="px-3 py-1 rounded bg-accent text-white"
-            >
-              Retry
-            </button>
-          </div>
-        </div>
+        <Oops onRetry={() => refetch()} isRetrying={isRefetching} details={error?.message} />
       ) : sortedCards.length === 0 ? (
         <div className="flex flex-col items-center justify-center justify-self-center px-6 text-center">
           <div className="mx-auto h-24 w-24 mb-6">
