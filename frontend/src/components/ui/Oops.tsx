@@ -1,5 +1,6 @@
 import SVG from "../SVG";
 import React from "react";
+import { Loader } from "@/components/ui/Loader";
 
 export type ErrorProps = {
   // optional retry handler, if provided, a "Try again" btn will be shown
@@ -64,9 +65,8 @@ const Oops: React.FC<ErrorProps> = ({
               className="group/btn relative block uppercase py-2 w-full rounded-md bg-accent font-medium text-white duration-150 hover:opacity-75 selection:opacity-75 active:opacity-75 shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:shadow-[0px_1px_0px_0px_#27272a_inset,0px_-1px_0px_0px_#27272a_inset]"
             >
               {isRetrying ? (
-                <SVG icon={"spinner"} className={"absolute w-6 h-6 left-2"} />
-              ) : null}
-              <span>{retryLabel}</span>
+                <Loader size={"small"} colour={"background"} className={""} />
+              ) : <span>{retryLabel}</span>}
             </button>
           ) : null}
 
