@@ -37,6 +37,7 @@ from event.views import (
     EventViewSet,
     SavedEventViewSet,
     DismissedEventViewSet,
+    EventFeedViewSet,
 )
 
 
@@ -52,6 +53,7 @@ router.register(r'media', EventMediaViewSet)
 router.register(r'events', EventViewSet)
 router.register(r'saved_events', SavedEventViewSet)
 router.register(r'dismissed_events', DismissedEventViewSet)
+router.register(r'event_feed', EventFeedViewSet, basename='event_feed')
 
 urlpatterns = [
     # Automatic URL routing

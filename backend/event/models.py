@@ -1,4 +1,5 @@
 from django.db import models
+from datetime import datetime
 from django.conf import settings
 from django.utils import timezone
 from accounts.models import Organiser
@@ -50,6 +51,7 @@ class Tag(models.Model):
     def __str__(self):
         return self.display_name
 
+
 # Venue Class
 class Venue(models.Model):
     name = models.CharField(_("name"), max_length=255, unique=True)
@@ -71,6 +73,7 @@ class Venue(models.Model):
     
     def __str__(self):
         return self.name
+
 
 # Event Class
 class Event(models.Model):
@@ -120,6 +123,24 @@ class Event(models.Model):
 
     def __str__(self):
         return f"Event(id={self.pk}, title={self.title})"
+    
+    def date_list(self):
+        """
+        Parse `self.dates` (CSV of YYYY-MM-DD) into date objects.
+        Returns an empty list if parsing fails.
+        """
+        if not self.dates:
+            return []
+        parts = [p.strip() for p in self.dates.split(",") if p.strip()]
+        out = []
+        for p in parts:
+            try:
+                # parse date-only strings
+                out.append(datetime.strptime(p, "%Y-%m-%d").date())
+            except Exception:
+                continue
+        return out
+
 
 # EventMedia Class
 class EventMedia(models.Model):
@@ -138,6 +159,7 @@ class EventMedia(models.Model):
 
     def __str__(self):
         return f"{self.event.title} - media #{self.sort_order}"
+
 
 # Saved Events Controller
 class SavedEventManager(models.Manager):
