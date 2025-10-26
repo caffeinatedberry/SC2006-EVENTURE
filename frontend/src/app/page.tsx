@@ -1,12 +1,16 @@
 "use client";
 import SVG from "@/components/SVG";
+import { useCallback } from "react";
 import { fetchData } from "@/lib/api";
+import { useApi } from "@/lib/apiAuth";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
+import { Oops } from "@/components/ui/Oops";
+import { useSession } from "next-auth/react";
 import { Loader } from "@/components/ui/Loader";
-import { useInfiniteQuery } from "@tanstack/react-query";
 import { CardStack } from "@/components/CardStack";
-import { useCallback, useState } from "react";
+import { useInfiniteQuery } from "@tanstack/react-query";
+
 
 export type EventApiResponse = {
   id: number;
@@ -28,12 +32,19 @@ export type Card = {
   media: string[];
 };
 
+type EventFeedPage = {
+  cards: Card[];
+  nextPage?: number;
+  raw: any;
+}
+
 // fetch a page from the backend (pageParam is the page number)
 async function fetchEventsPage({
   pageParam = 1,
-}): Promise<{ cards: Card[]; nextPage?: number; raw: any }> {
-  const res = await fetchData<{ results: EventApiResponse[]; next?: string }>(
-    `/events/?page=${pageParam}`
+  api = fetchData
+}): Promise<EventFeedPage> {
+  const res = await api<{ results: EventApiResponse[]; next?: string }>(
+    `/event_feed/?page=${pageParam}`
   );
   if (!res.ok) {
     throw new Error(res.error?.detail || `HTTP ${res.status}`);
@@ -60,7 +71,9 @@ async function fetchEventsPage({
 }
 
 export default function Home() {
-  const [exhausted, setExhausted] = useState(false);
+  const api = useApi();
+  const { data: session, status } = useSession();
+  const userId = session?.user.id ?? null;
 
   const {
     data,
@@ -70,14 +83,17 @@ export default function Home() {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
+    isRefetching,
     refetch,
-  } = useInfiniteQuery<Card[], Error>({
-    queryKey: ["events"],
-    queryFn: fetchEventsPage,
+  } = useInfiniteQuery<EventFeedPage, Error>({
+    queryKey: ["event_feed", userId],
+    queryFn: ({ pageParam }) => fetchEventsPage({ pageParam, api }),
     getNextPageParam: (lastPage) => lastPage.nextPage, // undefined = no more pages
+    initialPageParam: 1,
     staleTime: 60_000,
     retry: 1,
-    refetchOnWindowFocus: true,
+    refetchOnWindowFocus: false,
+    enabled: status !== "loading",
   });
 
   // flatten the pages into one array
@@ -85,14 +101,10 @@ export default function Home() {
 
   // Handle CardStack reporting back the number of remaining cards
   const handlePreload = useCallback((remainingCards: number) => {
-    console.log("> PRELOAD!", remainingCards, cards.length)
     if (remainingCards <= 2 && hasNextPage && !isFetchingNextPage) {
       fetchNextPage().catch((e) => {
         console.error("Failed to fetch next page:", e);
-        setExhausted(true);
       });
-    } else if (remainingCards === 0 && !hasNextPage) {
-      setExhausted(true);
     }
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
@@ -106,37 +118,33 @@ export default function Home() {
       </div>
       <div className="lg:col-span-6 not-lg:row-span-10 text-center self-center block h-full">
         <div className="h-full w-full flex items-center justify-center not-lg:overflow-x-clip">
-          {isLoading ? (
+          {isLoading || status === "loading" ? (
             <div className="h-full flex justify-center items-center">
               <Loader />
             </div>
           ) : isError ? (
-            <div className="text-destructive p-4">
-              Failed to load events: {(error as Error)?.message}
-              <div className="mt-2">
-                <button
-                  onClick={() => refetch()}
-                  className="px-3 py-1 rounded bg-accent text-white"
-                >
-                  Retry
-                </button>
-              </div>
-            </div>
-          ) : exhausted ? (
-            <div className="px-8">
-              <div className="mx-auto h-24 w-24 mb-6">
-                <SVG icon={"home"} className={"stroke-neutral-500"} />
-              </div>
-              <h3 className="mb-2 text-lg font-semibold">
-                You have swiped through all events.
-              </h3>
-              <p className="mb-6 text-md max-w-md opacity-50">
-                Check back again later for new events!
-              </p>
-            </div>
+            <Oops
+              onRetry={() => refetch()}
+              isRetrying={isRefetching}
+              details={error?.message}
+            />
           ) : (
-            // pass handlePreload handler to preload cards before it runs out
-            <CardStack items={cards} handlePreload={handlePreload} />
+            <>
+              {/* empty state rendered behind CardStack */}
+              <div className="absolute px-8 z-0">
+                <div className="mx-auto h-24 w-24 mb-6">
+                  <SVG icon={"home"} className={"stroke-neutral-500"} />
+                </div>
+                <h3 className="mb-2 text-lg font-semibold">
+                  You have swiped through all events.
+                </h3>
+                <p className="mb-6 text-md max-w-md opacity-50">
+                  Check back again later for new events!
+                </p>
+              </div>
+              {/* pass handlePreload handler to preload cards before it runs out */}
+              <CardStack items={cards} handlePreload={handlePreload} />
+            </>
           )}
         </div>
       </div>
