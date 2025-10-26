@@ -21,7 +21,7 @@ export default function Footer() {
         <a href="/" className="grid justify-items-center">
           <div className="relative h-6 w-6">
             <SVG
-              icon={"home"}
+              icon={"cards"}
               className={
                 pathname === "/" || callback_url === "/"
                   ? "stroke-accent"
@@ -66,8 +66,8 @@ export default function Footer() {
               icon={"calendar"}
               className={
                 currentPath.includes("calendar")
-                  ? "fill-accent"
-                  : "fill-foreground"
+                  ? "stroke-accent"
+                  : "stroke-foreground"
               }
             />
           </div>
