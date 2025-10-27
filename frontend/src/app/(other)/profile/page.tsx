@@ -1,9 +1,19 @@
 "use client";
 import SVG from "@/components/SVG";
 import { signOut, useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";  // Import useRouter from 'next/navigation'
+import { useEffect } from "react";  // Import useEffect to handle client-side logic
 
 export default function Profile() {
   const { data: session } = useSession();
+  const router = useRouter();
+
+  // useEffect to handle redirection after the component has mounted
+  useEffect(() => {
+    if (session?.user?.role === "O") {
+      router.push("/O_dashboard/MyRequests");  // Redirect to the organizer dashboard
+    }
+  }, [session, router]); // Dependency array to make sure it runs when session or router changes
 
   return (
     <div className="not-lg:px-4 h-full grid auto-rows-[auto_1fr]">
@@ -27,7 +37,6 @@ export default function Profile() {
         <p className="text-2xl font-semibold border-secondary border-b pl-2">
           Your Profile
         </p>
-        {/* TODO: EDIT/UPDATE PROFILE PAGE */}
         <div className="p-4">
           <p>ID: {session?.user?.id}</p>
           <p>Email Address: {session?.user?.email}</p>
