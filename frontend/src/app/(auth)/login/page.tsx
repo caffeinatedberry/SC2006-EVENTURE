@@ -46,11 +46,11 @@ export default function Login() {
 
       if (session?.user?.role) {
         if (session.user.role === "O") {
-          router.push("/O_dashboard");  // Organizer dashboard
+          router.push("/O_dashboard/MyRequests");  // Organizer dashboard
         } else if (session.user.role === "U") {
           router.push("/");  // User landing page
         } else if (session.user.role === "A") {
-          router.push("/(other)/A_dashboard");  // Admin dashboard
+          router.push("/A_dashboard");  // Admin dashboard
         }
       }
 
