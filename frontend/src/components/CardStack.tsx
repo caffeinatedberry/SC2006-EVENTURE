@@ -2,6 +2,7 @@
 import Image from "next/image";
 import SVG from "@/components/SVG";
 import type { Card } from "@/app/page";
+import { useApi } from "@/lib/apiAuth";
 import useMeasure from "react-use-measure";
 import { useSession } from "next-auth/react";
 import { convertDates } from "@/lib/dateRange";
@@ -34,6 +35,7 @@ export const CardStack = ({
   handlePreload?: (remainingCards: number) => void;
   resetKey?: string | number;
 }) => {
+  const api = useApi();
   const { data: session } = useSession();
   const user_id = session?.user?.id ?? null;
   const [cards, setCards] = useState<Card[]>(() => items ?? []);
@@ -114,6 +116,20 @@ export const CardStack = ({
     []
   );
 
+  const handleSave = async (id: number) => {
+    await api(`/saved_events/`, {
+      method: "POST",
+      body: { user: user_id, event: id },
+    });
+  };
+
+  const handleDismiss = async (id: number) => {
+    await api(`/dismissed_events/`, {
+      method: "POST",
+      body: { user: user_id, event: id },
+    });
+  };
+
   // Notify parent when remaining cards is low to fetch next page
   useEffect(() => {
     if (cards.length <= 2) {
@@ -131,6 +147,8 @@ export const CardStack = ({
             setCards={safeSetCards}
             markRemoved={markRemoved}
             user_id={user_id}
+            handleSave={handleSave}
+            handleDismiss={handleDismiss}
             {...card}
           />
         );
@@ -152,6 +170,8 @@ const Card = memo(
     setCards,
     markRemoved,
     user_id,
+    handleSave,
+    handleDismiss,
   }: {
     id: number;
     title: string;
@@ -166,6 +186,8 @@ const Card = memo(
       | ((updater: (prev: Card[]) => Card[]) => void);
     markRemoved: (id: number) => void;
     user_id: number | null;
+    handleSave: (id: number) => void;
+    handleDismiss: (id: number) => void;
   }) => {
     const [open, setOpen] = useState(false);
     const cardDragControls = useDragControls();
@@ -188,9 +210,11 @@ const Card = memo(
       if (x.get() > 50) {
         markRemoved(id);
         setCards((pv: Card[]) => pv.filter((v) => v.id !== id));
+        handleSave(id);
       } else if (x.get() < -50) {
         markRemoved(id);
         setCards((pv: Card[]) => pv.filter((v) => v.id !== id));
+        handleDismiss(id);
       }
     };
     return (
@@ -291,7 +315,7 @@ const Card = memo(
               </div>
               <div className="inline-flex font-light">
                 <div className="relative h-4 w-4 mt-1">
-                  <SVG icon={"calendar"} className={"fill-accent"} />
+                  <SVG icon={"calendar"} className={"stroke-accent"} />
                 </div>
                 <p className="font-medium text-accent mx-2">Dates:</p>
                 <ul className="">
@@ -303,24 +327,32 @@ const Card = memo(
             </div>
             <div className="my-8 h-[1px] w-full bg-gradient-to-r from-transparent via-neutral-300 to-transparent dark:via-neutral-700" />
             <div className="grid auto-rows-auto gap-8">
-              <div className="inline-flex flex-wrap gap-2 font-medium">
-                {tags.map((tag, i) => (
-                  <p
-                    key={i}
-                    id={"event" + id + "_tag" + i}
-                    className="bg-neutral-300 dark:bg-neutral-600 text-foreground opacity-60 rounded-full px-3 py-1.5 w-fit"
-                  >
-                    #{tag}
-                  </p>
-                ))}
-              </div>
-              <div className="">
-                <p className="text-xl font-semibold pb-2">Description</p>
-                <ReadMore
-                  id={"event" + id + "_description"}
-                  text={description}
-                />
-              </div>
+              {tags.length === 0 ? (
+                <></>
+              ) : (
+                <div className="inline-flex flex-wrap gap-2 font-medium">
+                  {tags.map((tag, i) => (
+                    <p
+                      key={i}
+                      id={"event" + id + "_tag" + i}
+                      className="bg-neutral-300 dark:bg-neutral-600 text-foreground opacity-60 rounded-full px-3 py-1.5 w-fit"
+                    >
+                      #{tag}
+                    </p>
+                  ))}
+                </div>
+              )}
+              {description.length === 0 ? (
+                <></>
+              ) : (
+                <div className="">
+                  <p className="text-xl font-semibold pb-2">Description</p>
+                  <ReadMore
+                    id={"event" + id + "_description"}
+                    text={description.trim()}
+                  />
+                </div>
+              )}
             </div>
           </div>
         </DraggableDrawer>

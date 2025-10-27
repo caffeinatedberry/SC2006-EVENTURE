@@ -37,10 +37,10 @@ class EventAdmin(admin.ModelAdmin):
 
 @admin.register(SavedEvent)
 class SavedEventAdmin(admin.ModelAdmin):
-    list_display = ['user', 'event', 'saved_at', 'add_to_calendar', 'is_removed']
+    list_display = ['id', 'user', 'event', 'add_to_calendar', 'is_removed', 'saved_at']
     list_filter = ['add_to_calendar', 'is_removed']
 
 
 @admin.register(DismissedEvent)
 class DismissedEventAdmin(admin.ModelAdmin):
-    list_display = ['user', 'event', 'dismissed_at']
+    list_display = ['id', 'user', 'event', 'dismissed_at']

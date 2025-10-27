@@ -38,6 +38,16 @@ class SavedEventSerializer(serializers.ModelSerializer):
         model = SavedEvent
         fields = '__all__'
 
+class SavedEventDetailSerializer(EventSerializer):
+    saved_event_id = serializers.SerializerMethodField()
+
+    class Meta(EventSerializer.Meta):
+        fields = ['saved_event_id'] + EventSerializer.Meta.fields
+
+    def get_saved_event_id(self, obj):
+        mapping = self.context.get('saved_event_map') or {}
+        return mapping.get(obj.id)
+
 class DismissedEventSerializer(serializers.ModelSerializer):
     class Meta:
         model = DismissedEvent
