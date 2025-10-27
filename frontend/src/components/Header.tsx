@@ -91,16 +91,7 @@ export default function Header() {
           Profile
         </a>
       </div>
-      <div
-        className={
-          (currentPath.includes("O_dashboard") ? "opacity-100" : "opacity-50") +
-          " lg:row-span-1 not-lg:hidden w-full not-lg:text-center"
-        }
-      >
-        <a href="/O_dashboard" className="">
-          Organiser Dashboard
-        </a>
-      </div>
+
       <div className="lg:row-span-54 not-lg:hidden"></div>
       {/* Desktop Search - Search Bar Input */}
       <div className="lg:row-span-1 not-lg:hidden">

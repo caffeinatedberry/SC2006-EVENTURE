@@ -110,7 +110,7 @@ export default function OrganiserDashboard() {
           <h1 className="text-lg font-semibold">Organiser Dashboard</h1>
           <nav className="flex items-center gap-3">
             <Link
-              href="/createEvent"
+              href="/CreateEvent"
               className="rounded-lg bg-accent px-4 py-2 text-white text-sm font-medium hover:opacity-80"
             >
               Create Event
