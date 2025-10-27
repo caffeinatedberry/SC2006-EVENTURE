@@ -261,7 +261,8 @@ class EventFeedViewSet(viewsets.ReadOnlyModelViewSet):
         user = getattr(self.request, "user", None)
         if user and user.is_authenticated:
             # exclude events the user has actively saved (and not removed)
-            qs = qs.exclude(saved_by__user=user, saved_by__is_removed=False)
+            qs = qs.exclude(id__in=SavedEvent.objects.filter(
+                user=user, is_removed=False).values_list("event_id", flat=True))
             # exclude events the user has dismissed
             qs = qs.exclude(dismissed_by__user=user)
 
