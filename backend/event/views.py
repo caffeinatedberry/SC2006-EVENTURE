@@ -1,13 +1,16 @@
 from datetime import timedelta
+from django.db import transaction
+from rest_framework import status
 from django.utils import timezone
 from django.db.models import Prefetch
 from rest_framework.decorators import action
 from rest_framework.response import Response
+from django.shortcuts import get_object_or_404
 from rest_framework.filters import SearchFilter
 from rest_framework import permissions, viewsets
 from rest_framework.pagination import PageNumberPagination
 from .models import Tag, Venue, Event, EventMedia, SavedEvent, DismissedEvent
-from .serializers import TagSerializer, VenueSerializer, EventSerializer, EventMediaSerializer, SavedEventSerializer, DismissedEventSerializer
+from .serializers import TagSerializer, VenueSerializer, EventSerializer, EventMediaSerializer, SavedEventSerializer, SavedEventDetailSerializer, DismissedEventSerializer
 
 
 def _this_weekend_range():
@@ -77,7 +80,7 @@ class EventViewSet(viewsets.ModelViewSet):
 
 class SavedEventViewSet(viewsets.ModelViewSet):
     """
-    This endpoint provides actions to list, retrieve, update, and delete SavedEvent objects.
+    This endpoint provides actions to list, retrieve, update, and delete the User's SavedEvent objects.
     
     Requires authentication.
     """
@@ -88,6 +91,71 @@ class SavedEventViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         user = self.request.user
         return SavedEvent.objects.filter(user=user)
+    
+    def create(self, request, *args, **kwargs):
+        """
+        Create a saved-event for the requesting user. If a SavedEvent already exists
+        for (user, event) and is soft-removed, restore it. If it already exists and
+        active, return that existing resource (idempotent).
+        """
+        user = request.user
+        event_id = request.data.get("event")
+
+        if not event_id:
+            return Response({"detail": "Missing 'event' field."}, status=status.HTTP_400_BAD_REQUEST)
+
+        # validate target event
+        try:
+            event = Event.objects.get(pk=event_id)
+        except Event.DoesNotExist:
+            return Response({"detail": "Event not found."}, status=status.HTTP_404_NOT_FOUND)
+
+        # transaction & select_for_update to avoid race conditions on concurrent saves
+        with transaction.atomic():
+            existing_qs = SavedEvent.objects.select_for_update().filter(user=user, event=event)
+
+            if existing_qs.exists():
+                saved = existing_qs.first()
+                # If soft-removed, restore it
+                if saved.is_removed:    # type: ignore
+                    saved.restore()     # type: ignore
+                    serializer = self.get_serializer(saved)
+                    return Response(serializer.data, status=status.HTTP_200_OK)
+                # Already exists and active
+                serializer = self.get_serializer(saved)
+                return Response(serializer.data, status=status.HTTP_200_OK)
+
+            # create a new saved event
+            saved = SavedEvent.objects.create(user=user, event=event)
+            serializer = self.get_serializer(saved)
+            headers = self.get_success_headers(serializer.data)
+            return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)
+    
+    @action(detail=True, methods=["post"], url_path="remove", url_name="remove")
+    def remove(self, request, pk=None):
+        """
+        Soft-remove (is_removed=True) the SavedEvent. Returns updated SavedEvent data.
+        """
+        saved_event = get_object_or_404(SavedEvent, pk=pk)
+        if saved_event.user_id != request.user.id:  # type: ignore
+            return Response({"detail": "Unauthorised action."}, status=status.HTTP_403_FORBIDDEN)
+
+        saved_event.remove(soft=True)
+        serializer = self.get_serializer(saved_event)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    @action(detail=True, methods=["post"], url_path="restore", url_name="restore")
+    def restore(self, request, pk=None):
+        """
+        Restore (is_removed=False) the SavedEvent. Returns updated SavedEvent data.
+        """
+        saved_event = get_object_or_404(SavedEvent, pk=pk)
+        if saved_event.user_id != request.user.id:   # type: ignore
+            return Response({"detail": "Unauthorised action."}, status=status.HTTP_403_FORBIDDEN)
+
+        saved_event.restore()
+        serializer = self.get_serializer(saved_event)
+        return Response(serializer.data, status=status.HTTP_200_OK)
 
     @action(detail=False, methods=['get'])
     def events(self, request):
@@ -95,17 +163,24 @@ class SavedEventViewSet(viewsets.ModelViewSet):
         Return the Event objects for the user's saved events (active only).
         """
         saved_events = SavedEvent.objects.active_for_user(request.user) # type: ignore
+        saved_events_ids = saved_events.values_list(('id'), flat=True)
         events = saved_events.values_list('event_id', flat=True)
+
+        # Map Event ID to the User's Saved Event ID
+        saved_map = {}
+        for i in range(len(saved_events_ids)):
+            saved_map[events[i]] = saved_events_ids[i]
+
         event_qs = Event.objects.filter(id__in=events).select_related('venue', 'organiser').prefetch_related('tags', 'media')
 
         # Manual pagination
         paginator = PageNumberPagination()
         page = paginator.paginate_queryset(event_qs, request)
         if page is not None:
-            event_serializer = EventSerializer(page, many=True)
+            event_serializer = SavedEventDetailSerializer(page, many=True, context={'saved_event_map': saved_map})
             return paginator.get_paginated_response(event_serializer.data)
         
-        event_serializer = EventSerializer(event_qs, many=True)
+        event_serializer = SavedEventDetailSerializer(event_qs, many=True, context={'saved_event_map': saved_map})
         return Response(event_serializer.data)
 
     @action(detail=False, methods=['get'])
@@ -130,7 +205,7 @@ class SavedEventViewSet(viewsets.ModelViewSet):
 
 class DismissedEventViewSet(viewsets.ModelViewSet):
     """
-    This endpoint provides actions to list, retrieve, update, and delete DismissedEvent objects.
+    This endpoint provides actions to list, retrieve, update, and delete the User's DismissedEvent objects.
     
     Requires authentication.
     """
