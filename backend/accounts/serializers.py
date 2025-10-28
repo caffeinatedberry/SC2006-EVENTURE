@@ -63,6 +63,11 @@ class RegistrationSerializer(serializers.HyperlinkedModelSerializer):
                 OrganiserProfile.objects.create(account=account)
             elif role == Role.USER:
                 UserProfile.objects.create(account=account)
+            
+            # send email verification for non-admin users
+            if role != Role.ADMIN:
+                from .email_service import EmailService
+                EmailService.send_verification_email(account)
         return account
 
 

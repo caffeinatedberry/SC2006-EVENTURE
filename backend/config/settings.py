@@ -189,3 +189,19 @@ SIMPLE_JWT = {
 # External API config
 TICKETMASTER_API_BASE = "https://app.ticketmaster.com/"
 TICKETMASTER_API_KEY = getenv('TICKETMASTER_API_KEY')
+
+# Email configuration
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = getenv('EMAIL_HOST', 'smtp.gmail.com')
+EMAIL_PORT = int(getenv('EMAIL_PORT', '587'))
+EMAIL_USE_TLS = getenv('EMAIL_USE_TLS', 'True').lower() == 'true'
+EMAIL_HOST_USER = getenv('EMAIL_HOST_USER')
+EMAIL_HOST_PASSWORD = getenv('EMAIL_HOST_PASSWORD')
+DEFAULT_FROM_EMAIL = getenv('DEFAULT_FROM_EMAIL', EMAIL_HOST_USER)
+
+# Email verification settings
+EMAIL_VERIFICATION_TOKEN_EXPIRY_HOURS = 24
+PASSWORD_RESET_TOKEN_EXPIRY_HOURS = 1
+
+# Frontend URL for email links
+FRONTEND_URL = getenv('FRONTEND_URL', 'http://localhost:3000')

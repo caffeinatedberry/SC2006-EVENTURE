@@ -69,7 +69,9 @@ export default function Signup() {
       }
 
       // success — backend creates user and redirects to login
-      router.push("/login");
+      // Include a hint to check email for verification
+      const message = encodeURIComponent("Please check your email to verify your account.");
+      router.push(`/login?message=${message}`);
     } catch (err: any) {
       console.error("Error!", err);
       setNonFieldError("Network error. Please try again.");
