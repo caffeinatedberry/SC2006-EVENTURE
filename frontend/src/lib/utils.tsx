@@ -13,3 +13,11 @@ export const formatDate = (iso?: string) =>
         day: "numeric",
       })
     : "";
+
+export function isDateInCurrentYear(date: string): boolean {
+  if (!date) return false;
+  const d = new Date(date);
+  return (
+    !Number.isNaN(d.getTime()) && d.getFullYear() === new Date().getFullYear()
+  );
+}

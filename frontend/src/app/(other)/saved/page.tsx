@@ -7,8 +7,8 @@ import { Oops } from "@/components/ui/Oops";
 import { EventApiResponse } from "@/app/page";
 import { convertDates } from "@/lib/dateRange";
 import { Loader } from "@/components/ui/Loader";
+import { isDateInCurrentYear } from "@/lib/utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-
 
 type SavedEventDetailsApiResponse = EventApiResponse & {
   saved_event_id: number;
@@ -19,19 +19,26 @@ type SavedEventCard = Card & {
   is_removed: boolean;
 };
 
-// helper function to determine event status
-const getStatus = (dates: string[]) => {
-  const now = new Date();
-  now.setHours(8, 0, 0, 0);
-  const start = new Date(dates[0]);
-  const end = new Date(dates[dates.length - 1]);
+type SavedEventOccurrence = SavedEventCard & {
+  occurrenceDate: string;
+  originalDates: string[];
+};
 
-  if (now < start) return "upcoming";
-  if (now > end) return "past";
+// helper function to determine event status for a single occurrence date
+const getStatusForOccurrence = (occurrenceDate: string) => {
+  const now = new Date();
+  now.setHours(0, 0, 0, 0);
+  const occ = new Date(occurrenceDate);
+  occ.setHours(0, 0, 0, 0);
+
+  if (now < occ) return "upcoming";
+  if (now > occ) return "past";
   return "ongoing";
 };
 
-async function fetchEvents(api: ReturnType<typeof useApi>): Promise<SavedEventCard[]> {
+async function fetchEvents(
+  api: ReturnType<typeof useApi>
+): Promise<SavedEventOccurrence[]> {
   const res = await api<{ results: SavedEventDetailsApiResponse[] }>(
     "/saved_events/events/"
   );
@@ -39,17 +46,37 @@ async function fetchEvents(api: ReturnType<typeof useApi>): Promise<SavedEventCa
     throw new Error(res.error?.detail || `HTTP ${res.status}`);
   }
 
-  return res.data!.results.map((event) => ({
-    saved_event_id: event.saved_event_id,
-    is_removed: false,
-    id: event.id,
-    title: event.title,
-    description: event.description,
-    tags: event.tags,
-    venue: event.venue,
-    dates: event.dates ? event.dates.split(",").filter(Boolean) : [],
-    media: (event.media || []).map((m) => (m ? m.url : "")),
-  }));
+  // flatten results into one occurrence per date
+  const list: SavedEventOccurrence[] = [];
+  for (const ev of res.data!.results) {
+    const dates = ev.dates
+      ? ev.dates
+          .split(",")
+          .map((d) => d.trim())
+          .filter(Boolean)
+      : [];
+
+    const media = (ev.media || []).map((m) => (m ? m.url : ""));
+
+    // for each date, push one occurrence object
+    for (const occurrenceDate of dates) {
+      list.push({
+        saved_event_id: ev.saved_event_id,
+        is_removed: false,
+        id: ev.id,
+        title: ev.title,
+        description: ev.description,
+        tags: ev.tags,
+        venue: ev.venue,
+        dates,
+        originalDates: dates,
+        media,
+        occurrenceDate,
+      } as SavedEventOccurrence);
+    }
+  }
+
+  return list;
 }
 
 export default function Timeline() {
@@ -57,13 +84,13 @@ export default function Timeline() {
   const queryClient = useQueryClient();
 
   const {
-    data: cards,
+    data: occurrences,
     isLoading,
     isError,
     error,
     isRefetching,
     refetch,
-  } = useQuery<SavedEventCard[], Error>({
+  } = useQuery<SavedEventOccurrence[], Error>({
     queryKey: ["saved_events"],
     queryFn: () => fetchEvents(api),
     staleTime: 60_000,
@@ -91,20 +118,21 @@ export default function Timeline() {
     onMutate: async ({ savedEventId, isRemoved }) => {
       // cancel any outgoing refetches to not overwrite our update
       await queryClient.cancelQueries({ queryKey: ["saved_events"] });
-
-      // take a snapshot of the previous value
-      const previous = queryClient.getQueryData<SavedEventCard[]>([
+      const previous = queryClient.getQueryData<SavedEventOccurrence[]>([
         "saved_events",
       ]);
 
-      // set is_removed on the target item
       if (previous) {
+        // update all occurrences for that savedEventId
         const next = previous.map((item) =>
           item.saved_event_id === savedEventId
             ? { ...item, is_removed: isRemoved }
             : item
         );
-        queryClient.setQueryData<SavedEventCard[]>(["saved_events"], next);
+        queryClient.setQueryData<SavedEventOccurrence[]>(
+          ["saved_events"],
+          next
+        );
       }
 
       return { previous };
@@ -112,7 +140,7 @@ export default function Timeline() {
     onError: (_err, _variables, context: any) => {
       // rollback to previous on error
       if (context?.previous) {
-        queryClient.setQueryData<SavedEventCard[]>(
+        queryClient.setQueryData<SavedEventOccurrence[]>(
           ["saved_events"],
           context.previous
         );
@@ -124,9 +152,11 @@ export default function Timeline() {
     },
   });
 
-  // Sort events chronologically
-  const sortedCards = [...(cards ?? [])].sort(
-    (a, b) => new Date(a.dates[0]).getTime() - new Date(b.dates[0]).getTime()
+  // sort occurrences chronologically by occurrenceDate (ascending)
+  const sorted = [...(occurrences ?? [])].sort(
+    (a, b) =>
+      new Date(a.occurrenceDate).getTime() -
+      new Date(b.occurrenceDate).getTime()
   );
 
   return (
@@ -141,7 +171,7 @@ export default function Timeline() {
           isRetrying={isRefetching}
           details={error?.message}
         />
-      ) : sortedCards.length === 0 ? (
+      ) : sorted.length === 0 ? (
         <div className="flex flex-col items-center justify-center justify-self-center px-6 text-center">
           <div className="mx-auto h-24 w-24 mb-6">
             <SVG icon={"saved"} className={"fill-foreground opacity-50"} />
@@ -150,16 +180,18 @@ export default function Timeline() {
             You haven't saved any events yet.
           </h3>
           <p className="mb-6 text-md max-w-md opacity-50">
-            Start saving events you love to keep track of them and revisit later!
+            Start saving events you love to keep track of them and revisit
+            later!
           </p>
         </div>
       ) : (
         <ol className="relative border-s border-gray-200 dark:border-gray-700">
-          {sortedCards.map((card, index) => {
-            const first = index == 0;
-            const status = getStatus(card.dates);
+          {sorted.map((occurrence, index) => {
+            const first = index === 0;
+            const status = getStatusForOccurrence(occurrence.occurrenceDate);
             const sameDateAsPrev =
-              index > 0 && sortedCards[index - 1].dates[0] === card.dates[0];
+              index > 0 &&
+              sorted[index - 1].occurrenceDate === occurrence.occurrenceDate;
 
             const handleToggle = (
               savedEventId: number,
@@ -173,14 +205,13 @@ export default function Timeline() {
 
             return (
               <Card
-                key={index}
-                {...card}
+                key={`${occurrence.saved_event_id}-${occurrence.occurrenceDate}`}
+                occurrence={occurrence}
                 first={first}
                 status={status}
                 sameDate={sameDateAsPrev}
-                isRemoved={card.is_removed ?? false}
                 toggleSave={() =>
-                  handleToggle(card.saved_event_id, card.is_removed)
+                  handleToggle(occurrence.saved_event_id, occurrence.is_removed)
                 }
                 isMutating={toggleMutation.isPending}
               />
@@ -193,37 +224,32 @@ export default function Timeline() {
 }
 
 // ------------------- Card Component -------------------
-
 const Card = memo(
   ({
-    id,
-    title,
-    description,
-    tags,
-    venue,
-    dates,
-    media,
+    occurrence,
     first,
     status,
     sameDate,
-    isRemoved,
     toggleSave,
     isMutating,
   }: {
-    id: number;
-    title: string;
-    description: string;
-    tags: string[];
-    venue: string;
-    dates: string[];
-    media: string[];
+    occurrence: SavedEventOccurrence;
     first: boolean;
     status: string;
     sameDate: boolean;
-    isRemoved: boolean;
     toggleSave: () => void;
     isMutating: boolean;
   }) => {
+    const {
+      title,
+      venue,
+      tags,
+      media,
+      occurrenceDate,
+      originalDates,
+      is_removed,
+    } = occurrence;
+
     return (
       <li
         className={`ms-2 px-4 flex flex-col justify-between ${
@@ -234,15 +260,15 @@ const Card = memo(
           <>
             <div className="absolute w-3 h-3 bg-gray-200 rounded-full -start-1.5 border border-white dark:border-gray-900 dark:bg-gray-700"></div>
             <time className="my-1 pb-4 font-semibold leading-none -mt-0.5">
-              {convertDates([dates[0]], { shortMonth: true })
-                .split(" ")
-                .slice(0, 2)
-                .join(" ")}
+              {isDateInCurrentYear(occurrenceDate)
+                ? convertDates([occurrenceDate], { shortMonth: true })
+                    .split(" ")
+                    .slice(0, 2)
+                    .join(" ")
+                : convertDates([occurrenceDate], { shortMonth: true })}
             </time>
           </>
-        ) : (
-          <></>
-        )}
+        ) : null}
 
         <div className="p-4 rounded-3xl border border-neutral-200 dark:border-white/[0.1]">
           <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
@@ -251,7 +277,7 @@ const Card = memo(
 
           <p
             className={`text-sm font-medium mb-1 uppercase ${
-              status.toLowerCase() === "upcoming"
+              status === "upcoming"
                 ? "text-green-600"
                 : status === "ongoing"
                 ? "text-yellow-600"
@@ -261,7 +287,7 @@ const Card = memo(
             {status}
           </p>
 
-          <p className="text-sm text-foreground/75">
+          <p className="text-sm text-foreground/75 line-clamp-1">
             📍 <a className="italic">{venue}</a>
           </p>
 
@@ -276,22 +302,20 @@ const Card = memo(
                 </span>
               ))}
             </div>
-          ) : (
-            <></>
-          )}
+          ) : null}
 
           <button
             className="inline-flex items-center px-4 py-2 mt-4 bg-background border border-gray-200 rounded-lg hover:bg-gray-100 focus:z-10 focus:ring-2 focus:outline-none focus:ring-gray-100 dark:bg-gray-800 dark:border-gray-600 dark:hover:bg-gray-700 dark:focus:ring-gray-700"
             onClick={toggleSave}
             aria-label={
-              isRemoved ? "Restore saved event" : "Remove saved event"
+              is_removed ? "Restore saved event" : "Remove saved event"
             }
             disabled={isMutating}
           >
             <div className="relative h-4 w-4">
               <SVG
                 icon={"saved"}
-                className={isRemoved ? "fill-foreground/[0.5]" : "fill-accent"}
+                className={is_removed ? "fill-foreground/[0.5]" : "fill-accent"}
               />
             </div>
           </button>
