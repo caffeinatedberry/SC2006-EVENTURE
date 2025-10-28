@@ -114,24 +114,24 @@ export default function Login() {
           {isSubmitting ? "Logging in..." : "Log in →"}
         </button>
         <div className="text-center mt-4">
-          <a href="/forgot-password" className="text-sm text-accent hover:underline">
+          <a href="/forgot-password" className="text-accent hover:underline">
             Forgot your password?
           </a>
         </div>
       </form>
       <div className="my-8 h-[1px] w-full bg-gradient-to-r from-transparent via-neutral-300 to-transparent dark:via-neutral-700" />
-      <p className="">
+      <p className="my-2">
         Don't have an account with us?{" "}
         <a
           href={callbackUrl ? "/signup?callback_url=" + callbackUrl : "/signup"}
           className="underline font-semibold text-accent"
         >
-          Sign up here
+          Sign up here!
         </a>
       </p>
-      <hr className="my-4 border-t border-dashed border-gray-300" />
-      <p className="">
-        Or {" "}
+      <p className="italic">or</p>
+      <p className="my-2">
+        Looking to plan events? {" "}
         <a
           href={callbackUrl ? "/Orgsignup?callback_url=" + callbackUrl : "/Orgsignup"}
           className="underline font-semibold text-accent"

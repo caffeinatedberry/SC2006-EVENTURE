@@ -45,7 +45,7 @@ export default function ForgotPassword() {
       </p>
 
       <form className="my-8" onSubmit={handleSubmit}>
-        <div className="mb-4">
+        <div className="mb-4 text-left">
           <Label htmlFor="email">Email Address</Label>
           <Input id="email" name="email" placeholder="you@example.com" type="email" disabled={isSubmitting} />
         </div>
@@ -70,8 +70,10 @@ export default function ForgotPassword() {
         </button>
       </form>
 
-      <p className="text-center text-sm text-neutral-600 dark:text-neutral-300">
-        Remember your password? <a href="/login" className="underline font-semibold text-accent">Log in</a>
+      <div className="my-8 h-[1px] w-full bg-gradient-to-r from-transparent via-neutral-300 to-transparent dark:via-neutral-700" />
+
+      <p className="text-center text-neutral-600 dark:text-neutral-300">
+        Remember your password? <a href="/login" className="underline font-semibold text-accent">Log in here!</a>
       </p>
     </div>
   );

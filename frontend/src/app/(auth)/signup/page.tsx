@@ -81,7 +81,7 @@ export default function Signup() {
     }
   };
   return (
-    <div className="mx-auto w-full max-w-md rounded-none bg-background p-4 md:rounded-2xl md:p-8 not-lg:px-8  lg:dark:bg-black lg:border border-neutral-200 dark:border-white/[0.1]">
+    <div className="mx-auto w-full max-w-md rounded-none bg-background p-4 not-lg:py-0 md:rounded-2xl md:p-8 not-lg:px-8  lg:dark:bg-black lg:border border-neutral-200 dark:border-white/[0.1]">
       <h2 className="text-3xl font-semibold text-neutral-800 dark:text-neutral-200">
         Create your account 
       </h2>
@@ -164,7 +164,7 @@ export default function Signup() {
           href={callbackUrl ? "/login?callback_url=" + callbackUrl : "/login"}
           className="underline font-semibold text-accent"
         >
-          Log in here
+          Log in here!
         </a>
       </p>
     </div>
