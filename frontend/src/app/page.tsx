@@ -20,6 +20,9 @@ export type EventApiResponse = {
   venue: string;
   dates: string; // comma-separated string from backend
   media: { id: number; url: string; alt_text: string }[];
+  price_type: string;
+  ticket_url: string | null;
+  organiser: string | null;
 };
 
 export type Card = {
@@ -30,6 +33,9 @@ export type Card = {
   venue: string;
   dates: string[];
   media: string[];
+  price_type: string;
+  ticket_url: string | null;
+  organiser: string | null;
 };
 
 type EventFeedPage = {
@@ -58,6 +64,9 @@ async function fetchEventsPage({
     venue: event.venue,
     dates: event.dates ? event.dates.split(",").filter(Boolean) : [],
     media: (event.media || []).map((m) => (m ? m.url : "")),
+    price_type: event.price_type,
+    ticket_url: event.ticket_url ?? null,
+    organiser: event.organiser ?? null,
   }));
 
   // Extract next page number from the 'next' URL, if it exists
@@ -133,7 +142,7 @@ export default function Home() {
               {/* empty state rendered behind CardStack */}
               <div className="absolute px-8 z-0">
                 <div className="mx-auto h-24 w-24 mb-6">
-                  <SVG icon={"home"} className={"stroke-neutral-500"} />
+                  <SVG icon={"cards"} className={"stroke-neutral-500"} />
                 </div>
                 <h3 className="mb-2 text-lg font-semibold">
                   You have swiped through all events.

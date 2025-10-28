@@ -166,6 +166,9 @@ const Card = memo(
     venue,
     dates,
     media,
+    price_type,
+    ticket_url,
+    organiser,
     cards,
     setCards,
     markRemoved,
@@ -180,6 +183,9 @@ const Card = memo(
     venue: string;
     dates: string[];
     media: string[];
+    price_type: string;
+    ticket_url: string | null;
+    organiser: string | null;
     cards: Card[];
     setCards:
       | Dispatch<SetStateAction<Card[]>>
@@ -306,13 +312,31 @@ const Card = memo(
           <div className="grid auto-rows text-left">
             <div className="grid auto-rows gap-2">
               <p className="text-3xl font-semibold mb-2">{title}</p>
+              {/* Organiser */}
+              {organiser ? (
+                <div className="inline-flex font-light">
+                  <p className="italic">Organised by {organiser}</p>
+                </div>
+              ) : (
+                <></>
+              )}
+              {/* Venue */}
               <div className="inline-flex font-light">
                 <div className="h-4 w-4 mt-1">
-                  <SVG icon={"pin"} className={"fill-accent"} />
+                  <SVG icon={"pin"} className={"stroke-accent"} />
                 </div>
                 <p className="font-medium text-accent mx-2">Venue:</p>
                 <p>{venue}</p>
               </div>
+              {/* Ticketing Price Type */}
+              <div className="inline-flex font-light">
+                <div className="h-4 w-4 mt-1">
+                  <SVG icon={"ticket"} className={"stroke-accent"} />
+                </div>
+                <p className="font-medium text-accent mx-2">Ticket:</p>
+                <p>{price_type === "P" ? "Paid" : "Free"}</p>
+              </div>
+              {/* Dates */}
               <div className="inline-flex font-light">
                 <div className="relative h-4 w-4 mt-1">
                   <SVG icon={"calendar"} className={"stroke-accent"} />
@@ -352,6 +376,14 @@ const Card = memo(
                     text={description.trim()}
                   />
                 </div>
+              )}
+              {ticket_url ? (
+                <div className="">
+                  <p className="text-xl font-semibold pb-2">Available to book on:</p>
+                  <a href={ticket_url} target="_blank" className="text-accent underline italic">{ticket_url}</a>
+                </div>
+              ):(
+                <></>
               )}
             </div>
           </div>
