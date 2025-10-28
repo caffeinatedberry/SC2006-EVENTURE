@@ -8,7 +8,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 
 export default function Login() {
   const router = useRouter();
-  const callbackUrl = useSearchParams().get("callback_url");
+  const params = useSearchParams();
+  const callbackUrl = params.get("callback_url");
+  const infoMessage = params.get("message");
   const [loading, setLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [nonFieldError, setNonFieldError] = useState<string | null>(null);
@@ -75,6 +77,11 @@ export default function Login() {
         Pick up where you left off! Sign in to access your saved events,
         calendar and reminders, all in one place!
       </p>
+      {infoMessage && (
+        <div className="mt-4 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-md text-sm text-blue-700 dark:text-blue-300">
+          {infoMessage}
+        </div>
+      )}
       <form className="my-8" onSubmit={handleSubmit}>
         <LabelInputContainer className="mb-4 relative">
           <Label htmlFor="email">Email Address</Label>
@@ -106,6 +113,11 @@ export default function Login() {
         >
           {isSubmitting ? "Logging in..." : "Log in →"}
         </button>
+        <div className="text-center mt-4">
+          <a href="/forgot-password" className="text-sm text-accent hover:underline">
+            Forgot your password?
+          </a>
+        </div>
       </form>
       <div className="my-8 h-[1px] w-full bg-gradient-to-r from-transparent via-neutral-300 to-transparent dark:via-neutral-700" />
       <p className="">
