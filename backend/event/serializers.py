@@ -24,13 +24,19 @@ class EventSerializer(serializers.ModelSerializer):
         model = Event
         fields = ['id', 'title', 'description', 'tags', 'media', 'venue',
                   'dates', 'price_type', 'status', 'ticket_url', 'organiser']
-        
+
     def to_representation(self, instance):
         data = super().to_representation(instance)
         if 'tags' in data:
             tag_objs = getattr(instance, 'tags', None)
             if tag_objs is not None:
                 data['tags'] = [tag.slug for tag in tag_objs.all()]
+        if 'organiser' in data:
+            organiser_objs = getattr(instance, 'organiser', None)
+            organiser_profile_objs = getattr(organiser_objs, 'organiser_profile', None)
+            if organiser_profile_objs:
+                data['organiser'] = getattr(
+                    organiser_profile_objs, 'organisation_name', None)
         return data
 
 class SavedEventSerializer(serializers.ModelSerializer):
