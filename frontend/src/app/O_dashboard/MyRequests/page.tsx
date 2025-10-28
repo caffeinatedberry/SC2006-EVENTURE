@@ -116,7 +116,7 @@ export default function OrganiserDashboard() {
               Create Event
             </Link>
             <Link
-              href="/profile"
+              href="/OrgProfile"
               className="rounded-lg border border-border px-4 py-2 text-sm font-medium hover:bg-muted"
             >
               Profile
