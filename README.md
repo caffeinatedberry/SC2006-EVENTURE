@@ -3,9 +3,11 @@
 <div align="center">
 <p>NTU AY2025/26 Semester 1 | 2006-SCSA-100 Group Project</p>
 
-[![Class Diagram Badge](https://img.shields.io/badge/Class%20Diagram-F8CECC?style=for-the-badge&logo=diagramsdotnet&logoColor=FFFFFF&logoSize=auto&labelColor=222222)](https://github.com/softwarelab3/2006-SCSA-100/blob/main/lab2/Class_Diagram.png)
+[![Use Case Diagram Badge](https://img.shields.io/badge/Use%20Case%20Diagram-D5E8D4?style=for-the-badge&logo=opsgenie&logoColor=FFFFFF&logoSize=auto&labelColor=222222)](https://github.com/softwarelab3/2006-SCSA-100/blob/main/lab3/Use_Case_Diagram.jpg "Use Case Diagram")
 &nbsp;
-[![Sequence Diagrams Badge](https://img.shields.io/badge/Sequence%20Diagrams-FFF6B6?style=for-the-badge&logo=miro&logoSize=auto&labelColor=222222)](https://github.com/softwarelab3/2006-SCSA-100/blob/main/lab2/Sequence_Diagram-AuthFlow.jpg)
+[![Class Diagram Badge](https://img.shields.io/badge/Class%20Diagram-F8CECC?style=for-the-badge&logo=diagramsdotnet&logoColor=FFFFFF&logoSize=auto&labelColor=222222)](https://github.com/softwarelab3/2006-SCSA-100/blob/main/lab3/Class_Diagram.png "Class Diagram")
+&nbsp;
+[![Sequence Diagrams Badge](https://img.shields.io/badge/Sequence%20Diagrams-FFF6B6?style=for-the-badge&logo=miro&logoSize=auto&labelColor=222222)](https://github.com/softwarelab3/2006-SCSA-100/blob/main/lab3/sequence_diagrams/Sequence_Diagram-AuthFlow.jpg "Sequence Diagrams")
 
 👆 Quick links above! 👆
 
@@ -55,20 +57,25 @@ This project is developed as part of the SC2006, Software Engineering, module as
 | Zou Ning                 | [![GitHub Badge](https://img.shields.io/badge/znzy0414-%23181717?logo=github)](https://github.com/znzy0414) | ZOUN0002@e.ntu.edu.sg    |
 
 
-## Tech Stack
+## System Overview
 
-### Containerisation
+### System Architecture
+![System Architecture Diagram for Eventure](lab3/System_Architecture_Diagram.png "System Architecture Diagram")
+
+### Tech Stack
+
+#### Containerisation
 
 ![Docker Badge](https://img.shields.io/badge/docker-2496ED?style=for-the-badge&logo=docker&labelColor=222222)
 
-### Front-End
+#### Front-End
 ![Next.js Badge](https://img.shields.io/badge/next.js-000000?style=for-the-badge&logo=nextdotjs&labelColor=222222)
 &nbsp;
 ![TailwindCSS Badge](https://img.shields.io/badge/tailwindcss-06B6D4?style=for-the-badge&logo=tailwindcss&labelColor=222222)
 &nbsp;
 ![TypeScript Badge](https://img.shields.io/badge/typescript-3178C6?style=for-the-badge&logo=typescript&labelColor=222222)
 
-### Back-End
+#### Back-End
 ![Django Badge](https://img.shields.io/badge/Django-092E20?style=for-the-badge&logo=django&labelColor=222222&color=092E20)
 &nbsp;
 ![PostgreSQL Badge](https://img.shields.io/badge/postgresql-4169E1?style=for-the-badge&logo=postgresql&labelColor=222222)
