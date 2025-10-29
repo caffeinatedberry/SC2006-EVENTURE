@@ -1,10 +1,8 @@
 "use client";
-import { useEffect } from "react";
 import SVG from "@/components/SVG";
 import { fetchData } from "@/lib/api";
 import { useApi } from "@/lib/apiAuth";
 import { Oops } from "@/components/ui/Oops";
-import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { Loader } from "@/components/ui/Loader";
 import { CardStack } from "@/components/CardStack";
@@ -83,7 +81,6 @@ async function fetchEventsPage({
 
 export default function Home() {
   const api = useApi();
-  const router = useRouter();
   const { data: session, status } = useSession();
   const userId = session?.user.id ?? null;
 
@@ -107,13 +104,6 @@ export default function Home() {
 
   // flatten the pages into one array
   const cards = data?.pages.flatMap((p) => p.cards) ?? [];
-
-  // catch 401 unauthorised error
-  useEffect(() => {
-    if (error && error?.message === "401") {
-      router.push('/login');
-    }
-  }, [error]);
   return (
     <>
     {isLoading || status === "loading" ? (
@@ -129,17 +119,28 @@ export default function Home() {
     ) : (
       <>
         {/* empty state rendered behind CardStack */}
-        <div className="absolute px-8 z-0">
-          <div className="mx-auto h-24 w-24 mb-6">
-            <SVG icon={"cards"} className={"stroke-neutral-500"} />
+        {status === "unauthenticated" ? (
+          <div className="absolute px-8 z-0">
+            <div className="mx-auto h-24 w-24 mb-6">
+              <SVG icon={"cards"} className={"stroke-neutral-500"} />
+            </div>
+            <h3 className="mb-2 text-lg font-semibold">
+              Join Eventure to discover more events!
+            </h3>
           </div>
-          <h3 className="mb-2 text-lg font-semibold">
-            You have swiped through all events.
-          </h3>
-          <p className="mb-6 text-md max-w-md opacity-50">
-            Check back again later for new events!
-          </p>
-        </div>
+        ) : (
+          <div className="absolute px-8 z-0">
+            <div className="mx-auto h-24 w-24 mb-6">
+              <SVG icon={"cards"} className={"stroke-neutral-500"} />
+            </div>
+            <h3 className="mb-2 text-lg font-semibold">
+              You have swiped through all events.
+            </h3>
+            <p className="mb-6 text-md max-w-md opacity-50">
+              Check back again later for new events!
+            </p>
+          </div>
+        )}
         <CardStack items={cards} query="event_feed" />
       </>
     )}

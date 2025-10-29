@@ -89,11 +89,6 @@ export async function fetchData<T = any>(
       }
     }
 
-    // catch 401 unauthorised request
-    if (response.status === 401) {
-      signOut({ callbackUrl: "/", redirect: false });
-    }
-
     return {
       ok: response.ok,
       status: response.status,

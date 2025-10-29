@@ -3,6 +3,7 @@ import Image from "next/image";
 import SVG from "@/components/SVG";
 import { useApi } from "@/lib/apiAuth";
 import useMeasure from "react-use-measure";
+import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import type { Card } from "@/app/(feed)/page";
 import { convertDates } from "@/lib/dateRange";
@@ -60,6 +61,7 @@ export const CardStack = ({
   resetKey?: string | number;
 }) => {
   const api = useApi();
+  const router = useRouter();
   const queryClient = useQueryClient();
   const { data: session } = useSession();
   const userId = session?.user?.id ?? null;
@@ -155,6 +157,12 @@ export const CardStack = ({
   // Handle save
   const saveMutation = useMutation({
     mutationFn: async (eventId: number) => {
+      // if not authenticated
+      if (!userId) {
+        router.push('/login');
+        return;
+      }
+      
       const res = await api(`/saved_events/`, {
         method: "POST",
         body: { user: userId, event: eventId },
@@ -177,6 +185,7 @@ export const CardStack = ({
       }
     },
     onSettled: () => {
+      if (!userId) return;
       queryClient.invalidateQueries({ queryKey: [query, userId] });
       queryClient.invalidateQueries({ queryKey: ["saved_events"] });
     },
@@ -185,6 +194,9 @@ export const CardStack = ({
   // Handle dismiss
   const dismissMutation = useMutation({
     mutationFn: async (eventId: number) => {
+      // if not authenticated
+      if (!userId) return;
+
       const res = await api(`/dismissed_events/`, {
         method: "POST",
         body: { user: userId, event: eventId },
@@ -205,6 +217,7 @@ export const CardStack = ({
       }
     },
     onSettled: () => {
+      if (!userId) return;
       queryClient.invalidateQueries({ queryKey: [query, userId] });
     },
   });

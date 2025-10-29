@@ -86,17 +86,28 @@ export default function ThisWeekendEventFeed() {
     ) : (
       <>
         {/* empty state rendered behind CardStack */}
-        <div className="absolute px-8 z-0">
-          <div className="mx-auto h-24 w-24 mb-6">
-            <SVG icon={"cards"} className={"stroke-neutral-500"} />
+        {status === "unauthenticated" ? (
+          <div className="absolute px-8 z-0">
+            <div className="mx-auto h-24 w-24 mb-6">
+              <SVG icon={"cards"} className={"stroke-neutral-500"} />
+            </div>
+            <h3 className="mb-2 text-lg font-semibold">
+              Join Eventure to discover more events!
+            </h3>
           </div>
-          <h3 className="mb-2 text-lg font-semibold">
-            You have swiped through all events.
-          </h3>
-          <p className="mb-6 text-md max-w-md opacity-50">
-            Check back again later for new events!
-          </p>
-        </div>
+        ) : (
+          <div className="absolute px-8 z-0">
+            <div className="mx-auto h-24 w-24 mb-6">
+              <SVG icon={"cards"} className={"stroke-neutral-500"} />
+            </div>
+            <h3 className="mb-2 text-lg font-semibold">
+              You have swiped through all events.
+            </h3>
+            <p className="mb-6 text-md max-w-md opacity-50">
+              Check back again later for new events!
+            </p>
+          </div>
+        )}
         <CardStack items={cards} query="event_feed-this_weekend" />
       </>
     )}
