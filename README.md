@@ -29,10 +29,12 @@ This project is developed as part of the SC2006, Software Engineering, module as
   Stores the deliverables for Lab#1 (*Functional & Non-functional Requirements, Data Dictionary, Use Case Model, and UI mockup*).
 - `lab2/`  
   Stores the deliverables for Lab#2 (*Use Case Model, Class Diagram, Sequence Diagrams, Initial Dialog Map*).
+- `lab3/`  
+  Stores the deliverables for Lab#3 (*System Architecture Diagram, and all previous deliverables*).
 - `backend/`  
   **Django REST API backend files.** Handles server-side logic and database management.
-  - `accounts/` Handles account management and authentication APIs.
-  - `api/` Handles generic application logic and APIs.
+  - `accounts/` Handles account management, authentication APIs, and email service.
+  - `api/` Handles generic application logic and APIs, contains dummy data for testing.
   - `config/` Main Django project configuration and URL routing.
   - `event/` Handles event management and user-event interaction (*e.g. save/dismiss event*) APIs.
 - `frontend/`  
@@ -47,7 +49,9 @@ This project is developed as part of the SC2006, Software Engineering, module as
 
 ## Team Members
 
-| **Name**                 | **GitHub Profile**                                  | **Email Address**        |
+SCSA Group 5 Members:
+
+| **Name**                 | **GitHub Profile**                                  | **Student Email Address** |
 |--------------------------|-----------------------------------------------------|--------------------------|
 | Suresh Visrut            | [![GitHub Badge](https://img.shields.io/badge/visrutsuresh-%23181717?logo=github)](https://github.com/visrutsuresh) | VISRUT001@e.ntu.edu.sg   |
 | Gerald Koh               | [![GitHub Badge](https://img.shields.io/badge/callmegerlad-%23181717?logo=github)](https://github.com/callmegerlad) | GKOH015@e.ntu.edu.sg |
@@ -64,23 +68,11 @@ This project is developed as part of the SC2006, Software Engineering, module as
 
 ### Tech Stack
 
-#### Containerisation
+![Tech Stack (Containerisation)](https://img.shields.io/badge/containerisation%3A-222222?style=for-the-badge) &nbsp; ![Docker Badge](https://img.shields.io/badge/docker-2496ED?style=for-the-badge&logo=docker&labelColor=222222)
 
-![Docker Badge](https://img.shields.io/badge/docker-2496ED?style=for-the-badge&logo=docker&labelColor=222222)
+![Tech Stack (Frontend)](https://img.shields.io/badge/frontend%3A-222222?style=for-the-badge) &nbsp; ![Next.js Badge](https://img.shields.io/badge/next.js-000000?style=for-the-badge&logo=nextdotjs&labelColor=222222) ![TailwindCSS Badge](https://img.shields.io/badge/tailwindcss-06B6D4?style=for-the-badge&logo=tailwindcss&labelColor=222222) ![TypeScript Badge](https://img.shields.io/badge/typescript-3178C6?style=for-the-badge&logo=typescript&labelColor=222222)
 
-#### Front-End
-![Next.js Badge](https://img.shields.io/badge/next.js-000000?style=for-the-badge&logo=nextdotjs&labelColor=222222)
-&nbsp;
-![TailwindCSS Badge](https://img.shields.io/badge/tailwindcss-06B6D4?style=for-the-badge&logo=tailwindcss&labelColor=222222)
-&nbsp;
-![TypeScript Badge](https://img.shields.io/badge/typescript-3178C6?style=for-the-badge&logo=typescript&labelColor=222222)
-
-#### Back-End
-![Django Badge](https://img.shields.io/badge/Django-092E20?style=for-the-badge&logo=django&labelColor=222222&color=092E20)
-&nbsp;
-![PostgreSQL Badge](https://img.shields.io/badge/postgresql-4169E1?style=for-the-badge&logo=postgresql&labelColor=222222)
-&nbsp;
-![Python Badge](https://img.shields.io/badge/python-3776AB?style=for-the-badge&logo=python&labelColor=222222)
+![Tech Stack (Backend)](https://img.shields.io/badge/backend%3A-222222?style=for-the-badge) &nbsp; ![Django Badge](https://img.shields.io/badge/Django-092E20?style=for-the-badge&logo=django&labelColor=222222&color=092E20) ![PostgreSQL Badge](https://img.shields.io/badge/postgresql-4169E1?style=for-the-badge&logo=postgresql&labelColor=222222) ![Python Badge](https://img.shields.io/badge/python-3776AB?style=for-the-badge&logo=python&labelColor=222222)
 
 
 ## Getting Started
