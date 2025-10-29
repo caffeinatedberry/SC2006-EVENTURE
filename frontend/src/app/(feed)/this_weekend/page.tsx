@@ -1,0 +1,105 @@
+"use client";
+import SVG from "@/components/SVG";
+import { fetchData } from "@/lib/api";
+import { useApi } from "@/lib/apiAuth";
+import { Oops } from "@/components/ui/Oops";
+import { useSession } from "next-auth/react";
+import { Loader } from "@/components/ui/Loader";
+import { CardStack } from "@/components/CardStack";
+import { useInfiniteQuery } from "@tanstack/react-query";
+import { type EventApiResponse, EventFeedPage } from "@/app/(feed)/page";
+
+
+// fetch a page from the backend (pageParam is the page number)
+async function fetchEventsPage({
+  pageParam = 1,
+  api = fetchData
+}): Promise<EventFeedPage> {
+  const res = await api<{ results: EventApiResponse[]; next?: string }>(
+    `/event_feed/?this_weekend=true&page=${pageParam}`
+  );
+  if (!res.ok) {
+    throw new Error(res.error?.detail || `HTTP ${res.status}`);
+  }
+
+  const cards = (res.data!.results || []).map((event) => ({
+    id: event.id,
+    title: event.title,
+    description: event.description,
+    tags: event.tags,
+    venue: event.venue,
+    dates: event.dates ? event.dates.split(",").filter(Boolean) : [],
+    media: (event.media || []).map((m) => (m ? m.url : "")),
+    price_type: event.price_type,
+    ticket_url: event.ticket_url ?? null,
+    organiser: event.organiser ?? null,
+  }));
+
+  // Extract next page number from the 'next' URL, if it exists
+  let nextPage: number | undefined;
+  if (res.data!.next) {
+    const url = new URL(res.data!.next);
+    const page = url.searchParams.get("page");
+    nextPage = page ? parseInt(page, 10) : pageParam + 1;
+  }
+  return { cards, nextPage, raw: res.data };
+}
+
+export default function ThisWeekendEventFeed() {
+  const api = useApi();
+  const { data: session, status } = useSession();
+  const userId = session?.user.id ?? null;
+
+  const {
+    data,
+    isLoading,
+    isError,
+    error,
+    isRefetching,
+    refetch,
+  } = useInfiniteQuery<EventFeedPage, Error>({
+    queryKey: ["event_feed-this_weekend", userId],
+    queryFn: () => fetchEventsPage({ api }),
+    getNextPageParam: (lastPage) => lastPage.nextPage, // undefined = no more pages
+    initialPageParam: 1,
+    staleTime: 60_000,
+    retry: 1,
+    refetchOnMount: 'always',
+    enabled: status !== "loading",
+  });
+
+  // flatten the pages into one array
+  const cards = data?.pages.flatMap((p) => p.cards) ?? [];
+
+  return (
+    <>
+    {isLoading || status === "loading" ? (
+      <div className="h-full flex justify-center items-center">
+        <Loader />
+      </div>
+    ) : isError ? (
+      <Oops
+        onRetry={() => refetch()}
+        isRetrying={isRefetching}
+        details={error?.message}
+      />
+    ) : (
+      <>
+        {/* empty state rendered behind CardStack */}
+        <div className="absolute px-8 z-0">
+          <div className="mx-auto h-24 w-24 mb-6">
+            <SVG icon={"cards"} className={"stroke-neutral-500"} />
+          </div>
+          <h3 className="mb-2 text-lg font-semibold">
+            You have swiped through all events.
+          </h3>
+          <p className="mb-6 text-md max-w-md opacity-50">
+            Check back again later for new events!
+          </p>
+        </div>
+        <CardStack items={cards} query="event_feed-this_weekend" />
+      </>
+    )}
+    </>
+  );
+}

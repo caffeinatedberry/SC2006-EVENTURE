@@ -1,5 +1,6 @@
 import "@/styles/globals.css";
 import Image from "next/image";
+import Link from "next/link";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
@@ -16,7 +17,7 @@ export default function OtherLayout({
       </div>
       {/* Mobile-only Header */}
       <div className="lg:hidden not-lg:row-span-1 grid justify-items-center items-center content-baseline py-4">
-        <a href="/" className="grid grid-cols-[auto_1fr] col-span-4">
+        <Link href="/" className="grid grid-cols-[auto_1fr] col-span-4">
           <div className="relative h-10 w-10 rounded-full bg-white border-4 border-white">
             <Image 
               id="logo"
@@ -30,7 +31,7 @@ export default function OtherLayout({
           <div className="my-auto px-4">
             <h1 className="text-2xl">Eventure</h1>
           </div>
-        </a>
+        </Link>
       </div>
       <div className="lg:col-span-6 not-lg:row-span-10 text-center self-start py-12 not-lg:pt-4 not-lg:pb-20 h-full">
         {children}

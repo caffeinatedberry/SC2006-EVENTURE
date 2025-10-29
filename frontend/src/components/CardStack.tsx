@@ -1,13 +1,18 @@
 "use client";
 import Image from "next/image";
 import SVG from "@/components/SVG";
-import type { Card } from "@/app/page";
 import { useApi } from "@/lib/apiAuth";
 import useMeasure from "react-use-measure";
 import { useSession } from "next-auth/react";
+import type { Card } from "@/app/(feed)/page";
 import { convertDates } from "@/lib/dateRange";
 import { ReadMore } from "@/components/ReadMore";
 import CloseButton from "@/components/CloseButton";
+import {
+  InfiniteData,
+  useMutation,
+  useQueryClient,
+} from "@tanstack/react-query";
 import {
   Dispatch,
   SetStateAction,
@@ -26,18 +31,38 @@ import {
 } from "motion/react";
 
 
+function removeIdFromInfiniteData<T extends { id: number }>(
+  data: InfiniteData<{ cards: T[] }> | undefined,
+  id: number
+): InfiniteData<{ cards: T[] }> | undefined {
+  if (!data) return data;
+  const pages = data.pages.map((page) => {
+    if (!page?.cards) return page;
+    return {
+      ...page,
+      cards: page.cards.filter((c) => c.id !== id),
+    };
+  });
+
+  return {
+    ...data,
+    pages,
+  };
+}
+
 export const CardStack = ({
   items,
-  handlePreload,
+  query,
   resetKey,
 }: {
   items: Card[];
-  handlePreload?: (remainingCards: number) => void;
+  query: string;
   resetKey?: string | number;
 }) => {
   const api = useApi();
+  const queryClient = useQueryClient();
   const { data: session } = useSession();
-  const user_id = session?.user?.id ?? null;
+  const userId = session?.user?.id ?? null;
   const [cards, setCards] = useState<Card[]>(() => items ?? []);
   // keep set of ids the user removed locally (so we don't re-add them when new pages arrive)
   const removedIdsRef = useRef<Set<number>>(new Set());
@@ -52,6 +77,7 @@ export const CardStack = ({
   }, []); // run only once on mount
 
   useEffect(() => {
+    // handle explicit resetKey changes: hard reset
     if (resetKey !== undefined && prevResetKeyRef.current !== resetKey) {
       prevResetKeyRef.current = resetKey;
       removedIdsRef.current.clear();
@@ -59,21 +85,31 @@ export const CardStack = ({
       return;
     }
 
+    // If no incoming items, nothing to do
+    if (!items || items.length === 0) return;
+
+    const incomingIds = new Set(items.map((i) => i.id));
+    removedIdsRef.current.forEach((rid) => {
+      if (incomingIds.has(rid)) {
+        removedIdsRef.current.delete(rid);
+      }
+    });
+
     setCards((prevCards) => {
-      // if prevCards is empty (first load), just use items
+      // if prevCards empty (first real load), just use items
       if (!prevCards || prevCards.length === 0) return items ?? [];
-      const existingIds = new Set(prevCards.map((c) => c.id));
-      const removedIds = removedIdsRef.current;
-      const newItems = (items ?? []).filter(
-        (it) => !existingIds.has(it.id) && !removedIds.has(it.id)
-      );
 
-      // if no newItems, avoid rerendering
-      if (newItems.length === 0) return prevCards;
+      // build new list in server order, excluding any ids still in removedIdsRef
+      const nextList = (items ?? []).filter((it) => !removedIdsRef.current.has(it.id));
 
-      // append newItems to the end of the local stack
-      const merged = [...prevCards, ...newItems];
-      return merged;
+      // if identical to prev (same ids in same order), keep prev to avoid rerender/flash
+      const prevIds = prevCards.map((c) => c.id);
+      const nextIds = nextList.map((c) => c.id);
+      if (prevIds.length === nextIds.length && prevIds.every((v, i) => v === nextIds[i])) {
+        return prevCards;
+      }
+
+      return nextList;
     });
   }, [items, resetKey]);
 
@@ -116,26 +152,65 @@ export const CardStack = ({
     []
   );
 
-  const handleSave = async (id: number) => {
-    await api(`/saved_events/`, {
-      method: "POST",
-      body: { user: user_id, event: id },
-    });
-  };
+  // Handle save
+  const saveMutation = useMutation({
+    mutationFn: async (eventId: number) => {
+      const res = await api(`/saved_events/`, {
+        method: "POST",
+        body: { user: userId, event: eventId },
+      });
+      if (!res.ok) throw new Error(res.error?.detail || `HTTP ${res.status}`);
+      return res.data;
+    },
+    onMutate: async (eventId: number) => {
+      await queryClient.cancelQueries({ queryKey: [query, userId] });
 
-  const handleDismiss = async (id: number) => {
-    await api(`/dismissed_events/`, {
-      method: "POST",
-      body: { user: user_id, event: id },
-    });
-  };
+      const previous = queryClient.getQueryData([query, userId]) as any;
 
-  // Notify parent when remaining cards is low to fetch next page
-  useEffect(() => {
-    if (cards.length <= 2) {
-      handlePreload?.(cards.length);
-    }
-  }, [cards.length, handlePreload]);
+      const newData = removeIdFromInfiniteData(previous, eventId);
+      queryClient.setQueryData([query, userId], newData);
+      return { previous };
+    },
+    onError: (err, eventId, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData([query, userId], context.previous);
+      }
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: [query, userId] });
+      queryClient.invalidateQueries({ queryKey: ["saved_events"] });
+    },
+  });
+
+  // Handle dismiss
+  const dismissMutation = useMutation({
+    mutationFn: async (eventId: number) => {
+      const res = await api(`/dismissed_events/`, {
+        method: "POST",
+        body: { user: userId, event: eventId },
+      });
+      if (!res.ok) throw new Error(res.error?.detail || `HTTP ${res.status}`);
+      return res.data;
+    },
+    onMutate: async (eventId: number) => {
+      await queryClient.cancelQueries({ queryKey: [query, userId] });
+      const previous = queryClient.getQueryData([query, userId]) as any;
+      const newData = removeIdFromInfiniteData(previous, eventId);
+      queryClient.setQueryData([query, userId], newData);
+      return { previous };
+    },
+    onError: (err, eventId, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData([query, userId], context.previous);
+      }
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: [query, userId] });
+    },
+  });
+
+  const handleSave = (eventId: number) => saveMutation.mutate(eventId);
+  const handleDismiss = (eventId: number) => dismissMutation.mutate(eventId);
 
   return (
     <div className="relative aspect-[9/16] lg:w-3/5 not-lg:w-[88%] not-lg:max-h-[55rem] z-10">
@@ -146,7 +221,7 @@ export const CardStack = ({
             cards={cards}
             setCards={safeSetCards}
             markRemoved={markRemoved}
-            user_id={user_id}
+            user_id={userId}
             handleSave={handleSave}
             handleDismiss={handleDismiss}
             {...card}
@@ -210,9 +285,6 @@ const Card = memo(
     });
 
     const handleDragEnd = () => {
-      if (user_id) {
-        console.log(`Action by USER ${user_id}`);
-      }
       if (x.get() > 50) {
         markRemoved(id);
         setCards((pv: Card[]) => pv.filter((v) => v.id !== id));
@@ -379,10 +451,18 @@ const Card = memo(
               )}
               {ticket_url ? (
                 <div className="">
-                  <p className="text-xl font-semibold pb-2">Available to book on:</p>
-                  <a href={ticket_url} target="_blank" className="text-accent underline italic">{ticket_url}</a>
+                  <p className="text-xl font-semibold pb-2">
+                    Available to book on:
+                  </p>
+                  <a
+                    href={ticket_url}
+                    target="_blank"
+                    className="text-accent underline italic wrap-anywhere"
+                  >
+                    {ticket_url}
+                  </a>
                 </div>
-              ):(
+              ) : (
                 <></>
               )}
             </div>

@@ -61,7 +61,7 @@ export default function Profile() {
     enabled: !!userId && status === "authenticated",
     staleTime: 60_000, // cache for 60s
     retry: 1,
-    refetchOnWindowFocus: false,
+    refetchOnMount: 'always',
   });
 
   return (

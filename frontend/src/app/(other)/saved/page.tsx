@@ -1,12 +1,13 @@
 "use client";
 import SVG from "@/components/SVG";
 import { useApi } from "@/lib/apiAuth";
-import type { Card } from "@/app/page";
 import { Oops } from "@/components/ui/Oops";
-import { EventApiResponse } from "@/app/page";
+import { useSession } from "next-auth/react";
+import type { Card } from "@/app/(feed)/page";
 import { convertDates } from "@/lib/dateRange";
 import { Loader } from "@/components/ui/Loader";
 import { memo, useMemo, useState } from "react";
+import { EventApiResponse } from "@/app/(feed)/page";
 import { getStatusTheme, isDateInCurrentYear } from "@/lib/utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
@@ -39,7 +40,7 @@ const getStatusForOccurrence = (occurrenceDate: string) => {
 async function fetchEvents(
   api: ReturnType<typeof useApi>
 ): Promise<SavedEventOccurrence[]> {
-  const res = await api<{ results: SavedEventDetailsApiResponse[] }>(
+  const res = await api<SavedEventDetailsApiResponse[]>(
     "/saved_events/events/"
   );
   if (!res.ok) {
@@ -48,46 +49,50 @@ async function fetchEvents(
 
   // flatten results into one occurrence per date
   const list: SavedEventOccurrence[] = [];
-  for (const ev of res.data!.results) {
-    const dates = ev.dates
-      ? ev.dates
-          .split(",")
-          .map((d) => d.trim())
-          .filter(Boolean)
-      : [];
-
-    const media = (ev.media || []).map((m) => (m ? m.url : ""));
-
-    // for each date, push one occurrence object
-    for (const occurrenceDate of dates) {
-      list.push({
-        saved_event_id: ev.saved_event_id,
-        is_removed: false,
-        id: ev.id,
-        title: ev.title,
-        description: ev.description,
-        tags: ev.tags,
-        venue: ev.venue,
-        dates,
-        originalDates: dates,
-        media,
-        occurrenceDate,
-      } as SavedEventOccurrence);
+  if (res.data) {
+    for (const ev of res.data) {
+      const dates = ev.dates
+        ? ev.dates
+            .split(",")
+            .map((d: string) => d.trim())
+            .filter(Boolean)
+        : [];
+  
+      const media = (ev.media || []).map((m: any) => (m ? m.url : ""));
+  
+      // for each date, push one occurrence object
+      for (const occurrenceDate of dates) {
+        list.push({
+          saved_event_id: ev.saved_event_id,
+          is_removed: false,
+          id: ev.id,
+          title: ev.title,
+          description: ev.description,
+          tags: ev.tags,
+          venue: ev.venue,
+          dates,
+          originalDates: dates,
+          media,
+          occurrenceDate,
+        } as SavedEventOccurrence);
+      }
     }
   }
-
   return list;
 }
 
 export default function Timeline() {
   const api = useApi();
   const queryClient = useQueryClient();
+  const { data: session } = useSession();
+  const userId = session?.user?.id ?? null;
 
   const {
     data: occurrences,
     isLoading,
     isError,
     error,
+    isFetching,
     isRefetching,
     refetch,
   } = useQuery<SavedEventOccurrence[], Error>({
@@ -95,7 +100,7 @@ export default function Timeline() {
     queryFn: () => fetchEvents(api),
     staleTime: 60_000,
     retry: 1,
-    refetchOnWindowFocus: true,
+    refetchOnMount: 'always',
   });
 
   const toggleMutation = useMutation({
@@ -149,6 +154,7 @@ export default function Timeline() {
     onSettled: () => {
       // uncomment this if we want to remove from list and forego the undo feature
       // queryClient.invalidateQueries({ queryKey: ["saved_events"] });
+      queryClient.invalidateQueries({ queryKey: ["event_feed", userId] });
     },
   });
 
@@ -225,7 +231,7 @@ export default function Timeline() {
           ALL
         </button>
       </div>
-      {isLoading ? (
+      {isLoading || isFetching ? (
         <div className="h-full flex justify-center items-center">
           <Loader />
         </div>
