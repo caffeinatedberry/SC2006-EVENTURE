@@ -50,7 +50,7 @@ export default function Login() {
         } else if (session.user.role === "U") {
           router.push("/");  // User landing page
         } else if (session.user.role === "A") {
-          router.push("/A_dashboard");  // Admin dashboard
+          router.push("/A_dashboard/EventRequests");  // Admin dashboard
         }
       }
 
