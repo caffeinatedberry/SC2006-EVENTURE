@@ -1,4 +1,4 @@
-import { useSession } from "next-auth/react";
+import { signOut } from "next-auth/react";
 
 export type ApiResponse<T = any> = {
   ok: boolean;
@@ -87,6 +87,11 @@ export async function fetchData<T = any>(
       } catch {
         error = await response.text();
       }
+    }
+
+    // catch 401 unauthorised request
+    if (response.status === 401) {
+      signOut({ callbackUrl: "/", redirect: false });
     }
 
     return {

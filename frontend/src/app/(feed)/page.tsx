@@ -1,8 +1,10 @@
 "use client";
+import { useEffect } from "react";
 import SVG from "@/components/SVG";
 import { fetchData } from "@/lib/api";
 import { useApi } from "@/lib/apiAuth";
 import { Oops } from "@/components/ui/Oops";
+import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { Loader } from "@/components/ui/Loader";
 import { CardStack } from "@/components/CardStack";
@@ -50,6 +52,9 @@ async function fetchEventsPage({
     `/event_feed/?page=${pageParam}`
   );
   if (!res.ok) {
+    if (res.status === 401) {
+      throw new Error(`${res.status}`);
+    }
     throw new Error(res.error?.detail || `HTTP ${res.status}`);
   }
 
@@ -65,7 +70,6 @@ async function fetchEventsPage({
     ticket_url: event.ticket_url ?? null,
     organiser: event.organiser ?? null,
   }));
-  console.log(cards);
 
   // Extract next page number from the 'next' URL, if it exists
   let nextPage: number | undefined;
@@ -79,6 +83,7 @@ async function fetchEventsPage({
 
 export default function Home() {
   const api = useApi();
+  const router = useRouter();
   const { data: session, status } = useSession();
   const userId = session?.user.id ?? null;
 
@@ -103,6 +108,12 @@ export default function Home() {
   // flatten the pages into one array
   const cards = data?.pages.flatMap((p) => p.cards) ?? [];
 
+  // catch 401 unauthorised error
+  useEffect(() => {
+    if (error && error?.message === "401") {
+      router.push('/login');
+    }
+  }, [error]);
   return (
     <>
     {isLoading || status === "loading" ? (

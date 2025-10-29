@@ -9,7 +9,7 @@ export function useApi() {
   useEffect(() => {
     // Handle refresh token failure
     if (session?.error === "RefreshAccessTokenError") {
-      signOut({ callbackUrl: "/login" });
+      signOut({ callbackUrl: "/", redirect: false });
     }
   }, [session]);
   
