@@ -34,7 +34,6 @@ export default function OrganiserDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // 🔒 Auth + Role Gate (organisers only), but DO NOT redirect until we actually know the role
   useEffect(() => {
     if (status === "loading") return; // wait
 
@@ -45,13 +44,11 @@ export default function OrganiserDashboard() {
 
     // authenticated:
     const role = (session as any)?.user?.role;
-    // Only kick them out if we *know* the role and it's not organiser.
     if (role != null && role !== "" && !isOrganiserRole(role)) {
       router.replace("/");
     }
   }, [status, session, router]);
 
-  // Build auth headers (if you store a token)
   const authHeaders = useMemo(() => {
     const headers: Record<string, string> = { "Content-Type": "application/json" };
     const token =
@@ -62,7 +59,6 @@ export default function OrganiserDashboard() {
     return headers;
   }, [session]);
 
-  // Fetch organiser's events *only when* we know the user is authenticated AND role is organiser
   useEffect(() => {
     if (status !== "authenticated") return;
     const role = (session as any)?.user?.role;
@@ -97,7 +93,6 @@ export default function OrganiserDashboard() {
     };
   }, [status, session, authHeaders]);
 
-  // Avoid flicker while session/role is unknown
   if (status === "loading") {
     return <p className="p-6">Checking your session…</p>;
   }
