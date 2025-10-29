@@ -3,13 +3,13 @@ import Image from "next/image";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
-export default function ProfileLayout({
+export default function OtherLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <main id="other" className="grid lg:grid-cols-12 not-lg:grid-rows-[auto] min-h-dvh">
+    <main id="other" className="grid lg:grid-cols-12 not-lg:grid-rows-[auto_1fr] min-h-dvh">
       {/* Desktop-only Header */}
       <div className="lg:col-span-3 not-lg:hidden max-h-dvh sticky top-0">
         <Header />

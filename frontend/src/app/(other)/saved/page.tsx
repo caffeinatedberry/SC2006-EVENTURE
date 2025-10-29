@@ -1,5 +1,4 @@
 "use client";
-import { memo } from "react";
 import SVG from "@/components/SVG";
 import { useApi } from "@/lib/apiAuth";
 import type { Card } from "@/app/page";
@@ -7,7 +6,8 @@ import { Oops } from "@/components/ui/Oops";
 import { EventApiResponse } from "@/app/page";
 import { convertDates } from "@/lib/dateRange";
 import { Loader } from "@/components/ui/Loader";
-import { isDateInCurrentYear } from "@/lib/utils";
+import { memo, useMemo, useState } from "react";
+import { getStatusTheme, isDateInCurrentYear } from "@/lib/utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 type SavedEventDetailsApiResponse = EventApiResponse & {
@@ -153,14 +153,78 @@ export default function Timeline() {
   });
 
   // sort occurrences chronologically by occurrenceDate (ascending)
-  const sorted = [...(occurrences ?? [])].sort(
-    (a, b) =>
-      new Date(a.occurrenceDate).getTime() -
-      new Date(b.occurrenceDate).getTime()
-  );
+  const sorted = useMemo(() => {
+    return [...(occurrences ?? [])].sort(
+      (a, b) =>
+        new Date(a.occurrenceDate).getTime() -
+        new Date(b.occurrenceDate).getTime()
+    );
+  }, [occurrences]);
+
+  // Filters
+  const FILTER_KEYS = ["upcoming", "ongoing", "past"] as const;
+  type FilterKey = (typeof FILTER_KEYS)[number];
+
+  // sets the default status filters
+  const defaultFilters: FilterKey[] = ["upcoming", "ongoing"];
+  const [selectedFilters, setSelectedFilters] =
+    useState<FilterKey[]>(defaultFilters);
+
+  const toggleFilter = (key: FilterKey) => {
+    setSelectedFilters((prev) =>
+      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
+    );
+  };
+
+  const filtered = useMemo(() => {
+    // if no filters selected, return empty (or you may choose to return all)
+    if (!selectedFilters || selectedFilters.length === 0) return [];
+    return sorted.filter((occ) =>
+      selectedFilters.includes(
+        getStatusForOccurrence(occ.occurrenceDate) as FilterKey
+      )
+    );
+  }, [sorted, selectedFilters]);
+
+  const selectAllFilters = () => setSelectedFilters([...FILTER_KEYS]);
+  // const clearAllFilters = () => setSelectedFilters([]);
 
   return (
-    <div className="px-4 text-left h-full grid">
+    <div className="px-4 text-left h-full grid grid-rows-[auto_1fr] relative">
+      {/* Filter Bar */}
+      <div className="flex self-start w-full items-center gap-3 flex-wrap mb-8">
+        {FILTER_KEYS.map((key) => {
+          const label = key.toUpperCase();
+          const active = selectedFilters.includes(key);
+          const theme = getStatusTheme(key);
+          return (
+            <button
+              key={key}
+              type="button"
+              onClick={() => toggleFilter(key)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  toggleFilter(key);
+                }
+              }}
+              aria-pressed={active}
+              className={`rounded-full px-4 py-1.5 w-fit text-sm font-semibold transition-all border ${
+                active ? `${theme.btnActive}` : `${theme.btnInactive}`
+              }`}
+            >
+              {label}
+            </button>
+          );
+        })}
+        <button
+          type="button"
+          onClick={selectAllFilters}
+          className="text-sm underline border-l ml-2 pl-4"
+        >
+          ALL
+        </button>
+      </div>
       {isLoading ? (
         <div className="h-full flex justify-center items-center">
           <Loader />
@@ -184,14 +248,36 @@ export default function Timeline() {
             later!
           </p>
         </div>
+      ) : filtered.length === 0 ? (
+        <div className="flex flex-col items-center justify-center justify-self-center px-6 text-center">
+          <div className="mx-auto h-24 w-24 mb-6">
+            <SVG icon={"saved"} className={"fill-foreground opacity-50"} />
+          </div>
+          <h3 className="mb-2 text-lg font-semibold">
+            No saved events matched your filters.
+          </h3>
+          <p className="mb-6 text-md max-w-md opacity-50">
+            Reset your filters back to default and try again!
+          </p>
+
+          <div className="flex gap-2 w-full">
+            <button
+              type="button"
+              onClick={() => setSelectedFilters(defaultFilters)}
+              className="group/btn relative block uppercase py-2 w-full rounded-md bg-accent font-medium text-white duration-150 hover:opacity-75 selection:opacity-75 active:opacity-75 shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:shadow-[0px_1px_0px_0px_#27272a_inset,0px_-1px_0px_0px_#27272a_inset]"
+            >
+              <span>Reset to defaults</span>
+            </button>
+          </div>
+        </div>
       ) : (
-        <ol className="relative border-s border-gray-200 dark:border-gray-700">
-          {sorted.map((occurrence, index) => {
+        <ol className="relative border-s border-gray-200 dark:border-gray-700 ml-2">
+          {filtered.map((occurrence, index) => {
             const first = index === 0;
             const status = getStatusForOccurrence(occurrence.occurrenceDate);
             const sameDateAsPrev =
               index > 0 &&
-              sorted[index - 1].occurrenceDate === occurrence.occurrenceDate;
+              filtered[index - 1].occurrenceDate === occurrence.occurrenceDate;
 
             const handleToggle = (
               savedEventId: number,
@@ -252,7 +338,7 @@ const Card = memo(
 
     return (
       <li
-        className={`ms-2 px-4 flex flex-col justify-between ${
+        className={`ms-2 px-2 flex flex-col justify-between ${
           first ? "" : sameDate ? "mt-4" : "mt-12"
         }`}
       >
@@ -270,18 +356,14 @@ const Card = memo(
           </>
         ) : null}
 
-        <div className="p-4 rounded-3xl border border-neutral-200 dark:border-white/[0.1]">
+        <div className="p-4 rounded-2xl border border-neutral-200 dark:border-white/[0.1]">
           <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
             {title}
           </h3>
 
           <p
             className={`text-sm font-medium mb-1 uppercase ${
-              status === "upcoming"
-                ? "text-green-600"
-                : status === "ongoing"
-                ? "text-yellow-600"
-                : "text-gray-500"
+              getStatusTheme(status as any).badgeText
             }`}
           >
             {status}
