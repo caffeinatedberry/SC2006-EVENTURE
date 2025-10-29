@@ -87,6 +87,7 @@ class SavedEventViewSet(viewsets.ModelViewSet):
     queryset = SavedEvent.objects.none()
     serializer_class = SavedEventSerializer
     permission_classes = [permissions.IsAuthenticated]
+    pagination_class = None
 
     def get_queryset(self):
         user = self.request.user
@@ -172,13 +173,6 @@ class SavedEventViewSet(viewsets.ModelViewSet):
             saved_map[events[i]] = saved_events_ids[i]
 
         event_qs = Event.objects.filter(id__in=events).select_related('venue', 'organiser').prefetch_related('tags', 'media')
-
-        # Manual pagination
-        paginator = PageNumberPagination()
-        page = paginator.paginate_queryset(event_qs, request)
-        if page is not None:
-            event_serializer = SavedEventDetailSerializer(page, many=True, context={'saved_event_map': saved_map})
-            return paginator.get_paginated_response(event_serializer.data)
         
         event_serializer = SavedEventDetailSerializer(event_qs, many=True, context={'saved_event_map': saved_map})
         return Response(event_serializer.data)
@@ -191,13 +185,6 @@ class SavedEventViewSet(viewsets.ModelViewSet):
         saved_events = SavedEvent.objects.for_user(request.user) # type: ignore
         events = saved_events.values_list('event_id', flat=True)
         event_qs = Event.objects.filter(id__in=events).select_related('venue', 'organiser').prefetch_related('tags', 'media')
-
-        # Manual pagination
-        paginator = PageNumberPagination()
-        page = paginator.paginate_queryset(event_qs, request)
-        if page is not None:
-            event_serializer = EventSerializer(page, many=True)
-            return paginator.get_paginated_response(event_serializer.data)
         
         event_serializer = EventSerializer(event_qs, many=True)
         return Response(event_serializer.data)
@@ -225,13 +212,6 @@ class DismissedEventViewSet(viewsets.ModelViewSet):
         saved_events = DismissedEvent.objects.for_user(request.user) # type: ignore
         events = saved_events.values_list('event_id', flat=True)
         event_qs = Event.objects.filter(id__in=events).select_related('venue', 'organiser').prefetch_related('tags', 'media')
-
-        # Manual pagination
-        paginator = PageNumberPagination()
-        page = paginator.paginate_queryset(event_qs, request)
-        if page is not None:
-            event_serializer = EventSerializer(page, many=True)
-            return paginator.get_paginated_response(event_serializer.data)
         
         event_serializer = EventSerializer(event_qs, many=True)
         return Response(event_serializer.data)
