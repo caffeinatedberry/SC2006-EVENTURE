@@ -13,6 +13,9 @@ export default function Profile() {
     if (session?.user?.role === "O") {
       router.push("/O_dashboard/MyRequests");  // Redirect to the organizer dashboard
     }
+    else if (session?.user?.role === "A") {
+      router.push("/A_dashboard/EventRequests");  // Redirect to the admin dashboard
+    }
   }, [session, router]); // Dependency array to make sure it runs when session or router changes
 
   return (
