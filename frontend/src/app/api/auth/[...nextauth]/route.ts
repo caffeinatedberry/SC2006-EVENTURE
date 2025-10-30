@@ -16,7 +16,9 @@ async function authenticateUser(email: string, password: string) {
     const data = await response.json();
 
     if (!response.ok) {
-      return null;
+      // Bubble specific backend error so the UI can render tailored messages
+      const detail = (data && (data.detail || data.error || data.message)) || "AUTH_FAILED";
+      return { error: String(detail) };
     }
 
     return data;
@@ -73,6 +75,11 @@ export const authOptions: AuthOptions = {
           credentials.email,
           credentials.password
         );
+
+        // If backend returned a specific error, raise it to NextAuth so the client can render it
+        if ((authResult as any)?.error) {
+          throw new Error((authResult as any).error);
+        }
 
         if (!authResult) return null;
 
