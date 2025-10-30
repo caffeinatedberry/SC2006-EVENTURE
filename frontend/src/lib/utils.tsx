@@ -23,7 +23,7 @@ export function isDateInCurrentYear(date: string): boolean {
 }
 
 export const getStatusTheme = (status: "upcoming" | "ongoing" | "past") => {
-  const active = "bg-neutral-200 text-foreground border-neutral-200";
+  const active = "bg-neutral-200 dark:bg-neutral-700 text-foreground border-neutral-200 dark:border-neutral-700";
   const inactive = "border-neutral-200 dark:border-neutral-700 bg-transparent text-neutral-500";
 
   const themes = {

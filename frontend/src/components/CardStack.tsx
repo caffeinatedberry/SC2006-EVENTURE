@@ -312,7 +312,7 @@ const Card = memo(
       <div>
         <motion.div
           key={id}
-          className="absolute bg-background h-full w-full rounded-3xl p-1.5 border border-neutral-200 dark:border-white/[0.1] flex flex-col justify-between hover:cursor-grab active:cursor-grabbing"
+          className="absolute bg-background h-full w-full rounded-3xl p-1.5 border border-neutral-200 dark:border-neutral-700 flex flex-col justify-between hover:cursor-grab active:cursor-grabbing"
           style={{
             transformOrigin: "bottom",
             gridRow: 1,
@@ -353,7 +353,7 @@ const Card = memo(
             {/* Inset shadow if we wish to change to it in the future */}
             {/* <div className="absolute bottom-0 z-20 inset-x-0 h-48 bg-gradient-to-t via-30% from-background dark:from-background via-background dark:via-background to-transparent w-full pointer-events-none text-foreground text-start grid grid-rows-6 px-4" /> */}
             {/* Start Date Container */}
-            <div className="absolute right-0 bg-background p-2 w-16 h-16 overflow-hidden m-2 rounded-xl text-center leading-tight grid items-center justify-items-center border border-neutral-200 dark:border-white/[0.1] uppercase">
+            <div className="absolute right-0 bg-background p-2 w-16 h-16 overflow-hidden m-2 rounded-xl text-center leading-tight grid items-center justify-items-center border border-neutral-200 dark:border-neutral-700 uppercase">
               <p className="text-2xl font-bold">
                 {convertDates([dates[0]], { shortMonth: true }).split(" ")[0]}
               </p>

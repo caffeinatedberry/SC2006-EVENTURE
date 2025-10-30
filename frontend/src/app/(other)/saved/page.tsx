@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import SVG from "@/components/SVG";
 import { useApi } from "@/lib/apiAuth";
 import { Oops } from "@/components/ui/Oops";
@@ -57,9 +58,9 @@ async function fetchEvents(
             .map((d: string) => d.trim())
             .filter(Boolean)
         : [];
-  
+
       const media = (ev.media || []).map((m: any) => (m ? m.url : ""));
-  
+
       // for each date, push one occurrence object
       for (const occurrenceDate of dates) {
         list.push({
@@ -73,6 +74,7 @@ async function fetchEvents(
           dates,
           originalDates: dates,
           media,
+          ticket_url: ev.ticket_url,
           occurrenceDate,
         } as SavedEventOccurrence);
       }
@@ -100,7 +102,7 @@ export default function Timeline() {
     queryFn: () => fetchEvents(api),
     staleTime: 60_000,
     retry: 1,
-    refetchOnMount: 'always',
+    refetchOnMount: "always",
   });
 
   const toggleMutation = useMutation({
@@ -277,7 +279,7 @@ export default function Timeline() {
           </div>
         </div>
       ) : (
-        <ol className="relative border-s border-gray-200 dark:border-gray-700 ml-2">
+        <ol className="relative border-s border-neutral-200 dark:border-neutral-700 ml-2">
           {filtered.map((occurrence, index) => {
             const first = index === 0;
             const status = getStatusForOccurrence(occurrence.occurrenceDate);
@@ -344,38 +346,77 @@ const Card = memo(
 
     return (
       <li
+        id={occurrenceDate}
         className={`ms-2 px-2 flex flex-col justify-between ${
-          first ? "" : sameDate ? "mt-4" : "mt-12"
+          first ? "" : sameDate ? "pt-4" : "pt-12"
         }`}
       >
         {!sameDate ? (
           <>
-            <div className="absolute w-3 h-3 bg-gray-200 rounded-full -start-1.5 border border-white dark:border-gray-900 dark:bg-gray-700"></div>
-            <time className="my-1 pb-4 font-semibold leading-none -mt-0.5">
-              {isDateInCurrentYear(occurrenceDate)
-                ? convertDates([occurrenceDate], { shortMonth: true })
-                    .split(" ")
-                    .slice(0, 2)
-                    .join(" ")
-                : convertDates([occurrenceDate], { shortMonth: true })}
-            </time>
+            <div className="absolute w-5 h-5 rounded-full -start-[0.65rem] border-4 border-background bg-neutral-200 dark:bg-neutral-700" />
+            <div className="grid grid-cols-[auto_1fr] gap-2 mt-0.5 pb-4 leading-none">
+              <time className="font-semibold text-left">
+                {isDateInCurrentYear(occurrenceDate)
+                  ? convertDates([occurrenceDate], { shortMonth: true })
+                      .split(" ")
+                      .slice(0, 2)
+                      .join(" ")
+                  : convertDates([occurrenceDate], { shortMonth: true })}
+              </time>
+              <span className="text-foreground/50 not-lg:text-right">
+                {new Date(occurrenceDate).toLocaleDateString("en-US", {
+                  weekday: "long",
+                })}
+              </span>
+            </div>
           </>
         ) : null}
 
-        <div className="p-4 rounded-2xl border border-neutral-200 dark:border-white/[0.1]">
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-            {title}
-          </h3>
+        <div className="lg:p-4 not-lg:p-3 rounded-2xl border border-neutral-200 dark:border-neutral-700">
+          <div className="relative aspect-[16/9] overflow-clip rounded-lg w-full lg:mb-4 not-lg:mb-2">
+            <Image
+              src={media[0]}
+              alt={`Eventure Thumbnail for ${title}`}
+              className="object-cover select-none grid justify-items-center bg-foreground/10 z-0"
+              fill
+              priority
+              draggable={false}
+              onDragStart={(e) => e.preventDefault()}
+            />
+            <button
+              className="absolute right-0 bg-background w-10 h-10 overflow-hidden lg:m-4 not-lg:m-3 rounded-md text-center leading-tight grid items-center justify-items-center border border-neutral-200 dark:border-neutral-700 uppercase"
+              onClick={toggleSave}
+              aria-label={
+                is_removed ? "Restore saved event" : "Remove saved event"
+              }
+              disabled={isMutating}
+            >
+              <div className="relative h-6 w-6">
+                <SVG
+                  icon={"saved"}
+                  className={`${
+                    is_removed
+                      ? "fill-transparent stroke-neutral-500"
+                      : "fill-accent stroke-accent"
+                  } transition-all duration-150`}
+                />
+              </div>
+            </button>
+          </div>
 
           <p
-            className={`text-sm font-medium mb-1 uppercase ${
+            className={`text-sm font-medium uppercase ${
               getStatusTheme(status as any).badgeText
             }`}
           >
             {status}
           </p>
 
-          <p className="text-sm text-foreground/75 line-clamp-1">
+          <h3 className="lg:text-2xl not-lg:text-lg font-semibold text-gray-900 dark:text-white">
+            {title}
+          </h3>
+
+          <p className="lg:text-md not-lg:text-sm text-foreground/75 line-clamp-1">
             📍 <a className="italic">{venue}</a>
           </p>
 
@@ -384,29 +425,29 @@ const Card = memo(
               {tags.map((tag, i) => (
                 <span
                   key={i}
-                  className="text-xs bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded-lg"
+                  className="lg:text-sm not-lg:text-xs bg-neutral-100 dark:bg-neutral-700 px-2 py-1 rounded-lg"
                 >
                   #{tag}
                 </span>
               ))}
             </div>
           ) : null}
-
-          <button
-            className="inline-flex items-center px-4 py-2 mt-4 bg-background border border-gray-200 rounded-lg hover:bg-gray-100 focus:z-10 focus:ring-2 focus:outline-none focus:ring-gray-100 dark:bg-gray-800 dark:border-gray-600 dark:hover:bg-gray-700 dark:focus:ring-gray-700"
-            onClick={toggleSave}
-            aria-label={
-              is_removed ? "Restore saved event" : "Remove saved event"
-            }
-            disabled={isMutating}
-          >
-            <div className="relative h-4 w-4">
-              <SVG
-                icon={"saved"}
-                className={is_removed ? "fill-foreground/[0.5]" : "fill-accent"}
-              />
-            </div>
-          </button>
+          {occurrence.ticket_url ? (
+            <a
+              href={occurrence.ticket_url}
+              target="_blank"
+              className="block text-center border border-neutral-200 dark:border-neutral-700 bg:transparent hover:bg-neutral-200 active:bg-neutral-200 
+              dark:hover:bg-neutral-700 dark:active:bg-neutral-700 transition-all rounded-lg py-3 mt-4 font-light"
+            >
+              <div className="flex items-center justify-center gap-2">
+                <SVG
+                  icon="ticket"
+                  className="h-4 w-4 stroke-foreground stroke-[1.5]"
+                />
+                <span className="leading-none">Get Tickets</span>
+              </div>
+            </a>
+          ) : null}
         </div>
       </li>
     );
