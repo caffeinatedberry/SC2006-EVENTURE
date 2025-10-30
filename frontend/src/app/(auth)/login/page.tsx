@@ -14,6 +14,10 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [nonFieldError, setNonFieldError] = useState<string | null>(null);
+  const [emailInput, setEmailInput] = useState("");
+  const [resendLoading, setResendLoading] = useState(false);
+  const [resendMessage, setResendMessage] = useState<string | null>(null);
+  const [showResend, setShowResend] = useState(false);
   const { data: session, status } = useSession();
 
   // Redirect based on role after session is updated
@@ -39,6 +43,7 @@ export default function Login() {
     // retrieve form input data values
     const formData = new FormData(e.currentTarget);
     const email = String(formData.get("email") ?? "").trim();
+    setEmailInput(email);
     const password = String(formData.get("password") ?? "");
 
     setIsSubmitting(true);
@@ -52,7 +57,13 @@ export default function Login() {
       });
 
       if (res?.error) {
-        setNonFieldError("Invalid credentials! Please try again.");
+        if (res.error.toLowerCase().includes("email not verified") || res.error.toLowerCase().includes("email_not_verified")) {
+          setNonFieldError("Your email is not verified. Please check your inbox for the verification email or request a new verification link.");
+          setShowResend(true);
+        } else {
+          setNonFieldError("Invalid credentials! Please try again.");
+          setShowResend(false);
+        }
         setIsSubmitting(false);
         return;
       }
@@ -91,6 +102,8 @@ export default function Login() {
             placeholder="eventureisthebest@example.com"
             type="email"
             disabled={isSubmitting}
+            onChange={(e) => setEmailInput(e.target.value)}
+            value={emailInput}
           />
         </LabelInputContainer>
         <LabelInputContainer className="mb-4 relative">
@@ -104,7 +117,47 @@ export default function Login() {
           />
         </LabelInputContainer>
 
-        <p className="mb-4 text-sm text-destructive">{nonFieldError}&nbsp;</p>
+        <p className="mb-2 text-sm text-destructive">{nonFieldError}&nbsp;</p>
+        {showResend && (
+          <div className="mb-4">
+            <button
+              type="button"
+              className="underline text-accent disabled:opacity-60"
+              disabled={resendLoading || !emailInput}
+              onClick={async () => {
+                setResendMessage(null);
+                if (!emailInput) {
+                  setResendMessage("Enter your email above to resend the verification link.");
+                  return;
+                }
+                try {
+                  setResendLoading(true);
+                  // Use the public URL (accessible from the browser), not the Docker-internal base URL
+                  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/register/resend-verification/`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email: emailInput.trim() }),
+                  });
+                  const data = await res.json().catch(() => ({}));
+                  if (res.ok) {
+                    setResendMessage("Verification email sent. Please check your inbox (and spam).");
+                  } else {
+                    setResendMessage(data?.error || "Could not resend verification email. Try again later.");
+                  }
+                } catch (e) {
+                  setResendMessage("Network error. Please try again.");
+                } finally {
+                  setResendLoading(false);
+                }
+              }}
+            >
+              {resendLoading ? "Sending..." : "Resend verification email"}
+            </button>
+            {resendMessage && (
+              <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-300">{resendMessage}</p>
+            )}
+          </div>
+        )}
 
         <button
           className="group/btn relative block h-10 w-full rounded-md bg-accent font-medium text-white duration-150 hover:opacity-75 selection:opacity-75 active:opacity-75 shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:shadow-[0px_1px_0px_0px_#27272a_inset,0px_-1px_0px_0px_#27272a_inset]"
