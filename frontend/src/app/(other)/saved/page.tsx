@@ -9,6 +9,7 @@ import { convertDates } from "@/lib/dateRange";
 import { Loader } from "@/components/ui/Loader";
 import { memo, useMemo, useState } from "react";
 import { EventApiResponse } from "@/app/(feed)/page";
+import { BackToTopButton } from "@/components/ui/BackToTop";
 import { getStatusTheme, isDateInCurrentYear } from "@/lib/utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
@@ -279,6 +280,7 @@ export default function Timeline() {
           </div>
         </div>
       ) : (
+        <>
         <ol className="relative border-s border-neutral-200 dark:border-neutral-700 ml-2">
           {filtered.map((occurrence, index) => {
             const first = index === 0;
@@ -312,6 +314,8 @@ export default function Timeline() {
             );
           })}
         </ol>
+        <BackToTopButton />
+        </>
       )}
     </div>
   );

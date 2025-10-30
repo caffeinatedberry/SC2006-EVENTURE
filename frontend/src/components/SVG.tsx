@@ -112,15 +112,17 @@ const SVG = ({ icon, className }: { icon: string; className: string }) => {
     );
   if (icon === "chevron-up")
     return (
-      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path
-          d="M6 15L12 9L18 15"
-          // stroke="#000000"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className={className}
-        />
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className={className}
+      >
+        <path d="m18 15-6-6-6 6" />
       </svg>
     );
   if (icon === "search")
