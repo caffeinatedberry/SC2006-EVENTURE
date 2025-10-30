@@ -56,17 +56,8 @@ const PRICE_TYPES = [
   { value: "P", label: "Paid" },
 ] as const;
 
-const STATUSES = [
-  "DRAFT",
-  "PENDING",
-  "REJECTED",
-  "APPROVED",
-  "UPCOMING",
-  "ONGOING",
-  "PAST",
-  "CANCELLED",
-  "POSTPONED",
-] as const;
+const VENUE_TYPES = ["ONLINE", "INDOOR", "OUTDOOR", "HYBRID"] as const;
+type VenueType = (typeof VENUE_TYPES)[number];
 
 /* ================= Page ================= */
 export default function CreateEventPage() {
@@ -83,13 +74,21 @@ export default function CreateEventPage() {
   // ------- form state -------
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+
+  // tags as CSV (names or slugs; backend will slugify/auto-create)
   const [tagsCsv, setTagsCsv] = useState("");
+
+  // venue free-text
   const [venueName, setVenueName] = useState("");
+
+  // NEW: venue type dropdown
+  const [venueType, setVenueType] = useState<VenueType>("ONLINE");
+
+  // dates
   const [datesCsv, setDatesCsv] = useState("");
+
   const [priceType, setPriceType] = useState<"F" | "P">("F");
-  const [statusVal, setStatusVal] = useState<(typeof STATUSES)[number]>("DRAFT");
   const [ticketUrl, setTicketUrl] = useState("");
-  const [publishedAt, setPublishedAt] = useState<string>("");
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string[]>>({});
@@ -115,8 +114,16 @@ export default function CreateEventPage() {
     [tagsCsv]
   );
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  // Ensure venue type is always included as a tag (lowercased) without duplicates
+  const finalTagSlugs = useMemo(() => {
+    const vt = venueType.toLowerCase();
+    const set = new Set<string>(tagSlugsArray.map((t) => t.toLowerCase()));
+    set.add(vt);
+    return Array.from(set);
+  }, [tagSlugsArray, venueType]);
+
+  /* ---------- Core Submit ---------- */
+  async function submitEvent(statusValue: "DRAFT" | "PENDING") {
     setIsSubmitting(true);
     setErrors({});
     setNonFieldError(null);
@@ -126,40 +133,48 @@ export default function CreateEventPage() {
       const fErrs: Record<string, string[]> = {};
       if (!title.trim()) fErrs.title = ["Title is required."];
       if (!cleanedDatesCsv) fErrs.dates = ["At least one date is required."];
+
+      // venue required only when NOT online
+      const isOnline = venueType === "ONLINE";
+      if (!isOnline && !venueName.trim()) {
+        fErrs.venue_name = ["Venue name is required for non-online events."];
+      }
+
       if (Object.keys(fErrs).length) {
         setErrors(fErrs);
         setIsSubmitting(false);
         return;
       }
 
-      // automatically include organiser id
       const payload: any = {
         title: title.trim(),
         description,
-        tag_slugs: tagSlugsArray,
-        venue_name: venueName.trim() || null,
+        tag_slugs: finalTagSlugs,      // includes venueType tag automatically
+        venue_name: isOnline ? null : venueName.trim() || null, // optional if online
         dates: cleanedDatesCsv,
         price_type: priceType,
-        status: statusVal,
+        status: statusValue,            // DRAFT or PENDING
         ticket_url: ticketUrl || null,
-        organiser: organiserId, // ✅ automatically added
+        organiser: organiserId,         // attach organiser automatically
+        published_at: null,             // always null per your requirement
       };
 
-      if (publishedAt) payload.published_at = new Date(publishedAt).toISOString();
-
       const created = await apiPOST<CreatedEventResponse>("/events/", payload, accessToken);
-      setSuccessMsg(`✅ Event created (id=${created.id}). You can now add images.`);
+      setSuccessMsg(
+        `✅ Event ${
+          statusValue === "DRAFT" ? "saved as draft" : "submitted"
+        } (id=${created.id}).`
+      );
 
       // reset form
       setTitle("");
       setDescription("");
       setTagsCsv("");
       setVenueName("");
+      setVenueType("ONLINE");
       setDatesCsv("");
       setPriceType("F");
-      setStatusVal("DRAFT");
       setTicketUrl("");
-      setPublishedAt("");
     } catch (err: any) {
       const msg = String(err?.message || "Creation failed!");
       try {
@@ -186,16 +201,17 @@ export default function CreateEventPage() {
     );
   }
 
+  /* ---------- UI ---------- */
   return (
     <div className="mx-auto w-full max-w-2xl rounded-none bg-background p-4 md:rounded-2xl md:p-8 not-lg:px-8 lg:dark:bg-black lg:border border-neutral-200 dark:border-white/[0.1]">
       <h2 className="text-3xl font-semibold text-neutral-800 dark:text-neutral-200">
         Create an Event
       </h2>
       <p className="mt-2 max-w-sm text-sm text-neutral-600 dark:text-neutral-300">
-        Fill in the event details. Tags and venue can be created on the fly.
+        Save as draft or submit for approval.
       </p>
 
-      <form className="my-8" onSubmit={handleSubmit}>
+      <form className="my-8" onSubmit={(e) => e.preventDefault()}>
         {/* Title */}
         <LabelInputContainer className="mb-4">
           <Label htmlFor="title">Title *</Label>
@@ -227,41 +243,62 @@ export default function CreateEventPage() {
 
         {/* Tags CSV */}
         <LabelInputContainer className="mb-4">
-          <Label htmlFor="tagsCsv">Tags (comma-separated)</Label>
+          <Label htmlFor="tagsCsv">Extra Tags (comma-separated)</Label>
           <Input
             id="tagsCsv"
             name="tagsCsv"
-            placeholder="concert, entertainment, indoor"
+            placeholder="concert, entertainment"
             type="text"
             disabled={isSubmitting}
             value={tagsCsv}
             onChange={(e) => setTagsCsv(e.target.value)}
           />
-          <p className="text-xs opacity-60">
-            Enter tag names or slugs. They’ll be slugified and created if needed.
-          </p>
         </LabelInputContainer>
 
-        {/* Venue free-text */}
+        {/* Venue Type */}
         <LabelInputContainer className="mb-4">
-          <Label htmlFor="venueName">Venue</Label>
+          <Label htmlFor="venueType">Venue Type</Label>
+          <select
+            id="venueType"
+            name="venueType"
+            className="w-full rounded-md border px-3 py-2"
+            disabled={isSubmitting}
+            value={venueType}
+            onChange={(e) => setVenueType(e.target.value as VenueType)}
+          >
+            {VENUE_TYPES.map((t) => (
+              <option key={t} value={t}>
+                {t[0] + t.slice(1).toLowerCase()}
+              </option>
+            ))}
+          </select>
+        </LabelInputContainer>
+
+        {/* Venue Name (optional if ONLINE) */}
+        <LabelInputContainer className="mb-4">
+          <Label htmlFor="venueName">
+            Venue Name {venueType !== "ONLINE" && <span className="text-destructive">*</span>}
+          </Label>
           <Input
             id="venueName"
             name="venueName"
-            placeholder="National Stadium"
+            placeholder={venueType === "ONLINE" ? "Optional for online events" : "e.g. National Stadium"}
             type="text"
             disabled={isSubmitting}
             value={venueName}
             onChange={(e) => setVenueName(e.target.value)}
           />
+          {errors.venue_name && <FieldErrors errors={errors.venue_name} />}
           <p className="text-xs opacity-60">
-            Type a venue name. It’ll be created if it doesn’t exist.
+            {venueType === "ONLINE"
+              ? "Venue is optional for online events."
+              : "Venue is required for in-person events."}
           </p>
         </LabelInputContainer>
 
         {/* Dates CSV */}
         <LabelInputContainer className="mb-4">
-          <Label htmlFor="dates">Dates (comma-separated)</Label>
+          <Label htmlFor="dates">Dates (comma-separated), YYYY-MM-DD</Label>
           {errors.dates && <FieldErrors errors={errors.dates} />}
           <Input
             id="dates"
@@ -274,44 +311,24 @@ export default function CreateEventPage() {
           />
         </LabelInputContainer>
 
-        {/* Price Type + Status */}
-        <div className="mb-4 flex flex-col space-y-2 md:flex-row md:space-y-0 md:space-x-2">
-          <LabelInputContainer>
-            <Label htmlFor="price_type">Price Type</Label>
-            <select
-              id="price_type"
-              name="price_type"
-              className="w-full rounded-md border px-3 py-2"
-              disabled={isSubmitting}
-              value={priceType}
-              onChange={(e) => setPriceType(e.target.value as "F" | "P")}
-            >
-              {PRICE_TYPES.map((p) => (
-                <option key={p.value} value={p.value}>
-                  {p.label}
-                </option>
-              ))}
-            </select>
-          </LabelInputContainer>
-
-          <LabelInputContainer>
-            <Label htmlFor="status">Status</Label>
-            <select
-              id="status"
-              name="status"
-              className="w-full rounded-md border px-3 py-2"
-              disabled={isSubmitting}
-              value={statusVal}
-              onChange={(e) => setStatusVal(e.target.value as typeof statusVal)}
-            >
-              {STATUSES.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
-          </LabelInputContainer>
-        </div>
+        {/* Price Type */}
+        <LabelInputContainer className="mb-4">
+          <Label htmlFor="price_type">Price Type</Label>
+          <select
+            id="price_type"
+            name="price_type"
+            className="w-full rounded-md border px-3 py-2"
+            disabled={isSubmitting}
+            value={priceType}
+            onChange={(e) => setPriceType(e.target.value as "F" | "P")}
+          >
+            {PRICE_TYPES.map((p) => (
+              <option key={p.value} value={p.value}>
+                {p.label}
+              </option>
+            ))}
+          </select>
+        </LabelInputContainer>
 
         {/* Ticket URL */}
         <LabelInputContainer className="mb-4">
@@ -327,19 +344,6 @@ export default function CreateEventPage() {
           />
         </LabelInputContainer>
 
-        {/* Published at */}
-        <LabelInputContainer className="mb-4">
-          <Label htmlFor="published_at">Publish at (optional)</Label>
-          <Input
-            id="published_at"
-            name="published_at"
-            type="datetime-local"
-            disabled={isSubmitting}
-            value={publishedAt}
-            onChange={(e) => setPublishedAt(e.target.value)}
-          />
-        </LabelInputContainer>
-
         {/* Messages */}
         {nonFieldError && (
           <p className="mb-4 text-sm text-destructive whitespace-pre-wrap">
@@ -352,13 +356,25 @@ export default function CreateEventPage() {
           </p>
         )}
 
-        <button
-          className="group/btn relative block h-10 w-full rounded-md bg-accent font-medium text-white duration-150 hover:opacity-75 selection:opacity-75 active:opacity-75 shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:shadow-[0px_1px_0px_0px_#27272a_inset,0px_-1px_0px_0px_#27272a_inset]"
-          type="submit"
-          disabled={isSubmitting}
-        >
-          {isSubmitting ? "Creating..." : "Create event →"}
-        </button>
+        {/* --- ACTION BUTTONS --- */}
+        <div className="flex flex-col sm:flex-row gap-3 mt-6">
+          <button
+            type="button"
+            onClick={() => submitEvent("DRAFT")}
+            disabled={isSubmitting}
+            className="w-full rounded-md bg-gray-300 text-black font-medium py-2 hover:opacity-80 transition"
+          >
+            {isSubmitting ? "Saving..." : "Save as Draft"}
+          </button>
+          <button
+            type="button"
+            onClick={() => submitEvent("PENDING")}
+            disabled={isSubmitting}
+            className="w-full rounded-md bg-accent text-white font-medium py-2 hover:opacity-80 transition"
+          >
+            {isSubmitting ? "Submitting..." : "Submit Event Proposal"}
+          </button>
+        </div>
       </form>
     </div>
   );
@@ -379,13 +395,13 @@ const LabelInputContainer = ({
 }: {
   children: React.ReactNode;
   className?: string;
-}) => {
-  return (
-    <div className={cn("flex w-full flex-col space-y-2", className)}>
-      {children}
-    </div>
-  );
-};
+}) => (
+  <div className={cn("flex w-full flex-col space-y-2", className)}>
+    {children}
+  </div>
+);
+
+
 
 
 
