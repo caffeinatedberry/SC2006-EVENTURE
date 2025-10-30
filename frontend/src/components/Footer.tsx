@@ -64,14 +64,10 @@ export default function Footer() {
                   <SVG
                     icon={item.icon}
                     className={`${
-                      item.icon === "saved"
-                        ? active
-                          ? "fill-accent"
-                          : "fill-foreground"
-                        : active
-                        ? "stroke-accent"
-                        : "stroke-foreground"
-                    } transition-all`}
+                      active
+                      ? "stroke-accent"
+                      : "stroke-foreground"
+                    } transition-all stroke-2`}
                   />
                 </div>
                 {item.label}

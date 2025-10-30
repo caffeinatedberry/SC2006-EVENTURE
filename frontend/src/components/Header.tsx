@@ -85,7 +85,7 @@ export default function Header() {
             <Link href={item.href}>
               <div
                 className={cn(
-                  "block w-full lg:p-2 hover:bg-neutral-200 transition-all rounded-lg",
+                  "block w-full lg:p-2 bg:transparent hover:bg-neutral-200 transition-all rounded-lg",
                   item.active ? "opacity-100" : "opacity-50"
                 )}
               >
@@ -93,7 +93,7 @@ export default function Header() {
               </div>
               <hr
                 className={cn(
-                  `${hideOnMobile} -mb-1 lg:hidden w-1/3 h-0.5 not-lg:mx-auto border-0 dark:bg-gray-100 bg-gray-700`,
+                  `${hideOnMobile} -mb-1 lg:hidden w-1/3 h-0.5 not-lg:mx-auto border-0 dark:bg-gray-100 bg-gray-700 transition-opacity`,
                   item.active ? "opacity-100" : "opacity-0"
                 )}
               />
