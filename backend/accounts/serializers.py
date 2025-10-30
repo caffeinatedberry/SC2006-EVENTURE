@@ -3,6 +3,7 @@ from rest_framework import serializers
 from django.contrib.auth import get_user_model
 from .models import Role, UserProfile, OrganiserProfile
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+from rest_framework.exceptions import AuthenticationFailed
 
 
 Account = get_user_model()
@@ -82,6 +83,11 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
 
     def validate(self, attrs):
         data = super().validate(attrs)
+
+        # Block login for accounts whose email is not verified
+        # Allow superusers/staff to bypass if needed for admin access
+        if not getattr(self.user, 'email_verified', False) and not (getattr(self.user, 'is_superuser', False) or getattr(self.user, 'is_staff', False)):
+            raise AuthenticationFailed('Email not verified. Please verify your email before logging in.', code='email_not_verified')
 
         data['expiresIn'] = timedelta(minutes=60).seconds  # type: ignore
         data['account'] = {  # type: ignore
