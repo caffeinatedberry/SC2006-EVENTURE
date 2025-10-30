@@ -5,6 +5,8 @@ import { Input } from "@/components/ui/Input";
 import React, { useEffect, useState } from "react";
 import { signIn, useSession } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { StatefulButton } from "@/components/ui/StatefulButton";
+
 
 export default function Login() {
   const router = useRouter();
@@ -13,6 +15,7 @@ export default function Login() {
   const infoMessage = params.get("message");
   const [loading, setLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitSuccess, setSubmitSuccess] = useState(false);
   const [nonFieldError, setNonFieldError] = useState<string | null>(null);
   const [emailInput, setEmailInput] = useState("");
   const [resendLoading, setResendLoading] = useState(false);
@@ -27,7 +30,7 @@ export default function Login() {
       if (session.user.role === "O") {
         router.push("/dashboard/organiser");
       } else if (session.user.role === "A") {
-        router.push("/");   // TODO: Create admin dashboard page
+        router.push("/"); // TODO: Create admin dashboard page
       } else {
         router.push("/");
       }
@@ -39,6 +42,7 @@ export default function Login() {
     e.preventDefault();
     setLoading(true);
     setNonFieldError(null);
+    setSubmitSuccess(false);
 
     // retrieve form input data values
     const formData = new FormData(e.currentTarget);
@@ -57,8 +61,13 @@ export default function Login() {
       });
 
       if (res?.error) {
-        if (res.error.toLowerCase().includes("email not verified") || res.error.toLowerCase().includes("email_not_verified")) {
-          setNonFieldError("Your email is not verified. Please check your inbox for the verification email or request a new verification link.");
+        if (
+          res.error.toLowerCase().includes("email not verified") ||
+          res.error.toLowerCase().includes("email_not_verified")
+        ) {
+          setNonFieldError(
+            "Your email is not verified. Please check your inbox for the verification email or request a new verification link."
+          );
           setShowResend(true);
         } else {
           setNonFieldError("Invalid credentials! Please try again.");
@@ -70,13 +79,20 @@ export default function Login() {
 
       // Session will be updated, and useEffect will handle redirection
       // no need to do anything here :)
+      setSubmitSuccess(true);
     } catch (err: any) {
       console.error("Error!", err);
       setNonFieldError("Network error. Please try again.");
       setIsSubmitting(false);
     } finally {
       setLoading(false);
-      setIsSubmitting(false);
+      setTimeout(
+        () => {
+          setIsSubmitting(false);
+          setTimeout(() => setSubmitSuccess(false), 1000);
+        },
+        submitSuccess ? 2000 : 0
+      );
     }
   };
   return (
@@ -127,22 +143,32 @@ export default function Login() {
               onClick={async () => {
                 setResendMessage(null);
                 if (!emailInput) {
-                  setResendMessage("Enter your email above to resend the verification link.");
+                  setResendMessage(
+                    "Enter your email above to resend the verification link."
+                  );
                   return;
                 }
                 try {
                   setResendLoading(true);
                   // Use the public URL (accessible from the browser), not the Docker-internal base URL
-                  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/register/resend-verification/`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ email: emailInput.trim() }),
-                  });
+                  const res = await fetch(
+                    `${process.env.NEXT_PUBLIC_API_URL}/register/resend-verification/`,
+                    {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ email: emailInput.trim() }),
+                    }
+                  );
                   const data = await res.json().catch(() => ({}));
                   if (res.ok) {
-                    setResendMessage("Verification email sent. Please check your inbox (and spam).");
+                    setResendMessage(
+                      "Verification email sent. Please check your inbox (and spam)."
+                    );
                   } else {
-                    setResendMessage(data?.error || "Could not resend verification email. Try again later.");
+                    setResendMessage(
+                      data?.error ||
+                        "Could not resend verification email. Try again later."
+                    );
                   }
                 } catch (e) {
                   setResendMessage("Network error. Please try again.");
@@ -154,18 +180,22 @@ export default function Login() {
               {resendLoading ? "Sending..." : "Resend verification email"}
             </button>
             {resendMessage && (
-              <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-300">{resendMessage}</p>
+              <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-300">
+                {resendMessage}
+              </p>
             )}
           </div>
         )}
 
-        <button
-          className="group/btn relative block h-10 w-full rounded-md bg-accent font-medium text-white duration-150 hover:opacity-75 selection:opacity-75 active:opacity-75 shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:shadow-[0px_1px_0px_0px_#27272a_inset,0px_-1px_0px_0px_#27272a_inset]"
+        <StatefulButton
           type="submit"
-          disabled={isSubmitting}
+          state={isSubmitting ? "loading" : submitSuccess ? "success" : "idle"}
+          disabled={isSubmitting || submitSuccess ? true : false}
+          className="w-full"
         >
-          {isSubmitting ? "Logging in..." : "Log in →"}
-        </button>
+          {isSubmitting || submitSuccess ? "Logging in..." : "Log in →"}
+        </StatefulButton>
+        
         <div className="text-center mt-4">
           <a href="/forgot-password" className="text-accent hover:underline">
             Forgot your password?
@@ -184,16 +214,19 @@ export default function Login() {
       </p>
       <p className="italic">or</p>
       <p className="my-2">
-        Looking to plan events? {" "}
+        Looking to plan events?{" "}
         <a
-          href={callbackUrl ? "/Orgsignup?callback_url=" + callbackUrl : "/Orgsignup"}
+          href={
+            callbackUrl
+              ? "/Orgsignup?callback_url=" + callbackUrl
+              : "/Orgsignup"
+          }
           className="underline font-semibold text-accent"
         >
           Join us as an organiser!
         </a>
       </p>
     </div>
-    
   );
 }
 

@@ -5,14 +5,13 @@ import React, { useState } from "react";
 import { Label } from "@/components/ui/Label";
 import { Input } from "@/components/ui/Input";
 import { useRouter, useSearchParams } from "next/navigation";
-
-// Retrieve Backend API base URL from public environment variable
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
+import { StatefulButton } from "@/components/ui/StatefulButton";
 
 export default function Signup() {
   const router = useRouter();
   const callbackUrl = useSearchParams().get("callback_url");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitSuccess, setSubmitSuccess] = useState(false);
   const [errors, setErrors] = useState<Record<string, string[]>>({});
   const [nonFieldError, setNonFieldError] = useState<string | null>(null);
 
@@ -21,6 +20,7 @@ export default function Signup() {
     e.preventDefault();
     setErrors({});
     setNonFieldError(null);
+    setSubmitSuccess(false);
 
     // retrieve form input data values
     const formData = new FormData(e.currentTarget);
@@ -70,7 +70,10 @@ export default function Signup() {
 
       // success — backend creates user and redirects to login
       // Include a hint to check email for verification
-      const message = encodeURIComponent("Please check your email to verify your account.");
+      setSubmitSuccess(true);
+      const message = encodeURIComponent(
+        "Please check your email to verify your account."
+      );
       router.push(`/login?message=${message}`);
     } catch (err: any) {
       console.error("Error!", err);
@@ -78,12 +81,19 @@ export default function Signup() {
       setIsSubmitting(false);
     } finally {
       setIsSubmitting(false);
+      setTimeout(
+        () => {
+          setIsSubmitting(false);
+          setTimeout(() => setSubmitSuccess(false), 1000);
+        },
+        submitSuccess ? 2000 : 0
+      );
     }
   };
   return (
     <div className="mx-auto w-full max-w-md rounded-none bg-background p-4 not-lg:py-0 md:rounded-2xl md:p-8 not-lg:px-8  lg:dark:bg-black lg:border border-neutral-200 dark:border-white/[0.1]">
       <h2 className="text-3xl font-semibold text-neutral-800 dark:text-neutral-200">
-        Create your account 
+        Create your account
       </h2>
       <p className="mt-2 max-w-sm text-sm text-neutral-600 dark:text-neutral-300">
         Start your Eventure here! Easily save events, manage upcoming plans, and
@@ -149,13 +159,14 @@ export default function Signup() {
 
         <p className="mb-4 text-sm text-destructive">{nonFieldError}&nbsp;</p>
 
-        <button
-          className="group/btn relative block h-10 w-full rounded-md bg-accent font-medium text-white duration-150 hover:opacity-75 selection:opacity-75 active:opacity-75 shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:shadow-[0px_1px_0px_0px_#27272a_inset,0px_-1px_0px_0px_#27272a_inset]"
+        <StatefulButton
           type="submit"
-          disabled={isSubmitting}
+          state={isSubmitting ? "loading" : submitSuccess ? "success" : "idle"}
+          disabled={isSubmitting || submitSuccess ? true : false}
+          className="w-full"
         >
-          {isSubmitting ? "Signing up..." : "Sign up →"}
-        </button>
+          {isSubmitting || submitSuccess ? "Signing up..." : "Sign up →"}
+        </StatefulButton>
       </form>
       <div className="my-8 h-[1px] w-full bg-gradient-to-r from-transparent via-neutral-300 to-transparent dark:via-neutral-700" />
       <p className="">
@@ -193,13 +204,16 @@ const LabelInputContainer = ({
   );
 };
 
-// Simple one-by-one password validator 
+// Simple one-by-one password validator
 // Order matters: 1) length>8, 2) uppercase, 3) lowercase, 4) number, 5) special
 function validatePassword(password: string): string | null {
   if (password.length < 8) return "Password must be at least 8 characters.";
-  if (!/[A-Z]/.test(password)) return "Include at least one uppercase letter (A–Z).";
-  if (!/[a-z]/.test(password)) return "Include at least one lowercase letter (a–z).";
+  if (!/[A-Z]/.test(password))
+    return "Include at least one uppercase letter (A–Z).";
+  if (!/[a-z]/.test(password))
+    return "Include at least one lowercase letter (a–z).";
   if (!/[0-9]/.test(password)) return "Include at least one number (0–9).";
-  if (!/[^A-Za-z0-9]/.test(password)) return "Include at least one special character (e.g., !@#$%).";
+  if (!/[^A-Za-z0-9]/.test(password))
+    return "Include at least one special character (e.g., !@#$%).";
   return null;
 }
