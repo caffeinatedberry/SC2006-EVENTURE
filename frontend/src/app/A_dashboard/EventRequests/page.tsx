@@ -28,13 +28,13 @@ export type EventApiResponse = {
   title: string;
   description: string;
   tags: string[];
-  venue: string;
+  venue: string | null;
   dates: string; // comma-separated
   media: { id: number; url: string; alt_text: string }[];
-  price_type: string; // "P" | "F" in UI
+  price_type: "P" | "F" | string;
   ticket_url: string | null;
-  organiser: string | null;
-  status?: "PENDING" | "APPROVED" | "REJECTED" | "approved" | "rejected" | string;
+  organiser: number | null;               // <-- number (matches DRF output)
+  status?: "PENDING" | "APPROVED" | "REJECTED" | string;
 };
 
 export type EventCardData = {
@@ -43,13 +43,13 @@ export type EventCardData = {
   blurb: string;
   description: string;
   tags: string[];
-  venue: string;
+  venue: string | null;
   dates: string[]; // ISO strings
-  media: string[]; // image URLs
+  media: string[];
   price_type: "P" | "F";
   ticket_url: string | null;
-  organiser: string | null;
-  status: "PENDING" | "APPROVED" | "REJECTED" | "approved" | "rejected" | string;
+  organiser: number | null;               // <-- number (matches DRF output)
+  status: "PENDING" | "APPROVED" | "REJECTED" | string;
 };
 
 type RequestsPageData = {
@@ -77,15 +77,11 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL!;
 
 async function http<T = any>(path: string, init?: RequestInit) {
   const res = await fetch(`${API_BASE_URL}${path}`, {
-    // was: credentials: "include"
+    // If you use cookies/session auth, switch to "include" and set CORS properly
     credentials: "omit",
-    headers: {
-      "Content-Type": "application/json",
-      ...(init?.headers || {}),
-    },
+    headers: { "Content-Type": "application/json", ...(init?.headers || {}) },
     ...init,
   });
-
   let data: any = null;
   try {
     data = res.status === 204 ? null : await res.json();
@@ -93,6 +89,29 @@ async function http<T = any>(path: string, init?: RequestInit) {
     data = null;
   }
   return { ok: res.ok, status: res.status, data };
+}
+
+/** Build the full payload that your DRF serializer expects for PUT */
+function toPutPayload(ev: EventCardData, newStatus: "APPROVED" | "REJECTED") {
+  return {
+    // DRF detail PUT generally ignores `id` in body, but harmless if present
+    id: ev.id,
+    title: ev.title ?? "",
+    description: ev.description ?? "",
+    tags: ev.tags ?? [],
+    venue: ev.venue ?? null,
+    dates: (ev.dates ?? []).join(","), // <-- convert array -> string
+    price_type: ev.price_type ?? "F",
+    ticket_url: ev.ticket_url ?? null,
+    organiser:
+      typeof ev.organiser === "number"
+        ? ev.organiser
+        : ev.organiser == null
+        ? null
+        : Number(ev.organiser) || null, // just in case
+    status: newStatus,
+    // media is usually read-only via nested serializer; omit to avoid validation noise
+  };
 }
 
 /* ---------- Fetcher ---------- */
@@ -116,7 +135,7 @@ async function fetchRequestsPage({
       blurb: e.description?.slice(0, 140) || "",
       description: e.description || "",
       tags: e.tags || [],
-      venue: e.venue || "",
+      venue: e.venue || null,
       dates: e.dates ? e.dates.split(",").filter(Boolean) : [],
       media: (e.media || []).map((m) => (m?.url ? m.url : "")),
       price_type: (e.price_type === "P" ? "P" : "F") as "P" | "F",
@@ -146,7 +165,7 @@ export default function EventRequestPage() {
   const userId = session?.user?.id ?? null;
   const queryClient = useQueryClient();
 
-  // Local guard so items stay gone even if backend still returns PENDING on refetch
+  // Keep locally hidden so they never reappear even if backend lags
   const [hiddenIds, setHiddenIds] = useState<Set<number>>(new Set());
 
   const { data, isLoading, isError, error, refetch } =
@@ -167,16 +186,13 @@ export default function EventRequestPage() {
     (c) => c.status.toUpperCase() === "PENDING" && !hiddenIds.has(c.id)
   );
 
-  /* ---------- Approve / Reject (PUT to /events/{id}/) ---------- */
+  /* ---------- Approve / Reject ---------- */
   const approveMutation = useMutation({
     mutationFn: async (ev: EventCardData) => {
-      // PUT to the detail route
+      const body = toPutPayload(ev, "APPROVED");
       await http(`/events/${ev.id}/`, {
         method: "PUT",
-        body: JSON.stringify({
-          ...ev,
-          status: "APPROVED",
-        }),
+        body: JSON.stringify(body),
       }).catch(() => null);
       return true;
     },
@@ -186,13 +202,14 @@ export default function EventRequestPage() {
         queryClient.getQueryData(["requests", userId]) as
           | InfiniteData<RequestsPageData>
           | undefined;
-
       const optimistic = removeIdFromInfiniteData(previous, ev.id);
       queryClient.setQueryData(["requests", userId], optimistic);
       setHiddenIds((s) => new Set(s).add(ev.id));
       return { previous };
     },
-    onError: () => {},
+    onError: () => {
+      // keep hidden per your requirement
+    },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["requests", userId] });
     },
@@ -200,12 +217,10 @@ export default function EventRequestPage() {
 
   const rejectMutation = useMutation({
     mutationFn: async (ev: EventCardData) => {
+      const body = toPutPayload(ev, "REJECTED");
       await http(`/events/${ev.id}/`, {
         method: "PUT",
-        body: JSON.stringify({
-          ...ev,
-          status: "REJECTED",
-        }),
+        body: JSON.stringify(body),
       }).catch(() => null);
       return true;
     },
@@ -215,7 +230,6 @@ export default function EventRequestPage() {
         queryClient.getQueryData(["requests", userId]) as
           | InfiniteData<RequestsPageData>
           | undefined;
-
       const optimistic = removeIdFromInfiniteData(previous, ev.id);
       queryClient.setQueryData(["requests", userId], optimistic);
       setHiddenIds((s) => new Set(s).add(ev.id));
@@ -226,7 +240,6 @@ export default function EventRequestPage() {
       queryClient.invalidateQueries({ queryKey: ["requests", userId] });
     },
   });
-
 
   const handleApprove = (ev: EventCardData) => approveMutation.mutate(ev);
   const handleReject = (ev: EventCardData) => rejectMutation.mutate(ev);
@@ -312,7 +325,7 @@ function RequestCard({
               <svg className="h-5 w-5 opacity-80" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5Z" />
               </svg>
-              <span className="line-clamp-1">{data.venue}</span>
+              <span className="line-clamp-1">{data.venue ?? ""}</span>
             </div>
             <div className="flex items-center gap-2">
               <svg className="h-5 w-5 opacity-80" viewBox="0 0 24 24" fill="currentColor">
@@ -353,15 +366,12 @@ function RequestCard({
 
           <div className="grid auto-rows gap-2">
             <p className="text-3xl font-semibold mb-2">{data.title}</p>
-            {data.organiser ? (
-              <p className="italic font-light">Organised by {data.organiser}</p>
-            ) : null}
             <div className="inline-flex font-light">
               <div className="h-4 w-4 mt-1">
                 <SVG icon={"pin"} className={"stroke-accent"} />
               </div>
               <p className="font-medium text-accent mx-2">Venue:</p>
-              <p>{data.venue}</p>
+              <p>{data.venue ?? ""}</p>
             </div>
             <div className="inline-flex font-light">
               <div className="h-4 w-4 mt-1">
