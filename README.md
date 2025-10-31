@@ -130,9 +130,13 @@ Populate the database with initial sample data:
 docker-compose exec backend python manage.py loaddata sample_data
 ```
 
-Upon loading initial data, the **superuser** (*Admin user*) will be created with the following credentials:
-- Email: `admin@example.com`
-- Password: `password`
+Upon loading initial data, representative accounts will be created with the following credentials:
+
+| **Testing Accounts** | **Role**  | **Email Address** | **Password** | **Is Staff** |
+|----------------------|-----------|-------------------|--------------|--------------|
+| admin (`superuser`)  | ADMIN     | admin@example.com | password     | ✓            |
+| user1                | USER      | user1@example.com | password     | ✗            |
+| org1                 | ORGANISER | org1@example.com  | password     | ✗            |
 
 > 📝 Note: These credentials are for local development and testing only!
 
@@ -226,7 +230,7 @@ docker-compose exec backend python manage.py fetch_tm
 
 | **Flag**           | **Description**                                                                                               | **Default** |
 |--------------------|---------------------------------------------------------------------------------------------------------------|-------------|
-| `--keyword`        | Keyword to search and retrieve events on.                                                                     | *None*      |
+| `--keyword`        | Keyword to search and retrieve events on. Use `_` for spacing.                                                | *None*      |
 | `--tags`           | Fetch events matching the given tag(s). Common examples include `music`, `pop`, `food\-\&\-drink`, `concert`. | *None*      |
 | `--restrict-venue` | Restrict events to Singapore venues. Set to `False` to fetch events globally.                                 | `True`      |
 | `--page`           | Retrieve events from a specific page of results.                                                              | `0`         |
