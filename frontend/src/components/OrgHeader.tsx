@@ -46,7 +46,7 @@ export default function Header() {
           " lg:row-span-1 not-lg:col-span-4 w-full not-lg:text-center"
         }
       >
-        <a href="/O_dashboard/MyRequests">My Requests</a>
+        <a href="/O_dashboard/MyRequests">My Events</a>
       </div>
 
       <div

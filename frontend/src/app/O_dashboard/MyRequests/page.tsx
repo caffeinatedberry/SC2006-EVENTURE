@@ -1,210 +1,240 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
 import { useSession } from "next-auth/react";
-import { useRouter } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
+import { fetchData } from "@/lib/api";
+import { Loader } from "@/components/ui/Loader";
+import { convertDates } from "@/lib/dateRange";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
-
-// Helpers
-function norm(str: unknown) {
-  return String(str ?? "").trim().toLowerCase();
-}
-function isOrganiserRole(role: unknown) {
-  const r = norm(role);
-  return r === "o" || r === "organiser" || r === "organizer";
-}
-
-type EventItem = {
-  id: number | string;
+/* ===== Types ===== */
+type EventMedia = { id: number; url: string; alt_text: string; sort_order: number };
+type EventApi = {
+  id: number;
   title: string;
-  status?: string;
-  venue_type?: string;
-  created_at?: string;
-  start_datetime?: string;
-  price?: number | string | null;
+  description: string;
+  tags: string[];
+  venue: string | null;
+  dates: string;
+  price_type: "F" | "P";
+  status:
+    | "DRAFT" | "PENDING" | "REJECTED" | "APPROVED"
+    | "UPCOMING" | "ONGOING" | "PAST" | "CANCELLED" | "POSTPONED";
+  ticket_url: string | null;
+  organiser: number | null;
+  media: EventMedia[];
+};
+type ApiList<T> = { results: T[]; next?: string | null; previous?: string | null } | T[];
+
+/* ===== Helpers ===== */
+async function getEvents(path: string, token?: string): Promise<EventApi[]> {
+  const res = await fetchData<ApiList<EventApi>>(path, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+  });
+  if (!res.ok) {
+    const msg =
+      (typeof res.error === "object" ? JSON.stringify(res.error) : res.error) ||
+      `HTTP ${res.status}`;
+    throw new Error(msg);
+  }
+  const data = res.data!;
+  return Array.isArray(data) ? data : data.results ?? [];
+}
+
+const statusColors: Record<string, string> = {
+  DRAFT: "bg-gray-200 text-gray-800",
+  PENDING: "bg-amber-200 text-amber-900",
+  REJECTED: "bg-red-200 text-red-900",
+  APPROVED: "bg-emerald-200 text-emerald-900",
+  UPCOMING: "bg-blue-200 text-blue-900",
+  ONGOING: "bg-indigo-200 text-indigo-900",
+  PAST: "bg-slate-200 text-slate-900",
+  CANCELLED: "bg-rose-200 text-rose-900",
+  POSTPONED: "bg-yellow-200 text-yellow-900",
 };
 
-export default function OrganiserDashboard() {
-  const { data: session, status } = useSession();
-  const router = useRouter();
+/* ===== Page ===== */
+export default function MyRequestsPage() {
+  const { data: session, status: authStatus } = useSession();
 
-  const [events, setEvents] = useState<EventItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  // Log session to verify organiser data in console
+  console.log("SESSION DATA →", session);
 
-  useEffect(() => {
-    if (status === "loading") return; // wait
+  const organiserId: number | null =
+    (session as any)?.user?.organiser_id ??
+    (session as any)?.user?.organiserId ??
+    (session as any)?.user?.organiser?.id ??
+    (session as any)?.user?.id ??
+    null;
 
-    if (status === "unauthenticated") {
-      router.replace(`/login?callback_url=${encodeURIComponent("/O_dashboard")}`);
-      return;
-    }
+  const accessToken: string | undefined =
+    (session as any)?.accessToken || (session as any)?.user?.accessToken;
 
-    // authenticated:
-    const role = (session as any)?.user?.role;
-    if (role != null && role !== "" && !isOrganiserRole(role)) {
-      router.replace("/");
-    }
-  }, [status, session, router]);
+  const {
+    data,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery<EventApi[], Error>({
+    enabled: authStatus !== "loading",
+    queryKey: ["events-for-me", organiserId],
+    queryFn: () =>
+      organiserId
+        ? getEvents(`/events/?organiser=${organiserId}`, accessToken)
+        : getEvents(`/events/`, accessToken),
+    staleTime: 60_000,
+  });
 
-  const authHeaders = useMemo(() => {
-    const headers: Record<string, string> = { "Content-Type": "application/json" };
-    const token =
-      (session as any)?.access_token ||
-      (session as any)?.user?.access_token ||
-      (session as any)?.jwt;
-    if (token) headers["Authorization"] = `Bearer ${token}`;
-    return headers;
-  }, [session]);
-
-  useEffect(() => {
-    if (status !== "authenticated") return;
-    const role = (session as any)?.user?.role;
-    if (!isOrganiserRole(role)) return; // don't fetch until confirmed organiser
-
-    const organiserId = (session as any)?.user?.id;
-    if (!organiserId) {
-      setLoading(false);
-      return;
-    }
-
-    let cancelled = false;
-    async function fetchEvents() {
-      setLoading(true);
-      setError(null);
-      try {
-        const url = `${API_BASE_URL}/events/?organiser=${encodeURIComponent(organiserId)}`;
-        const res = await fetch(url, { method: "GET", headers: authHeaders });
-        if (!res.ok) throw new Error(`Failed to fetch events (${res.status})`);
-        const data = await res.json();
-        if (!cancelled) setEvents(Array.isArray(data) ? data : data?.results ?? []);
-      } catch (e: any) {
-        if (!cancelled) setError(e?.message || "Unable to load events.");
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    }
-
-    fetchEvents();
-    return () => {
-      cancelled = true;
-    };
-  }, [status, session, authHeaders]);
-
-  if (status === "loading") {
-    return <p className="p-6">Checking your session…</p>;
+  if (authStatus === "loading") {
+    return (
+      <div className="h-[60vh] grid place-items-center">
+        <Loader />
+      </div>
+    );
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      {/* Top Navigation */}
-      <header className="sticky top-0 z-20 border-b bg-card/60 backdrop-blur">
-        <div className="mx-auto max-w-6xl flex items-center justify-between p-4">
-          <h1 className="text-lg font-semibold">Organiser Dashboard</h1>
-          <nav className="flex items-center gap-3">
-            <Link
-              href="/CreateEvent"
-              className="rounded-lg bg-accent px-4 py-2 text-white text-sm font-medium hover:opacity-80"
-            >
-              Create Event
-            </Link>
-            <Link
-              href="/OrgProfile"
-              className="rounded-lg border border-border px-4 py-2 text-sm font-medium hover:bg-muted"
-            >
-              Profile
-            </Link>
-          </nav>
+    <div className="px-4 pb-8">
+      <div className="flex items-center justify-between mb-4">
+        <h1 className="text-2xl font-semibold">My Events</h1>
+        <Link
+          href="/O_dashboard/CreateEvent"
+          className="px-4 py-2 rounded-md bg-accent text-white hover:opacity-85"
+        >
+          + Create Event
+        </Link>
+      </div>
+
+      {isLoading ? (
+        <div className="h-[50vh] grid place-items-center">
+          <Loader />
         </div>
-      </header>
+      ) : isError ? (
+        <div className="text-destructive p-4">
+          Failed to load events: {error?.message}
+          <div className="mt-2">
+            <button
+              onClick={() => refetch()}
+              className="px-3 py-1 rounded bg-accent text-white"
+            >
+              Retry
+            </button>
+          </div>
+        </div>
+      ) : (
+        (() => {
+          const events = (data ?? []).filter(
+            (ev) => organiserId != null && ev.organiser === organiserId
+          );
 
-      {/* Main Content */}
-      <main className="mx-auto max-w-6xl p-6">
-        <h2 className="mb-4 text-xl font-semibold">Your Events</h2>
+          if (!organiserId) {
+            return (
+              <div className="p-4 text-destructive">
+                Could not determine your organiser ID. Please re-login.
+              </div>
+            );
+          }
 
-        {status === "authenticated" && loading && <p>Loading your events…</p>}
-        {status === "authenticated" && error && (
-          <p className="text-destructive">{error}</p>
-        )}
+          if (events.length === 0) {
+            return (
+              <div className="grid place-items-center text-center py-16">
+                <div className="text-lg font-semibold mb-2">No events yet</div>
+                <p className="opacity-60 mb-6">
+                  You haven’t created any events. Click below to start.
+                </p>
+                <Link
+                  href="/O_dashboard/CreateEvent"
+                  className="px-4 py-2 rounded-md bg-accent text-white hover:opacity-85"
+                >
+                  Create your first event
+                </Link>
+              </div>
+            );
+          }
 
-        {status === "authenticated" && !loading && !error && events.length === 0 && (
-          <p className="text-muted-foreground">You haven’t created any events yet.</p>
-        )}
+          return (
+            <ul className="grid gap-4">
+              {events.map((ev) => {
+                const datesArr = (ev.dates || "")
+                  .split(",")
+                  .map((s) => s.trim())
+                  .filter(Boolean);
 
-        {status === "authenticated" && !loading && events.length > 0 && (
-          <ul className="space-y-3">
-            {events.map((event) => (
-              <li
-                key={String(event.id)}
-                className="rounded-xl border border-border bg-card p-4 hover:shadow-md transition-shadow"
-              >
-                <div className="flex items-center justify-between gap-4">
-                  <div className="min-w-0">
-                    <h3 className="truncate text-lg font-semibold">
-                      {event.title || "Untitled Event"}
-                    </h3>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      {(event.venue_type || "Venue").toString()}
-                      {" • "}
-                      {(event.status || "Status").toString()}
-                    </p>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {formatDate(event.start_datetime || event.created_at)}
-                      {typeof event.price !== "undefined" && event.price !== null
-                        ? ` • ${formatPrice(event.price)}`
-                        : ""}
-                    </p>
-                  </div>
+                const cover = ev.media?.[0]?.url || "";
+                const statusClass =
+                  statusColors[ev.status] || "bg-gray-200 text-gray-800";
 
-                  <div className="shrink-0">
-                    <Link
-                      href={`/event/${event.id}`}
-                      className="rounded-md bg-accent px-3 py-1 text-xs font-medium text-white hover:opacity-80"
-                    >
-                      View →
-                    </Link>
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </main>
+                const dateText =
+                  datesArr.length === 0
+                    ? "No dates"
+                    : datesArr.length === 1
+                    ? convertDates([datesArr[0]])
+                    : `${convertDates([datesArr[0]])} (+${datesArr.length - 1} more)`;
+
+                return (
+                  <li
+                    key={ev.id}
+                    className="flex gap-4 rounded-2xl border border-neutral-200 dark:border-white/[0.1] p-3"
+                  >
+                    <div className="relative h-24 w-36 shrink-0 overflow-hidden rounded-lg bg-neutral-100">
+                      {cover ? (
+                        <Image
+                          src={cover}
+                          alt={ev.title}
+                          fill
+                          className="object-cover"
+                          sizes="144px"
+                        />
+                      ) : (
+                        <div className="h-full w-full grid place-items-center text-xs opacity-50">
+                          No image
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <h3 className="font-semibold truncate">{ev.title}</h3>
+                        <span
+                          className={`text-xs px-2 py-0.5 rounded-full ${statusClass}`}
+                        >
+                          {ev.status}
+                        </span>
+                      </div>
+                      <div className="text-sm opacity-70 mt-1 truncate">
+                        {ev.venue || "—"} • {dateText}
+                      </div>
+                      <div className="mt-2 flex flex-wrap gap-1">
+                        {ev.tags?.slice(0, 6).map((t, i) => (
+                          <span
+                            key={`${ev.id}-tag-${i}`}
+                            className="text-xs px-2 py-0.5 rounded-full bg-neutral-200/70 dark:bg-neutral-700/60"
+                          >
+                            #{t}
+                          </span>
+                        ))}
+                        {ev.tags && ev.tags.length > 6 && (
+                          <span className="text-xs opacity-60">
+                            +{ev.tags.length - 6} more
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          );
+        })()
+      )}
     </div>
   );
-}
-
-function formatDate(input?: string) {
-  if (!input) return "";
-  const d = new Date(input);
-  if (isNaN(d.getTime())) return "";
-  try {
-    return new Intl.DateTimeFormat(undefined, {
-      year: "numeric",
-      month: "short",
-      day: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
-    }).format(d);
-  } catch {
-    return d.toLocaleString();
-  }
-}
-
-function formatPrice(value: number | string) {
-  const num = typeof value === "string" ? Number(value) : value;
-  if (Number.isNaN(num)) return String(value);
-  try {
-    return new Intl.NumberFormat(undefined, {
-      style: "currency",
-      currency: "SGD",
-      maximumFractionDigits: 2,
-    }).format(num);
-  } catch {
-    return `$${num.toFixed(2)}`;
-  }
 }
 
 
