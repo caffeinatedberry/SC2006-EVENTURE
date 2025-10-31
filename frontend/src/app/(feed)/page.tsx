@@ -16,6 +16,7 @@ export type EventApiResponse = {
   tags: string[];
   venue: string;
   dates: string; // comma-separated string from backend
+  times: string; // comma-separated string from backend
   media: { id: number; url: string; alt_text: string }[];
   price_type: string;
   ticket_url: string | null;
@@ -29,6 +30,7 @@ export type Card = {
   tags: string[];
   venue: string;
   dates: string[];
+  times: string[];
   media: string[];
   price_type: string;
   ticket_url: string | null;
@@ -39,12 +41,12 @@ export type EventFeedPage = {
   cards: Card[];
   nextPage?: number;
   raw: any;
-}
+};
 
 // fetch a page from the backend (pageParam is the page number)
 async function fetchEventsPage({
   pageParam = 1,
-  api = fetchData
+  api = fetchData,
 }): Promise<EventFeedPage> {
   const res = await api<{ results: EventApiResponse[]; next?: string }>(
     `/event_feed/?page=${pageParam}`
@@ -63,6 +65,7 @@ async function fetchEventsPage({
     tags: event.tags,
     venue: event.venue,
     dates: event.dates ? event.dates.split(",").filter(Boolean) : [],
+    times: event.times ? event.times.split(",").filter(Boolean) : [],
     media: (event.media || []).map((m) => (m ? m.url : "")),
     price_type: event.price_type,
     ticket_url: event.ticket_url ?? null,
@@ -84,66 +87,60 @@ export default function Home() {
   const { data: session, status } = useSession();
   const userId = session?.user.id ?? null;
 
-  const {
-    data,
-    isLoading,
-    isError,
-    error,
-    isRefetching,
-    refetch,
-  } = useInfiniteQuery<EventFeedPage, Error>({
-    queryKey: ["event_feed", userId],
-    queryFn: () => fetchEventsPage({ api }),
-    getNextPageParam: (lastPage) => lastPage.nextPage, // undefined = no more pages
-    initialPageParam: 1,
-    staleTime: 60_000,
-    retry: 1,
-    refetchOnMount: 'always',
-    enabled: status !== "loading",
-  });
+  const { data, isLoading, isError, error, isRefetching, refetch } =
+    useInfiniteQuery<EventFeedPage, Error>({
+      queryKey: ["event_feed", userId],
+      queryFn: () => fetchEventsPage({ api }),
+      getNextPageParam: (lastPage) => lastPage.nextPage, // undefined = no more pages
+      initialPageParam: 1,
+      staleTime: 60_000,
+      retry: 1,
+      refetchOnMount: "always",
+      enabled: status !== "loading",
+    });
 
   // flatten the pages into one array
   const cards = data?.pages.flatMap((p) => p.cards) ?? [];
   return (
     <>
-    {isLoading || status === "loading" ? (
-      <div className="h-full flex justify-center items-center">
-        <Loader />
-      </div>
-    ) : isError ? (
-      <Oops
-        onRetry={() => refetch()}
-        isRetrying={isRefetching}
-        details={error?.message}
-      />
-    ) : (
-      <>
-        {/* empty state rendered behind CardStack */}
-        {status === "unauthenticated" ? (
-          <div className="absolute px-8 z-0">
-            <div className="mx-auto h-24 w-24 mb-6">
-              <SVG icon={"cards"} className={"stroke-neutral-500"} />
+      {isLoading || status === "loading" ? (
+        <div className="h-full flex justify-center items-center">
+          <Loader />
+        </div>
+      ) : isError ? (
+        <Oops
+          onRetry={() => refetch()}
+          isRetrying={isRefetching}
+          details={error?.message}
+        />
+      ) : (
+        <>
+          {/* empty state rendered behind CardStack */}
+          {status === "unauthenticated" ? (
+            <div className="absolute px-8 z-0">
+              <div className="mx-auto h-24 w-24 mb-6">
+                <SVG icon={"cards"} className={"stroke-neutral-500"} />
+              </div>
+              <h3 className="mb-2 text-lg font-semibold">
+                Join Eventure to discover more events!
+              </h3>
             </div>
-            <h3 className="mb-2 text-lg font-semibold">
-              Join Eventure to discover more events!
-            </h3>
-          </div>
-        ) : (
-          <div className="absolute px-8 z-0">
-            <div className="mx-auto h-24 w-24 mb-6">
-              <SVG icon={"cards"} className={"stroke-neutral-500"} />
+          ) : (
+            <div className="absolute px-8 z-0">
+              <div className="mx-auto h-24 w-24 mb-6">
+                <SVG icon={"cards"} className={"stroke-neutral-500"} />
+              </div>
+              <h3 className="mb-2 text-lg font-semibold">
+                You have swiped through all events.
+              </h3>
+              <p className="mb-6 text-md max-w-md opacity-50">
+                Check back again later for new events!
+              </p>
             </div>
-            <h3 className="mb-2 text-lg font-semibold">
-              You have swiped through all events.
-            </h3>
-            <p className="mb-6 text-md max-w-md opacity-50">
-              Check back again later for new events!
-            </p>
-          </div>
-        )}
-        <CardStack items={cards} query="event_feed" />
-      </>
-    )}
+          )}
+          <CardStack items={cards} query="event_feed" />
+        </>
+      )}
     </>
   );
 }

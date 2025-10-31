@@ -10,8 +10,15 @@ import { Loader } from "@/components/ui/Loader";
 import { memo, useMemo, useState } from "react";
 import { EventApiResponse } from "@/app/(feed)/page";
 import { BackToTopButton } from "@/components/ui/BackToTop";
-import { getStatusTheme, isDateInCurrentYear } from "@/lib/utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  formatDate,
+  formatTime,
+  getStatusTheme,
+  isDateInCurrentYear,
+  parseOccurrenceTimestamp,
+} from "@/lib/utils";
+
 
 type SavedEventDetailsApiResponse = EventApiResponse & {
   saved_event_id: number;
@@ -60,10 +67,20 @@ async function fetchEvents(
             .filter(Boolean)
         : [];
 
+      const times = ev.times
+        ? ev.times
+            .split(",")
+            .map((t: string) => t.trim())
+            .filter(Boolean)
+        : [];
+
       const media = (ev.media || []).map((m: any) => (m ? m.url : ""));
 
       // for each date, push one occurrence object
-      for (const occurrenceDate of dates) {
+      for (let i = 0; i < dates.length; i++) {
+        const occurrenceDate = dates[i];
+        const occurrenceTime = times[i];
+
         list.push({
           saved_event_id: ev.saved_event_id,
           is_removed: false,
@@ -73,10 +90,14 @@ async function fetchEvents(
           tags: ev.tags,
           venue: ev.venue,
           dates,
+          times,
           originalDates: dates,
           media,
+          price_type: ev.price_type,
           ticket_url: ev.ticket_url,
+          organiser: ev.organiser,
           occurrenceDate,
+          occurrenceTime,
         } as SavedEventOccurrence);
       }
     }
@@ -161,13 +182,19 @@ export default function Timeline() {
     },
   });
 
-  // sort occurrences chronologically by occurrenceDate (ascending)
+  // sort occurrences chronologically (ascending)
   const sorted = useMemo(() => {
-    return [...(occurrences ?? [])].sort(
-      (a, b) =>
-        new Date(a.occurrenceDate).getTime() -
-        new Date(b.occurrenceDate).getTime()
-    );
+    return [...(occurrences ?? [])].sort((a, b) => {
+      const ta = parseOccurrenceTimestamp(
+        a.occurrenceDate,
+        (a as any).occurrenceTime
+      );
+      const tb = parseOccurrenceTimestamp(
+        b.occurrenceDate,
+        (b as any).occurrenceTime
+      );
+      return ta - tb;
+    });
   }, [occurrences]);
 
   // Filters
@@ -281,40 +308,44 @@ export default function Timeline() {
         </div>
       ) : (
         <>
-        <ol className="relative border-s border-neutral-200 dark:border-neutral-700 ml-2">
-          {filtered.map((occurrence, index) => {
-            const first = index === 0;
-            const status = getStatusForOccurrence(occurrence.occurrenceDate);
-            const sameDateAsPrev =
-              index > 0 &&
-              filtered[index - 1].occurrenceDate === occurrence.occurrenceDate;
+          <ol className="relative border-s border-neutral-200 dark:border-neutral-700 ml-2">
+            {filtered.map((occurrence, index) => {
+              const first = index === 0;
+              const status = getStatusForOccurrence(occurrence.occurrenceDate);
+              const sameDateAsPrev =
+                index > 0 &&
+                filtered[index - 1].occurrenceDate ===
+                  occurrence.occurrenceDate;
 
-            const handleToggle = (
-              savedEventId: number,
-              currentlyRemoved: boolean
-            ) => {
-              toggleMutation.mutate({
-                savedEventId,
-                isRemoved: !currentlyRemoved,
-              });
-            };
+              const handleToggle = (
+                savedEventId: number,
+                currentlyRemoved: boolean
+              ) => {
+                toggleMutation.mutate({
+                  savedEventId,
+                  isRemoved: !currentlyRemoved,
+                });
+              };
 
-            return (
-              <Card
-                key={`${occurrence.saved_event_id}-${occurrence.occurrenceDate}`}
-                occurrence={occurrence}
-                first={first}
-                status={status}
-                sameDate={sameDateAsPrev}
-                toggleSave={() =>
-                  handleToggle(occurrence.saved_event_id, occurrence.is_removed)
-                }
-                isMutating={toggleMutation.isPending}
-              />
-            );
-          })}
-        </ol>
-        <BackToTopButton />
+              return (
+                <Card
+                  key={`${occurrence.saved_event_id}-${occurrence.occurrenceDate}`}
+                  occurrence={occurrence}
+                  first={first}
+                  status={status}
+                  sameDate={sameDateAsPrev}
+                  toggleSave={() =>
+                    handleToggle(
+                      occurrence.saved_event_id,
+                      occurrence.is_removed
+                    )
+                  }
+                  isMutating={toggleMutation.isPending}
+                />
+              );
+            })}
+          </ol>
+          <BackToTopButton />
         </>
       )}
     </div>
@@ -344,9 +375,21 @@ const Card = memo(
       tags,
       media,
       occurrenceDate,
+      occurrenceTime,
       originalDates,
       is_removed,
     } = occurrence;
+
+    let eventDate: string = formatDate(occurrenceDate);
+
+    if (eventDate !== "today" && eventDate !== "tomorrow") {
+      eventDate = isDateInCurrentYear(occurrenceDate)
+        ? convertDates([occurrenceDate], { shortMonth: true })
+            .split(" ")
+            .slice(0, 2)
+            .join(" ")
+        : convertDates([occurrenceDate], { shortMonth: true });
+    }
 
     return (
       <li
@@ -359,13 +402,8 @@ const Card = memo(
           <>
             <div className="absolute w-5 h-5 rounded-full -start-[0.65rem] border-4 border-background bg-neutral-200 dark:bg-neutral-700" />
             <div className="grid grid-cols-[auto_1fr] gap-2 mt-0.5 pb-4 leading-none">
-              <time className="font-semibold text-left">
-                {isDateInCurrentYear(occurrenceDate)
-                  ? convertDates([occurrenceDate], { shortMonth: true })
-                      .split(" ")
-                      .slice(0, 2)
-                      .join(" ")
-                  : convertDates([occurrenceDate], { shortMonth: true })}
+              <time className="font-semibold text-left capitalize">
+                {eventDate}
               </time>
               <span className="text-foreground/50 not-lg:text-right">
                 {new Date(occurrenceDate).toLocaleDateString("en-US", {
@@ -377,6 +415,20 @@ const Card = memo(
         ) : null}
 
         <div className="lg:p-4 not-lg:p-3 rounded-2xl border border-neutral-200 dark:border-neutral-700">
+          <div className="grid grid-cols-[auto_1fr] items-center mb-2">
+            <p
+              className={`text-sm font-medium w-fit h-fit rounded-lg px-2 py-1 uppercase ${
+                getStatusTheme(status as any).badgeText
+              }`}
+            >
+              {status}
+            </p>
+            <div className="grid justify-items-end">
+              <p className="text-foreground/50">
+                {formatTime(occurrenceDate, occurrenceTime)}
+              </p>
+            </div>
+          </div>
           <div className="relative aspect-[16/9] overflow-clip rounded-lg w-full lg:mb-4 not-lg:mb-2">
             <Image
               src={media[0]}
@@ -408,15 +460,7 @@ const Card = memo(
             </button>
           </div>
 
-          <p
-            className={`text-sm font-medium uppercase ${
-              getStatusTheme(status as any).badgeText
-            }`}
-          >
-            {status}
-          </p>
-
-          <h3 className="lg:text-2xl not-lg:text-lg font-semibold text-gray-900 dark:text-white">
+          <h3 className="lg:text-2xl not-lg:text-lg font-semibold text-gray-900 dark:text-white mb-2 line-clamp-2">
             {title}
           </h3>
 
