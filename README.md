@@ -226,6 +226,7 @@ docker-compose exec backend python manage.py fetch_tm
 
 | **Flag**           | **Description**                                                                                               | **Default** |
 |--------------------|---------------------------------------------------------------------------------------------------------------|-------------|
+| `--keyword`        | Keyword to search and retrieve events on.                                                                     | *None*      |
 | `--tags`           | Fetch events matching the given tag(s). Common examples include `music`, `pop`, `food\-\&\-drink`, `concert`. | *None*      |
 | `--restrict-venue` | Restrict events to Singapore venues. Set to `False` to fetch events globally.                                 | `True`      |
 | `--page`           | Retrieve events from a specific page of results.                                                              | `0`         |
@@ -235,6 +236,11 @@ docker-compose exec backend python manage.py fetch_tm
 The following command fetches concert events from 3 pages of results, without restricting to Singapore-only venues:
 ```shell
 docker-compose exec backend python manage.py fetch_tm --restrict-venue=False --max-pages=3 --tags=concert
+```
+
+Use the following command to fetch more Singapore-related events (*due to TicketMaster's API being incomplete at the moment*):
+```shell
+docker-compose exec backend python manage.py fetch_tm --keyword=singapore --max-pages=3
 ```
 
 ##
