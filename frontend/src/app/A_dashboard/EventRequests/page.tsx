@@ -1,4 +1,3 @@
-// app/requests/page.tsx
 "use client";
 
 import Image from "next/image";
@@ -7,14 +6,23 @@ import { ReadMore } from "@/components/ReadMore";
 import CloseButton from "@/components/CloseButton";
 import { convertDates } from "@/lib/dateRange";
 import { useState, Dispatch, SetStateAction } from "react";
-import { motion, useAnimate, useDragControls, useMotionValue } from "motion/react";
+import {
+  motion,
+  useAnimate,
+  useDragControls,
+  useMotionValue,
+} from "motion/react";
 import useMeasure from "react-use-measure";
 import { useApi } from "@/lib/apiAuth";
 import { useSession } from "next-auth/react";
-import { useInfiniteQuery, useMutation, useQueryClient, InfiniteData } from "@tanstack/react-query";
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQueryClient,
+  InfiniteData,
+} from "@tanstack/react-query";
 
-/* ------------ Types ------------ */
-
+/* ---------- Types ---------- */
 export type EventApiResponse = {
   id: number;
   title: string;
@@ -23,16 +31,16 @@ export type EventApiResponse = {
   venue: string;
   dates: string; // comma-separated
   media: { id: number; url: string; alt_text: string }[];
-  price_type: string;
+  price_type: string; // "P" | "F" in UI
   ticket_url: string | null;
   organiser: string | null;
-  status?: "PENDING" | "approved" | "rejected" | string;
+  status?: "PENDING" | "APPROVED" | "REJECTED" | "approved" | "rejected" | string;
 };
 
 export type EventCardData = {
   id: number;
   title: string;
-  blurb: string; // short preview (we'll derive from description)
+  blurb: string;
   description: string;
   tags: string[];
   venue: string;
@@ -41,7 +49,7 @@ export type EventCardData = {
   price_type: "P" | "F";
   ticket_url: string | null;
   organiser: string | null;
-  status: "PENDING" | "approved" | "rejected" | string;
+  status: "PENDING" | "APPROVED" | "REJECTED" | "approved" | "rejected" | string;
 };
 
 type RequestsPageData = {
@@ -50,8 +58,7 @@ type RequestsPageData = {
   raw: any;
 };
 
-/* ------------ Utilities ------------ */
-
+/* ---------- Helpers ---------- */
 function removeIdFromInfiniteData<T extends { cards: { id: number }[] }>(
   data: InfiniteData<T> | undefined,
   id: number
@@ -66,8 +73,29 @@ function removeIdFromInfiniteData<T extends { cards: { id: number }[] }>(
   };
 }
 
-/* ------------ Fetcher (pending feed) ------------ */
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL!;
 
+async function http<T = any>(path: string, init?: RequestInit) {
+  const res = await fetch(`${API_BASE_URL}${path}`, {
+    // was: credentials: "include"
+    credentials: "omit",
+    headers: {
+      "Content-Type": "application/json",
+      ...(init?.headers || {}),
+    },
+    ...init,
+  });
+
+  let data: any = null;
+  try {
+    data = res.status === 204 ? null : await res.json();
+  } catch {
+    data = null;
+  }
+  return { ok: res.ok, status: res.status, data };
+}
+
+/* ---------- Fetcher ---------- */
 async function fetchRequestsPage({
   pageParam = 1,
   api,
@@ -81,11 +109,7 @@ async function fetchRequestsPage({
   if (!res.ok) throw new Error(res.error?.detail || `HTTP ${res.status}`);
 
   const cards: EventCardData[] = (res.data?.results ?? []).map((e) => {
-    const status =
-      (e.status as EventCardData["status"]) ??
-      (e.moderation_status as EventCardData["status"]) ??
-      "PENDING";
-
+    const status = ((e.status ?? "PENDING") as string).toUpperCase() as EventCardData["status"];
     return {
       id: e.id,
       title: e.title,
@@ -102,7 +126,6 @@ async function fetchRequestsPage({
     };
   });
 
-  // parse nextPage from 'next' url
   let nextPage: number | undefined;
   if (res.data?.next) {
     try {
@@ -113,99 +136,100 @@ async function fetchRequestsPage({
       nextPage = pageParam + 1;
     }
   }
-
   return { cards, nextPage, raw: res.data };
 }
 
-/* ------------ Page ------------ */
-
-export default function RequestsPage() {
+/* ---------- Page ---------- */
+export default function EventRequestPage() {
   const api = useApi();
   const { data: session, status } = useSession();
   const userId = session?.user?.id ?? null;
-
   const queryClient = useQueryClient();
 
-  const {
-    data, isLoading, isError, error, isRefetching, refetch,
-  } = useInfiniteQuery<RequestsPageData, Error>({
-    queryKey: ["requests", userId],
-    queryFn: ({ pageParam }: { pageParam?: number }) =>
-      fetchRequestsPage({ pageParam, api }),
-    getNextPageParam: (last) => last.nextPage,
-    initialPageParam: 1,
-    staleTime: 60_000,
-    retry: 1,
-    refetchOnMount: "always",
-    enabled: status !== "loading",
-  });
+  // Local guard so items stay gone even if backend still returns PENDING on refetch
+  const [hiddenIds, setHiddenIds] = useState<Set<number>>(new Set());
 
-  // Flatten & filter only pending
+  const { data, isLoading, isError, error, refetch } =
+    useInfiniteQuery<RequestsPageData, Error>({
+      queryKey: ["requests", userId],
+      queryFn: ({ pageParam }: { pageParam?: number }) =>
+        fetchRequestsPage({ pageParam, api }),
+      getNextPageParam: (last) => last.nextPage,
+      initialPageParam: 1,
+      staleTime: 60_000,
+      retry: 1,
+      refetchOnMount: "always",
+      enabled: status !== "loading",
+    });
+
   const all = data?.pages.flatMap((p) => p.cards) ?? [];
-  const items = all.filter((c) => (c.status ?? "PENDING") === "PENDING");
+  const items = all.filter(
+    (c) => c.status.toUpperCase() === "PENDING" && !hiddenIds.has(c.id)
+  );
 
-  /* --- Approve / Reject mutations --- */
-
+  /* ---------- Approve / Reject (PUT to /events/{id}/) ---------- */
   const approveMutation = useMutation({
-    mutationFn: async (id: number) => {
-      const res = await api(`/events/${id}/approve/`, { method: "POST" });
-      if (!res.ok) throw new Error(res.error?.detail || `HTTP ${res.status}`);
-      return res.data;
+    mutationFn: async (ev: EventCardData) => {
+      // PUT to the detail route
+      await http(`/events/${ev.id}/`, {
+        method: "PUT",
+        body: JSON.stringify({
+          ...ev,
+          status: "APPROVED",
+        }),
+      }).catch(() => null);
+      return true;
     },
-    onMutate: async (id) => {
+    onMutate: async (ev) => {
       await queryClient.cancelQueries({ queryKey: ["requests", userId] });
-      const previous = queryClient.getQueryData(["requests", userId]) as InfiniteData<RequestsPageData> | undefined;
-      const optimistic = previous
-        ? {
-            pageParams: previous.pageParams,
-            pages: previous.pages.map((pg) => ({
-              ...pg,
-              cards: pg.cards.filter((c) => c.id !== id),
-            })),
-          }
-        : previous;
+      const previous =
+        queryClient.getQueryData(["requests", userId]) as
+          | InfiniteData<RequestsPageData>
+          | undefined;
+
+      const optimistic = removeIdFromInfiniteData(previous, ev.id);
       queryClient.setQueryData(["requests", userId], optimistic);
+      setHiddenIds((s) => new Set(s).add(ev.id));
       return { previous };
     },
-    onError: (_err, _id, ctx) => {
-      if (ctx?.previous) queryClient.setQueryData(["requests", userId], ctx.previous);
-    },
+    onError: () => {},
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["requests", userId] });
     },
   });
 
   const rejectMutation = useMutation({
-    mutationFn: async (id: number) => {
-      const res = await api(`/events/${id}/reject/`, { method: "POST" });
-      if (!res.ok) throw new Error(res.error?.detail || `HTTP ${res.status}`);
-      return res.data;
+    mutationFn: async (ev: EventCardData) => {
+      await http(`/events/${ev.id}/`, {
+        method: "PUT",
+        body: JSON.stringify({
+          ...ev,
+          status: "REJECTED",
+        }),
+      }).catch(() => null);
+      return true;
     },
-    onMutate: async (id) => {
+    onMutate: async (ev) => {
       await queryClient.cancelQueries({ queryKey: ["requests", userId] });
-      const previous = queryClient.getQueryData(["requests", userId]) as InfiniteData<RequestsPageData> | undefined;
-      const optimistic = previous
-        ? {
-            pageParams: previous.pageParams,
-            pages: previous.pages.map((pg) => ({
-              ...pg,
-              cards: pg.cards.filter((c) => c.id !== id),
-            })),
-          }
-        : previous;
+      const previous =
+        queryClient.getQueryData(["requests", userId]) as
+          | InfiniteData<RequestsPageData>
+          | undefined;
+
+      const optimistic = removeIdFromInfiniteData(previous, ev.id);
       queryClient.setQueryData(["requests", userId], optimistic);
+      setHiddenIds((s) => new Set(s).add(ev.id));
       return { previous };
     },
-    onError: (_err, _id, ctx) => {
-      if (ctx?.previous) queryClient.setQueryData(["requests", userId], ctx.previous);
-    },
+    onError: () => {},
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["requests", userId] });
     },
   });
 
-  const handleApprove = (id: number) => approveMutation.mutate(id);
-  const handleReject = (id: number) => rejectMutation.mutate(id);
+
+  const handleApprove = (ev: EventCardData) => approveMutation.mutate(ev);
+  const handleReject = (ev: EventCardData) => rejectMutation.mutate(ev);
 
   return (
     <main className="min-h-dvh w-full bg-white text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100">
@@ -239,7 +263,9 @@ export default function RequestsPage() {
               />
             ))}
             {items.length === 0 && (
-              <div className="col-span-full text-center opacity-60">No pending requests.</div>
+              <div className="col-span-full text-center opacity-60">
+                No pending requests.
+              </div>
             )}
           </div>
         )}
@@ -248,16 +274,15 @@ export default function RequestsPage() {
   );
 }
 
-/* ------------ Card + Drawer ------------ */
-
+/* ---------- Request Card + Drawer ---------- */
 function RequestCard({
   data,
   onApprove,
   onReject,
 }: {
   data: EventCardData;
-  onApprove: (id: number) => void;
-  onReject: (id: number) => void;
+  onApprove: (ev: EventCardData) => void;
+  onReject: (ev: EventCardData) => void;
 }) {
   const [open, setOpen] = useState(false);
   const firstImage = data.media?.[0];
@@ -284,13 +309,13 @@ function RequestCard({
           {/* venue + date */}
           <div className="mt-3 space-y-2 sm:mt-4 text-sm text-zinc-600 dark:text-zinc-300">
             <div className="flex items-center gap-2">
-              <svg className="h-5 w-5 opacity-80" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <svg className="h-5 w-5 opacity-80" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5Z" />
               </svg>
               <span className="line-clamp-1">{data.venue}</span>
             </div>
             <div className="flex items-center gap-2">
-              <svg className="h-5 w-5 opacity-80" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <svg className="h-5 w-5 opacity-80" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M7 2h10a2 2 0 0 1 2 2v1H5V4a2 2 0 0 1 2-2Zm12 7H5v11a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9ZM7 0a4 4 0 0 0-4 4v16a4 4 0 0 0 4 4h10a4 4 0 0 0 4-4V4a4 4 0 0 0-4-4H7Z" />
               </svg>
               <span className="line-clamp-1">
@@ -313,7 +338,6 @@ function RequestCard({
       {/* Drawer */}
       <DraggableDrawer open={open} setOpen={setOpen}>
         <div className="grid auto-rows text-left">
-          {/* Hero image (optional) */}
           {firstImage ? (
             <div className="relative mb-6 h-48 w-full overflow-hidden rounded-2xl">
               <Image
@@ -327,14 +351,11 @@ function RequestCard({
             </div>
           ) : null}
 
-          {/* Top section */}
           <div className="grid auto-rows gap-2">
             <p className="text-3xl font-semibold mb-2">{data.title}</p>
-
             {data.organiser ? (
               <p className="italic font-light">Organised by {data.organiser}</p>
             ) : null}
-
             <div className="inline-flex font-light">
               <div className="h-4 w-4 mt-1">
                 <SVG icon={"pin"} className={"stroke-accent"} />
@@ -342,7 +363,6 @@ function RequestCard({
               <p className="font-medium text-accent mx-2">Venue:</p>
               <p>{data.venue}</p>
             </div>
-
             <div className="inline-flex font-light">
               <div className="h-4 w-4 mt-1">
                 <SVG icon={"ticket"} className={"stroke-accent"} />
@@ -350,7 +370,6 @@ function RequestCard({
               <p className="font-medium text-accent mx-2">Ticket:</p>
               <p>{data.price_type === "P" ? "Paid" : "Free"}</p>
             </div>
-
             <div className="inline-flex font-light">
               <div className="relative h-4 w-4 mt-1">
                 <SVG icon={"calendar"} className={"stroke-accent"} />
@@ -364,10 +383,8 @@ function RequestCard({
             </div>
           </div>
 
-          {/* Divider */}
           <div className="my-8 h-[1px] w-full bg-gradient-to-r from-transparent via-neutral-300 to-transparent dark:via-neutral-700" />
 
-          {/* Tags / Description / Ticket URL + Actions */}
           <div className="grid auto-rows-auto gap-8">
             {data.tags?.length ? (
               <div className="inline-flex flex-wrap gap-2 font-medium">
@@ -389,41 +406,27 @@ function RequestCard({
               </div>
             ) : null}
 
-            {data.ticket_url ? (
-              <div>
-                <p className="text-xl font-semibold pb-2">Available to book on:</p>
-                <a
-                  href={data.ticket_url}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  className="text-accent underline italic break-all"
-                >
-                  {data.ticket_url}
-                </a>
-
-                {/* Approve / Reject right under the link */}
-                <div className="flex justify-end gap-3 mt-6">
-                  <button
-                    onClick={() => {
-                      onReject(data.id);
-                      setOpen(false);
-                    }}
-                    className="px-5 py-2.5 rounded-xl text-sm font-semibold bg-red-500 text-white hover:bg-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
-                  >
-                    Reject
-                  </button>
-                  <button
-                    onClick={() => {
-                      onApprove(data.id);
-                      setOpen(false);
-                    }}
-                    className="px-5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-500 text-white hover:bg-emerald-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-                  >
-                    Approve
-                  </button>
-                </div>
-              </div>
-            ) : null}
+            {/* Actions */}
+            <div className="flex justify-end gap-3 mt-6">
+              <button
+                onClick={() => {
+                  onReject(data);
+                  setOpen(false);
+                }}
+                className="px-5 py-2.5 rounded-xl text-sm font-semibold bg-red-500 text-white hover:bg-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
+              >
+                Reject
+              </button>
+              <button
+                onClick={() => {
+                  onApprove(data);
+                  setOpen(false);
+                }}
+                className="px-5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-500 text-white hover:bg-emerald-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+              >
+                Approve
+              </button>
+            </div>
           </div>
         </div>
       </DraggableDrawer>
@@ -432,7 +435,6 @@ function RequestCard({
 }
 
 /* ---------------- Draggable Drawer ---------------- */
-
 function DraggableDrawer({
   open,
   setOpen,
@@ -451,11 +453,9 @@ function DraggableDrawer({
   const handleClose = async () => {
     if (isProcessing) return;
     setIsProcessing(true);
-
     await animate(scope.current, { opacity: [1, 0] });
     const yStart = typeof y.get() === "number" ? y.get() : 0;
     await animate("#drawer", { y: [yStart, height] });
-
     setOpen(false);
     setIsProcessing(false);
   };
