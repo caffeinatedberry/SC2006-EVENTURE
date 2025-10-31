@@ -89,7 +89,8 @@ class Event(models.Model):
         related_name="event_venue", 
         to_field='name'
     )
-    dates = models.TextField()
+    dates = models.TextField(blank=True)
+    times = models.TextField(blank=True)
     price_type = models.CharField(
         max_length=1,
         choices=PriceType.choices,

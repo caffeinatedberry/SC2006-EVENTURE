@@ -23,7 +23,7 @@ class EventSerializer(serializers.ModelSerializer):
     class Meta:
         model = Event
         fields = ['id', 'title', 'description', 'tags', 'media', 'venue',
-                  'dates', 'price_type', 'status', 'ticket_url', 'organiser']
+                  'dates', 'times', 'price_type', 'status', 'ticket_url', 'organiser']
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
