@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { Label } from "@/components/ui/Label";
 import { Input } from "@/components/ui/Input";
@@ -197,25 +198,25 @@ export default function Login() {
         </StatefulButton>
         
         <div className="text-center mt-4">
-          <a href="/forgot-password" className="text-accent hover:underline">
+          <Link href="/forgot-password" className="text-accent hover:underline">
             Forgot your password?
-          </a>
+          </Link>
         </div>
       </form>
       <div className="my-8 h-[1px] w-full bg-gradient-to-r from-transparent via-neutral-300 to-transparent dark:via-neutral-700" />
       <p className="my-2">
         Don't have an account with us?{" "}
-        <a
+        <Link
           href={callbackUrl ? "/signup?callback_url=" + callbackUrl : "/signup"}
           className="underline font-semibold text-accent"
         >
           Sign up here!
-        </a>
+        </Link>
       </p>
       <p className="italic">or</p>
       <p className="my-2">
         Looking to plan events?{" "}
-        <a
+        <Link
           href={
             callbackUrl
               ? "/Orgsignup?callback_url=" + callbackUrl
@@ -224,7 +225,7 @@ export default function Login() {
           className="underline font-semibold text-accent"
         >
           Join us as an organiser!
-        </a>
+        </Link>
       </p>
     </div>
   );

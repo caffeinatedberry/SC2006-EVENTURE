@@ -1,9 +1,11 @@
 "use client";
-import React, { useEffect, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { fetchData } from "@/lib/api";
 import { Label } from "@/components/ui/Label";
 import { Input } from "@/components/ui/Input";
-import { fetchData } from "@/lib/api";
+import React, { useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+
 
 export default function ResetPassword() {
   const router = useRouter();
@@ -49,32 +51,56 @@ export default function ResetPassword() {
       setMessage("Password reset successfully! Redirecting to login...");
       setTimeout(() => router.push("/login"), 2500);
     } else {
-      const detail = typeof res.error === "string" ? res.error : res.error?.error;
-      setError(detail || "Failed to reset password. The link may be invalid or expired.");
+      const detail =
+        typeof res.error === "string" ? res.error : res.error?.error;
+      setError(
+        detail ||
+          "Failed to reset password. The link may be invalid or expired."
+      );
     }
     setIsSubmitting(false);
   };
 
   return (
     <div className="mx-auto w-full max-w-md rounded-none bg-background p-4 md:rounded-2xl md:p-8 not-lg:px-8 lg:dark:bg-black lg:border border-neutral-200 dark:border-white/[0.1]">
-      <h2 className="text-3xl font-semibold text-neutral-800 dark:text-neutral-200">Reset Password</h2>
-      <p className="mt-2 max-w-sm text-sm text-neutral-600 dark:text-neutral-300">Enter your new password below.</p>
+      <h2 className="text-3xl font-semibold text-neutral-800 dark:text-neutral-200">
+        Reset Password
+      </h2>
+      <p className="mt-2 max-w-sm text-sm text-neutral-600 dark:text-neutral-300">
+        Enter your new password below.
+      </p>
 
       <form className="my-8" onSubmit={handleSubmit}>
         <div className="mb-4">
           <Label htmlFor="password">New Password</Label>
-          <Input id="password" name="password" placeholder="••••••••" type="password" disabled={isSubmitting} />
+          <Input
+            id="password"
+            name="password"
+            placeholder="••••••••"
+            type="password"
+            disabled={isSubmitting}
+          />
         </div>
         <div className="mb-4">
           <Label htmlFor="confirmpassword">Confirm New Password</Label>
-          <Input id="confirmpassword" name="confirmpassword" placeholder="••••••••" type="password" disabled={isSubmitting} />
+          <Input
+            id="confirmpassword"
+            name="confirmpassword"
+            placeholder="••••••••"
+            type="password"
+            disabled={isSubmitting}
+          />
         </div>
 
         {message && (
-          <div className="mb-4 p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-md text-sm">{message}</div>
+          <div className="mb-4 p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-md text-sm">
+            {message}
+          </div>
         )}
         {error && (
-          <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-md text-sm">{error}</div>
+          <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-md text-sm">
+            {error}
+          </div>
         )}
 
         <button
@@ -87,7 +113,10 @@ export default function ResetPassword() {
       </form>
 
       <p className="text-center text-sm text-neutral-600 dark:text-neutral-300">
-        Go back to <a href="/login" className="underline font-semibold text-accent">Login</a>
+        Go back to{" "}
+        <Link href="/login" className="underline font-semibold text-accent">
+          Login
+        </Link>
       </p>
     </div>
   );
@@ -95,11 +124,12 @@ export default function ResetPassword() {
 
 function validatePassword(password: string): string | null {
   if (password.length < 8) return "Password must be at least 8 characters.";
-  if (!/[A-Z]/.test(password)) return "Include at least one uppercase letter (A–Z).";
-  if (!/[a-z]/.test(password)) return "Include at least one lowercase letter (a–z).";
+  if (!/[A-Z]/.test(password))
+    return "Include at least one uppercase letter (A–Z).";
+  if (!/[a-z]/.test(password))
+    return "Include at least one lowercase letter (a–z).";
   if (!/[0-9]/.test(password)) return "Include at least one number (0–9).";
-  if (!/[^A-Za-z0-9]/.test(password)) return "Include at least one special character (e.g., !@#$%).";
+  if (!/[^A-Za-z0-9]/.test(password))
+    return "Include at least one special character (e.g., !@#$%).";
   return null;
 }
-
-

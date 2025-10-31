@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { fetchData } from "@/lib/api";
 import React, { useState } from "react";
@@ -6,6 +7,7 @@ import { Label } from "@/components/ui/Label";
 import { Input } from "@/components/ui/Input";
 import { useRouter, useSearchParams } from "next/navigation";
 import { StatefulButton } from "@/components/ui/StatefulButton";
+
 
 export default function Signup() {
   const router = useRouter();
@@ -171,12 +173,12 @@ export default function Signup() {
       <div className="my-8 h-[1px] w-full bg-gradient-to-r from-transparent via-neutral-300 to-transparent dark:via-neutral-700" />
       <p className="">
         Already have an account?{" "}
-        <a
+        <Link
           href={callbackUrl ? "/login?callback_url=" + callbackUrl : "/login"}
           className="underline font-semibold text-accent"
         >
           Log in here!
-        </a>
+        </Link>
       </p>
     </div>
   );
