@@ -4,8 +4,8 @@ import { useApi } from "@/lib/apiAuth";
 import Drawer from "@/components/Drawer";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import type { Card } from "@/app/(feed)/page";
 import { convertDates } from "@/lib/dateRange";
+import type { Event } from "@/types/event.type";
 import {
   InfiniteData,
   useMutation,
@@ -52,7 +52,7 @@ export const CardStack = ({
   query,
   resetKey,
 }: {
-  items: Card[];
+  items: Event[];
   query: string;
   resetKey?: string | number;
 }) => {
@@ -61,7 +61,7 @@ export const CardStack = ({
   const queryClient = useQueryClient();
   const { data: session } = useSession();
   const userId = session?.user?.id ?? null;
-  const [cards, setCards] = useState<Card[]>(() => items ?? []);
+  const [cards, setCards] = useState<Event[]>(() => items ?? []);
   // keep set of ids the user removed locally (so we don't re-add them when new pages arrive)
   const removedIdsRef = useRef<Set<number>>(new Set());
   // track a stable "feed id" so we know when to hard reset local state (new search/filters)
@@ -124,11 +124,11 @@ export const CardStack = ({
 
   // pass a wrapper setCards to Card to mark removal consistently
   const safeSetCards = useCallback(
-    (updater: (prev: Card[]) => Card[] | Card[]) => {
+    (updater: (prev: Event[]) => Event[] | Event[]) => {
       // if updater is function
       if (typeof updater === "function") {
         setCards((prev) => {
-          const next = (updater as (p: Card[]) => Card[])(prev);
+          const next = (updater as (p: Event[]) => Event[])(prev);
           // if length decreased, those removals are local swipes -> mark them removed
           if (prev.length > next.length) {
             const removed = prev.filter(
@@ -140,7 +140,7 @@ export const CardStack = ({
         });
       } else {
         // if updater is array
-        const next = updater as Card[];
+        const next = updater as Event[];
         setCards((prev) => {
           if (prev.length > next.length) {
             const removed = prev.filter(
@@ -275,10 +275,10 @@ const Card = memo(
     price_type: string;
     ticket_url: string | null;
     organiser: string | null;
-    cards: Card[];
+    cards: Event[];
     setCards:
-      | Dispatch<SetStateAction<Card[]>>
-      | ((updater: (prev: Card[]) => Card[]) => void);
+      | Dispatch<SetStateAction<Event[]>>
+      | ((updater: (prev: Event[]) => Event[]) => void);
     markRemoved: (id: number) => void;
     user_id: number | null;
     handleSave: (id: number) => void;
@@ -301,11 +301,11 @@ const Card = memo(
     const handleDragEnd = () => {
       if (x.get() > 50) {
         markRemoved(id);
-        setCards((pv: Card[]) => pv.filter((v) => v.id !== id));
+        setCards((pv: Event[]) => pv.filter((v) => v.id !== id));
         handleSave(id);
       } else if (x.get() < -50) {
         markRemoved(id);
-        setCards((pv: Card[]) => pv.filter((v) => v.id !== id));
+        setCards((pv: Event[]) => pv.filter((v) => v.id !== id));
         handleDismiss(id);
       }
     };

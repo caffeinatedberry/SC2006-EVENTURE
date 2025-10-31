@@ -7,41 +7,8 @@ import { useSession } from "next-auth/react";
 import { Loader } from "@/components/ui/Loader";
 import { CardStack } from "@/components/CardStack";
 import { useInfiniteQuery } from "@tanstack/react-query";
+import { EventApiResponse, EventFeedPage } from "@/types/event.type";
 
-
-export type EventApiResponse = {
-  id: number;
-  title: string;
-  description: string;
-  tags: string[];
-  venue: string;
-  dates: string; // comma-separated string from backend
-  times: string; // comma-separated string from backend
-  media: { id: number; url: string; alt_text: string }[];
-  price_type: string;
-  ticket_url: string | null;
-  organiser: string | null;
-};
-
-export type Card = {
-  id: number;
-  title: string;
-  description: string;
-  tags: string[];
-  venue: string;
-  dates: string[];
-  times: string[];
-  media: string[];
-  price_type: string;
-  ticket_url: string | null;
-  organiser: string | null;
-};
-
-export type EventFeedPage = {
-  cards: Card[];
-  nextPage?: number;
-  raw: any;
-};
 
 // fetch a page from the backend (pageParam is the page number)
 async function fetchEventsPage({
@@ -58,7 +25,7 @@ async function fetchEventsPage({
     throw new Error(res.error?.detail || `HTTP ${res.status}`);
   }
 
-  const cards = (res.data!.results || []).map((event) => ({
+  const events = (res.data!.results || []).map((event) => ({
     id: event.id,
     title: event.title,
     description: event.description,
@@ -79,7 +46,7 @@ async function fetchEventsPage({
     const page = url.searchParams.get("page");
     nextPage = page ? parseInt(page, 10) : pageParam + 1;
   }
-  return { cards, nextPage, raw: res.data };
+  return { events, nextPage, raw: res.data };
 }
 
 export default function Home() {
@@ -100,7 +67,7 @@ export default function Home() {
     });
 
   // flatten the pages into one array
-  const cards = data?.pages.flatMap((p) => p.cards) ?? [];
+  const cards = data?.pages.flatMap((p) => p.events) ?? [];
   return (
     <>
       {isLoading || status === "loading" ? (

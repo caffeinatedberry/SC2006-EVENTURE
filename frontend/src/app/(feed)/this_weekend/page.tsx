@@ -7,7 +7,7 @@ import { useSession } from "next-auth/react";
 import { Loader } from "@/components/ui/Loader";
 import { CardStack } from "@/components/CardStack";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { type EventApiResponse, EventFeedPage } from "@/app/(feed)/page";
+import { type EventApiResponse, EventFeedPage } from "@/types/event.type";
 
 
 // fetch a page from the backend (pageParam is the page number)
@@ -22,13 +22,14 @@ async function fetchEventsPage({
     throw new Error(res.error?.detail || `HTTP ${res.status}`);
   }
 
-  const cards = (res.data!.results || []).map((event) => ({
+  const events = (res.data!.results || []).map((event) => ({
     id: event.id,
     title: event.title,
     description: event.description,
     tags: event.tags,
     venue: event.venue,
     dates: event.dates ? event.dates.split(",").filter(Boolean) : [],
+    times: event.times ? event.times.split(",").filter(Boolean) : [],
     media: (event.media || []).map((m) => (m ? m.url : "")),
     price_type: event.price_type,
     ticket_url: event.ticket_url ?? null,
@@ -42,7 +43,7 @@ async function fetchEventsPage({
     const page = url.searchParams.get("page");
     nextPage = page ? parseInt(page, 10) : pageParam + 1;
   }
-  return { cards, nextPage, raw: res.data };
+  return { events, nextPage, raw: res.data };
 }
 
 export default function ThisWeekendEventFeed() {
@@ -69,7 +70,7 @@ export default function ThisWeekendEventFeed() {
   });
 
   // flatten the pages into one array
-  const cards = data?.pages.flatMap((p) => p.cards) ?? [];
+  const cards = data?.pages.flatMap((p) => p.events) ?? [];
 
   return (
     <>

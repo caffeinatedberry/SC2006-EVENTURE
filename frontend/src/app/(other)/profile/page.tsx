@@ -6,29 +6,8 @@ import { Oops } from "@/components/ui/Oops";
 import { Loader } from "@/components/ui/Loader";
 import { useQuery } from "@tanstack/react-query";
 import { signOut, useSession } from "next-auth/react";
+import { AccountResponse } from "@/types/account.type";
 
-type UserProfile = {
-  account: number;
-};
-
-type OrganiserProfile = {
-  account: number;
-  organisation_name: string | null;
-};
-
-type AccountResponse = {
-  id: number;
-  url: string;
-  display_name: string;
-  email: string;
-  first_name: string | null;
-  last_name: string | null;
-  avatar: string | null;
-  role: string;
-  date_joined: string;
-  user_profile?: UserProfile | null;
-  organiser_profile?: OrganiserProfile | null;
-};
 
 async function fetchProfile(
   userId: number | null,

@@ -1,41 +1,19 @@
 // components/EventDetailsDrawer.tsx
 "use client";
+import SVG from "./SVG";
+import { useState } from "react";
 import useMeasure from "react-use-measure";
+import { convertDates } from "@/lib/dateRange";
 import { ReadMore } from "@/components/ReadMore";
 import CloseButton from "@/components/CloseButton";
-import { Dispatch, SetStateAction, ReactNode, useState } from "react";
+import { EventDetailsProps } from "@/types/event.type";
 import {
   motion,
   useDragControls,
   useAnimate,
   useMotionValue,
 } from "motion/react";
-import SVG from "./SVG";
-import { convertDates } from "@/lib/dateRange";
 
-/**
- * Props:
- * - open, setOpen: control visibility
- * - children: optional custom content to render inside the drawer (preferred for reuse)
- * - event?: optional event object (if you prefer the drawer to render event fields itself)
- */
-export type EventDetailsProps = {
-  open: boolean;
-  setOpen: Dispatch<SetStateAction<boolean>>;
-  children?: ReactNode;
-  event?: {
-    id?: number;
-    title?: string;
-    description?: string;
-    tags?: string[];
-    venue?: string;
-    dates?: string[];
-    price_type?: string;
-    ticket_url?: string | null;
-    organiser?: string | null;
-  };
-  className?: string;
-};
 
 export default function Drawer({
   open,

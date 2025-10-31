@@ -4,13 +4,15 @@ import SVG from "@/components/SVG";
 import { useApi } from "@/lib/apiAuth";
 import { Oops } from "@/components/ui/Oops";
 import { useSession } from "next-auth/react";
-import type { Card } from "@/app/(feed)/page";
 import { convertDates } from "@/lib/dateRange";
 import { Loader } from "@/components/ui/Loader";
 import { memo, useMemo, useState } from "react";
-import { EventApiResponse } from "@/app/(feed)/page";
 import { BackToTopButton } from "@/components/ui/BackToTop";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  SavedEventDetailsApiResponse,
+  SavedEventOccurrence,
+} from "@/types/event.type";
 import {
   formatDate,
   formatTime,
@@ -19,20 +21,6 @@ import {
   parseOccurrenceTimestamp,
 } from "@/lib/utils";
 
-
-type SavedEventDetailsApiResponse = EventApiResponse & {
-  saved_event_id: number;
-};
-
-type SavedEventCard = Card & {
-  saved_event_id: number;
-  is_removed: boolean;
-};
-
-type SavedEventOccurrence = SavedEventCard & {
-  occurrenceDate: string;
-  originalDates: string[];
-};
 
 // helper function to determine event status for a single occurrence date
 const getStatusForOccurrence = (occurrenceDate: string) => {
