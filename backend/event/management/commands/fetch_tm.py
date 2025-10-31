@@ -32,16 +32,22 @@ def tm_get(path, params=None):
     return response.json()
 
 
-def merge_dates_str(existing_dates_str, new_dates):
+def merge_existing_str(existing_str, new_str):
     """
-    Combine existing comma-separated dates and new dates into a sorted comma-separated string
+    Combine existing comma-separated values and new value into a sorted comma-separated string
     """
     existing = set(filter(None, [d.strip()
-                   for d in (existing_dates_str or "").split(",")]))
-    combined = existing.union(set([new_dates]))
+                   for d in (existing_str or "").split(",")]))
+    combined = existing.union(set([new_str]))
     combined = {d for d in combined if d}
     sorted_list = sorted(combined)
     return ",".join(sorted_list)
+
+
+def _split_csv(s: str):
+    if not s:
+        return []
+    return [p.strip() for p in s.split(",") if p and p.strip()]
 
 
 class Command(BaseCommand):
@@ -50,19 +56,24 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument("--page", type=int, default=0)
         parser.add_argument("--max-pages", type=int, default=1)
+        parser.add_argument("--keyword", type=str, default="")
         parser.add_argument("--tags", type=str, default="")
-        parser.add_argument("--restrict-venue", type=str, default="true")
+        parser.add_argument("--restrict-venue", type=str, default="false")
 
     def handle(self, *args, **kwargs):
         params = {}
         page = kwargs["page"]
         max_pages = kwargs["max_pages"]
+        keyword = kwargs["keyword"]
         tags = kwargs["tags"]
         restrict_venue = kwargs["restrict_venue"].lower()
-        if restrict_venue == "true":
-            params["venueId"] = TM_VENUE_ID_LIST
+
+        if keyword:
+            params["keyword"] = keyword
         if tags:
             params["classificationName"] = tags
+        if restrict_venue == "true":
+            params["venueId"] = TM_VENUE_ID_LIST
 
         fetched_pages = 0
         num_events = 0
@@ -70,7 +81,8 @@ class Command(BaseCommand):
 
         while True:
             self.stdout.write(f"[Fetch_TM] ↻ Fetching events from page {page}")
-            params["page"] = page   # update page number for API result pagination
+            # update page number for API result pagination
+            params["page"] = page
             data = tm_get("/discovery/v2/events.json", params)
             events = data.get("_embedded", {}).get("events", [])
 
@@ -99,7 +111,7 @@ class Command(BaseCommand):
             page += 1
 
         self.stdout.write(
-            f"[Fetch_TM] ✓ Fetching completed! Created {num_created_events} events from {num_events-num_created_events} external events!")
+            f"[Fetch_TM] ✓ Fetching completed! Created {num_created_events} events from {num_events} external events!")
 
     @transaction.atomic
     def _process_event(self, ev):
@@ -129,19 +141,38 @@ class Command(BaseCommand):
         event_title = ev.get("name")
         event_obj = Event.objects.filter(title=event_title).first()
 
-        # get event dates
-        start = ev.get("dates", {}).get("start", {})
-        event_date = start.get("localDate")
+        # get event date/time
+        start = ev.get("dates", {}).get("start", {}) or {}
+        new_date = (start.get("localDate") or "").strip()
+        new_time = (start.get("localTime") or "").strip()
+        date_time_map = {}
 
-        # if event already exists, add new dates to it
         if event_obj:
-            event_date = merge_dates_str(event_obj.dates or "", event_date)
+            existing_dates = _split_csv(event_obj.dates or "")
+            existing_times = _split_csv(event_obj.times or "")
+
+            maxlen = max(len(existing_dates), len(existing_times))
+            for i in range(maxlen):
+                d = existing_dates[i] if i < len(existing_dates) else ""
+                t = existing_times[i] if i < len(existing_times) else ""
+                if not d:
+                    continue
+                date_time_map[d] = t
+
+        if new_date:
+            date_time_map[new_date] = new_time
+
+        sorted_dates = sorted(date_time_map.keys())
+        serialized_dates = ",".join(sorted_dates)
+        serialized_times = ",".join(
+            [date_time_map[d] if date_time_map[d] else "" for d in sorted_dates])
 
         event_defaults = {
             "description": ev.get("info") or ev.get("description") or "",
             "ticket_url": ev.get("url"),
             "venue": venue,
-            "dates": event_date if event_obj else ev.get("dates", {}).get("start", {}).get("localDate"),
+            "dates": serialized_dates,
+            "times": serialized_times,
             "price_type": PriceType.PAID if ev.get("priceRanges") else PriceType.FREE,
             "imported": True,
             "import_source": IMPORT_SOURCE,
