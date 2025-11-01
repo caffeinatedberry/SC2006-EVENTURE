@@ -121,7 +121,32 @@ Apply migrations to set up the database for the first time:
 docker-compose exec backend python manage.py migrate
 ```
 
-### 5. Load Initial Data
+### 5. (Optional) Run Unit Tests
+
+We can then, optionally, verify that all individual functions of the backend are working correctly by running the automated test suite:
+
+```shell
+# Run all backend unit tests
+docker-compose exec backend python manage.py test
+```
+
+If all tests pass, you should see something like this:
+
+```shell
+Found 9 test(s).
+Creating test database for alias 'default'...
+System check identified no issues (0 silenced).
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 1.510s
+
+OK
+Destroying test database for alias 'default'...
+```
+
+And this tells us that our environment is set up correctly up to this point.
+
+### 6. Load Initial Data
 
 Populate the database with initial sample data:
 
@@ -140,7 +165,7 @@ Upon loading initial data, representative accounts will be created with the foll
 
 > 📝 Note: These credentials are for local development and testing only!
 
-### 6. Accessing the Applications
+### 7. Accessing the Applications
 
 Once all the containers are up and running, you will be able to access the various parts of the application:
 
@@ -159,7 +184,7 @@ Once all the containers are up and running, you will be able to access the vario
 - **Database (*PostgreSQL*) for pgAdmin**: `localhost:5432`  
     Credentials for establishing a connection are defined in the `docker-compose.yml` file under the `db` service.
 
-### 7. Set up development environment
+### 8. Set up development environment
 
 To start development, we will create a dedicated virtual environment on our local machines for this project.
 
@@ -198,7 +223,7 @@ venv\Scripts\Activate.ps1
 deactivate
 ```
 
-### 8. Install Packages in New Virtual Environment
+### 9. Install Packages in New Virtual Environment
 
 Finally, ensure that you are still in the `backend/` directory, install all required dependencies to finish setting up our virtual environment.
 
@@ -215,7 +240,7 @@ npm i
 
 > 📝 Note: Run the above commands everytime a new package is installed, or dependencies have been updated in a new commit.
 
-### (Optional) 9. Populate the database with external API data
+### (Optional) 10. Populate the database with external API data
 
 You can optionally populate the database with real **Event** data fetched from the **Ticketmaster API**.
 
