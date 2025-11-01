@@ -69,7 +69,7 @@ class Command(BaseCommand):
         restrict_venue = kwargs["restrict_venue"].lower()
 
         if keyword:
-            params["keyword"] = keyword
+            params["keyword"] = keyword.replace("_", " ")
         if tags:
             params["classificationName"] = tags
         if restrict_venue == "true":
