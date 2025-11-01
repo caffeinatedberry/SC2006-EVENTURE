@@ -21,9 +21,9 @@ class EventStatus(models.TextChoices):
     PENDING = "PENDING", "Pending"
     REJECTED = "REJECTED", "Rejected"
     APPROVED = "APPROVED", "Approved"
-    UPCOMING = "UPCOMING", "Upcoming"
-    ONGOING = "ONGOING", "Ongoing"
-    PAST = "PAST", "Past"
+    ONSALE = "ONSALE", "On Sale"
+    OFFSALE = "OFFSALE", "Off Sale"
+    RESCHEDULED = "RESCHEDULED", "Rescheduled"
     CANCELLED = "CANCELLED", "Cancelled"
     POSTPONED = "POSTPONED", "Postponed"
 
