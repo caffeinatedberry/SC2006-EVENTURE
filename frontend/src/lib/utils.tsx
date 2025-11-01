@@ -121,3 +121,85 @@ export const getStatusTheme = (status: "upcoming" | "ongoing" | "past") => {
 
   return (themes as any)[status] ?? themes.past;
 };
+
+export const getNotifTheme = (type: NotificationType) => {
+  const themes = {
+    REMINDER: {
+      bg: "bg-yellow-50 dark:bg-yellow-800",
+      icon: "bell-ring",
+      iconStyle: "stroke-yellow-800 dark:stroke-yellow-50",
+    },
+    EVENT_UPDATED: {
+      bg: "bg-green-50 dark:bg-green-800",
+      icon: "sync",
+      iconStyle: "stroke-green-800 dark:stroke-green-50",
+    },
+    EVENT_CANCELLED: {
+      bg: "bg-red-50 dark:bg-red-800",
+      icon: "cancel",
+      iconStyle: "stroke-red-800 dark:stroke-red-50",
+    },
+    EVENT_POSTPONED: {
+      bg: "bg-purple-50 dark:bg-purple-800",
+      icon: "calendar",
+      iconStyle: "stroke-purple-800 dark:stroke-purple-50",
+    },
+    SYSTEM: {
+      bg: "bg-neutral-50 dark:bg-neutral-800",
+      icon: "server",
+      iconStyle: "stroke-neutral-800 dark:stroke-neutral-50",
+    },
+  } as const;
+
+  return (themes as any)[type] ?? themes.SYSTEM;
+};
+
+// utility function to format time label for notifications
+export function formatNotificationTime(
+  input: string | Date | number,
+  opts: {
+    locale?: string;
+    now?: Date;
+  } = {}
+): string {
+  const locale = opts.locale ?? "en-SG";
+  const now = opts.now ? new Date(opts.now) : new Date();
+  const d = input instanceof Date ? input : new Date(input);
+
+  if (Number.isNaN(d.getTime())) return "";
+
+  const diffMs = now.getTime() - d.getTime();
+  const diffSec = Math.round(diffMs / 1000);
+  const diffMin = Math.round(diffSec / 60);
+  const diffHour = Math.round(diffMin / 60);
+
+  // helper for `HH:MM` 24-hour format
+  const timeStr = d.toLocaleTimeString(locale, {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
+  
+  const startOf = (dt: Date) => {
+    const s = new Date(dt);
+    s.setHours(0, 0, 0, 0);
+    return s;
+  };
+  const daysBetween = Math.floor(
+    (startOf(now).getTime() - startOf(d).getTime()) / (24 * 60 * 60 * 1000)
+  );
+  
+  // less than 60 seconds ago
+  if (diffSec < 60) return "Just now";
+  // less than 60 minutes ago
+  if (diffMin < 60) return `${diffMin} minute${diffMin === 1 ? "" : "s"} ago`;
+  // less than 24 hours ago
+  if (diffHour < 24) return `${diffHour} hour${diffHour === 1 ? "" : "s"} ago`;
+  // yesterday
+  if (daysBetween === 1) return `Yesterday at ${timeStr}`;
+  // further back than yesterday, show year if within same year
+  const sameYear = now.getFullYear() === d.getFullYear();
+  const dayMonth = d.toLocaleDateString(locale, { day: "2-digit", month: "short" });
+
+  return `${dayMonth}${sameYear ? "" : ` ${d.getFullYear()}`} at ${timeStr}`;
+};
