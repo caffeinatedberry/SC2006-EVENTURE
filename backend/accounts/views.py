@@ -42,7 +42,7 @@ class RegistrationViewSet(viewsets.ModelViewSet):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         account = serializer.save()
-        return Response(AccountSerializer(account).data, status=status.HTTP_201_CREATED)
+        return Response(AccountSerializer(account, context={'request': request}).data, status=status.HTTP_201_CREATED)
     
     @action(detail=False, methods=["post"], url_path="verify-email")
     def verify_email(self, request):
