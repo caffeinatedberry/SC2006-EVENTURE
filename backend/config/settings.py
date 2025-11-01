@@ -61,6 +61,7 @@ INSTALLED_APPS = [
     'api',
     'accounts',
     'event',
+    'notifications',
 ]
 
 MIDDLEWARE = [

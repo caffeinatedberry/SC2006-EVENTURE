@@ -39,6 +39,7 @@ from event.views import (
     DismissedEventViewSet,
     EventFeedViewSet,
 )
+from notifications.views import NotificationViewSet
 
 
 router = DefaultRouter()
@@ -54,6 +55,7 @@ router.register(r'events', EventViewSet)
 router.register(r'saved_events', SavedEventViewSet)
 router.register(r'dismissed_events', DismissedEventViewSet)
 router.register(r'event_feed', EventFeedViewSet, basename='event_feed')
+router.register(r'notifications', NotificationViewSet)
 
 urlpatterns = [
     # Automatic URL routing
