@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import { Label } from "@/components/ui/Label";
 import { Input } from "@/components/ui/Input";
@@ -31,7 +31,6 @@ type CreatedEventResponse = {
   organiser: number | null;
 };
 
-/* ---------- Helper using your fetchData ---------- */
 async function apiPOST<T>(path: string, body: any, token?: string): Promise<T> {
   const res = await fetchData<T>(path, {
     method: "POST",
@@ -65,7 +64,6 @@ export default function CreateEventPage() {
   const accessToken: string | undefined =
     (session as any)?.accessToken || (session as any)?.user?.accessToken;
 
-  // --- organiser id automatically pulled from session ---
   const organiserId =
     (session as any)?.user?.organiser_id ||
     (session as any)?.user?.id ||
@@ -74,26 +72,26 @@ export default function CreateEventPage() {
   // ------- form state -------
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-
-  // tags as CSV (names or slugs; backend will slugify/auto-create)
   const [tagsCsv, setTagsCsv] = useState("");
-
-  // venue free-text
   const [venueName, setVenueName] = useState("");
-
-  // NEW: venue type dropdown
   const [venueType, setVenueType] = useState<VenueType>("ONLINE");
-
-  // dates
   const [datesCsv, setDatesCsv] = useState("");
-
   const [priceType, setPriceType] = useState<"F" | "P">("F");
   const [ticketUrl, setTicketUrl] = useState("");
+  const [mediaUrl, setMediaUrl] = useState("");
+  const [mediaAlt, setMediaAlt] = useState("");
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string[]>>({});
   const [nonFieldError, setNonFieldError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+
+  // 🔹 When venue type is ONLINE, clear venue name
+  useEffect(() => {
+    if (venueType === "ONLINE") {
+      setVenueName("");
+    }
+  }, [venueType]);
 
   const cleanedDatesCsv = useMemo(
     () =>
@@ -114,7 +112,6 @@ export default function CreateEventPage() {
     [tagsCsv]
   );
 
-  // Ensure venue type is always included as a tag (lowercased) without duplicates
   const finalTagSlugs = useMemo(() => {
     const vt = venueType.toLowerCase();
     const set = new Set<string>(tagSlugsArray.map((t) => t.toLowerCase()));
@@ -134,7 +131,6 @@ export default function CreateEventPage() {
       if (!title.trim()) fErrs.title = ["Title is required."];
       if (!cleanedDatesCsv) fErrs.dates = ["At least one date is required."];
 
-      // venue required only when NOT online
       const isOnline = venueType === "ONLINE";
       if (!isOnline && !venueName.trim()) {
         fErrs.venue_name = ["Venue name is required for non-online events."];
@@ -146,24 +142,37 @@ export default function CreateEventPage() {
         return;
       }
 
+      // ----- Single request: Create Event (+ optional media) -----
       const payload: any = {
         title: title.trim(),
         description,
-        tag_slugs: finalTagSlugs,      // includes venueType tag automatically
-        venue_name: isOnline ? null : venueName.trim() || null, // optional if online
+        tag_slugs: finalTagSlugs,
+        venue_name: venueType === "ONLINE" ? null : venueName.trim() || null,
         dates: cleanedDatesCsv,
         price_type: priceType,
-        status: statusValue,            // DRAFT or PENDING
+        status: statusValue,
         ticket_url: ticketUrl || null,
-        organiser: organiserId,         // attach organiser automatically
-        published_at: null,             // always null per your requirement
+        organiser: organiserId,
+        published_at: null,
       };
 
-      const created = await apiPOST<CreatedEventResponse>("/events/", payload, accessToken);
+      // 👇 Treat image like ticket_url: if provided, include as inline media data.
+      if (mediaUrl.trim()) {
+        payload.media = [
+          {
+            url: mediaUrl.trim(),
+            alt_text: mediaAlt.trim(),
+            sort_order: 0,
+          },
+        ];
+      }
+
+      await apiPOST<CreatedEventResponse>("/events/", payload, accessToken);
+
       setSuccessMsg(
         `✅ Event ${
           statusValue === "DRAFT" ? "saved as draft" : "submitted"
-        } (id=${created.id}).`
+        } successfully!`
       );
 
       // reset form
@@ -175,6 +184,8 @@ export default function CreateEventPage() {
       setDatesCsv("");
       setPriceType("F");
       setTicketUrl("");
+      setMediaUrl("");
+      setMediaAlt("");
     } catch (err: any) {
       const msg = String(err?.message || "Creation failed!");
       try {
@@ -241,7 +252,7 @@ export default function CreateEventPage() {
           />
         </LabelInputContainer>
 
-        {/* Tags CSV */}
+        {/* Tags */}
         <LabelInputContainer className="mb-4">
           <Label htmlFor="tagsCsv">Extra Tags (comma-separated)</Label>
           <Input
@@ -272,31 +283,41 @@ export default function CreateEventPage() {
               </option>
             ))}
           </select>
+          <p className="text-xs opacity-60 mt-1">
+            This will also be added as a tag automatically.
+          </p>
         </LabelInputContainer>
 
-        {/* Venue Name (optional if ONLINE) */}
+        {/* Venue Name */}
         <LabelInputContainer className="mb-4">
           <Label htmlFor="venueName">
-            Venue Name {venueType !== "ONLINE" && <span className="text-destructive">*</span>}
+            Venue Name{" "}
+            {venueType !== "ONLINE" && (
+              <span className="text-destructive">*</span>
+            )}
           </Label>
           <Input
             id="venueName"
             name="venueName"
-            placeholder={venueType === "ONLINE" ? "Optional for online events" : "e.g. National Stadium"}
+            placeholder={
+              venueType === "ONLINE"
+                ? "Disabled for online events"
+                : "e.g. National Stadium"
+            }
             type="text"
-            disabled={isSubmitting}
+            disabled={isSubmitting || venueType === "ONLINE"}
             value={venueName}
             onChange={(e) => setVenueName(e.target.value)}
           />
           {errors.venue_name && <FieldErrors errors={errors.venue_name} />}
-          <p className="text-xs opacity-60">
+          <p className="text-xs opacity-60 mt-1">
             {venueType === "ONLINE"
-              ? "Venue is optional for online events."
+              ? "Venue field is disabled for online events."
               : "Venue is required for in-person events."}
           </p>
         </LabelInputContainer>
 
-        {/* Dates CSV */}
+        {/* Dates */}
         <LabelInputContainer className="mb-4">
           <Label htmlFor="dates">Dates (comma-separated), YYYY-MM-DD</Label>
           {errors.dates && <FieldErrors errors={errors.dates} />}
@@ -311,52 +332,74 @@ export default function CreateEventPage() {
           />
         </LabelInputContainer>
 
-        {/* Price Type */}
-        <LabelInputContainer className="mb-4">
-          <Label htmlFor="price_type">Price Type</Label>
-          <select
-            id="price_type"
-            name="price_type"
-            className="w-full rounded-md border px-3 py-2"
-            disabled={isSubmitting}
-            value={priceType}
-            onChange={(e) => setPriceType(e.target.value as "F" | "P")}
-          >
-            {PRICE_TYPES.map((p) => (
-              <option key={p.value} value={p.value}>
-                {p.label}
-              </option>
-            ))}
-          </select>
-        </LabelInputContainer>
+        {/* Price + Ticket */}
+        <div className="grid sm:grid-cols-2 gap-4">
+          <LabelInputContainer>
+            <Label htmlFor="price_type">Price Type</Label>
+            <select
+              id="price_type"
+              className="w-full rounded-md border px-3 py-2"
+              disabled={isSubmitting}
+              value={priceType}
+              onChange={(e) => setPriceType(e.target.value as "F" | "P")}
+            >
+              {PRICE_TYPES.map((p) => (
+                <option key={p.value} value={p.value}>
+                  {p.label}
+                </option>
+              ))}
+            </select>
+          </LabelInputContainer>
 
-        {/* Ticket URL */}
-        <LabelInputContainer className="mb-4">
-          <Label htmlFor="ticket_url">Ticket URL</Label>
-          <Input
-            id="ticket_url"
-            name="ticket_url"
-            placeholder="https://ticketing.example.com/event/123"
-            type="url"
-            disabled={isSubmitting}
-            value={ticketUrl}
-            onChange={(e) => setTicketUrl(e.target.value)}
-          />
-        </LabelInputContainer>
+          <LabelInputContainer>
+            <Label htmlFor="ticket_url">Ticket URL</Label>
+            <Input
+              id="ticket_url"
+              type="url"
+              placeholder="https://ticketing.example.com/event/123"
+              disabled={isSubmitting}
+              value={ticketUrl}
+              onChange={(e) => setTicketUrl(e.target.value)}
+            />
+          </LabelInputContainer>
+        </div>
 
-        {/* Messages */}
+        {/* Media */}
+        <div className="grid sm:grid-cols-2 gap-4 mt-4">
+          <LabelInputContainer>
+            <Label htmlFor="mediaUrl">Media URL</Label>
+            <Input
+              id="mediaUrl"
+              type="url"
+              placeholder="https://example.com/image.jpg"
+              disabled={isSubmitting}
+              value={mediaUrl}
+              onChange={(e) => setMediaUrl(e.target.value)}
+            />
+          </LabelInputContainer>
+          <LabelInputContainer>
+            <Label htmlFor="mediaAlt">Alt Text</Label>
+            <Input
+              id="mediaAlt"
+              placeholder="Describe the image"
+              disabled={isSubmitting}
+              value={mediaAlt}
+              onChange={(e) => setMediaAlt(e.target.value)}
+            />
+          </LabelInputContainer>
+        </div>
+
         {nonFieldError && (
-          <p className="mb-4 text-sm text-destructive whitespace-pre-wrap">
+          <p className="mt-4 text-sm text-destructive whitespace-pre-wrap">
             {nonFieldError}
           </p>
         )}
         {successMsg && (
-          <p className="mb-4 text-sm text-green-600 whitespace-pre-wrap">
+          <p className="mt-4 text-sm text-green-600 whitespace-pre-wrap">
             {successMsg}
           </p>
         )}
 
-        {/* --- ACTION BUTTONS --- */}
         <div className="flex flex-col sm:flex-row gap-3 mt-6">
           <button
             type="button"

@@ -1,5 +1,6 @@
 from rest_framework import serializers
 from django.utils.text import slugify
+from django.db import transaction  # NEW
 
 from .models import Tag, Venue, Event, EventMedia, SavedEvent, DismissedEvent
 
@@ -23,8 +24,10 @@ class EventMediaSerializer(serializers.ModelSerializer):
 
 
 class EventSerializer(serializers.ModelSerializer):
-    # READ-ONLY representations (match what your clients already consume)
-    media = EventMediaSerializer(many=True, read_only=True)
+    # Make media WRITEABLE so incoming nested data is validated & available in create()
+    media = EventMediaSerializer(many=True, required=False)
+
+    # READ-ONLY representations for existing relations
     tags = serializers.SlugRelatedField(
         many=True, slug_field='slug', read_only=True
     )
@@ -32,12 +35,8 @@ class EventSerializer(serializers.ModelSerializer):
         slug_field='name', queryset=Venue.objects.all(),
         allow_null=True, required=False
     )
-    venue_name = serializers.CharField(
-        write_only=True, required=False, allow_blank=True, allow_null=True
-    )
-    
 
-    # WRITE-ONLY convenience inputs (allow creating/attaching by name)
+    # WRITE-ONLY helpers
     tag_slugs = serializers.ListField(
         child=serializers.CharField(),
         write_only=True,
@@ -65,14 +64,12 @@ class EventSerializer(serializers.ModelSerializer):
         read_only_fields = ('created_at', 'updated_at')
 
     def _upsert_tags(self, slugs_or_names):
-        """Return a list of Tag objs for the provided slugs/names, creating as needed."""
         tag_objs = []
         for raw in slugs_or_names:
             text = (raw or "").strip()
             if not text:
                 continue
             slug = slugify(text)
-            # Default display = title-cased text if possible, else from slug
             default_display = text or slug.replace('-', ' ').title()
             tag, _ = Tag.objects.get_or_create(
                 slug=slug,
@@ -82,37 +79,45 @@ class EventSerializer(serializers.ModelSerializer):
         return tag_objs
 
     def _upsert_venue(self, name):
-        """Return a Venue obj for the provided name, creating if needed."""
         vname = (name or "").strip()
         if not vname:
             return None
         venue, _ = Venue.objects.get_or_create(name=vname[:255])
         return venue
 
+    @transaction.atomic
     def create(self, validated_data):
+        media_data = validated_data.pop('media', [])          # <-- take nested media
         tag_slugs = validated_data.pop('tag_slugs', [])
         venue_name = validated_data.pop('venue_name', None)
 
-        # Create base event first (without M2M)
         event = Event.objects.create(**validated_data)
 
-        # Tags (M2M)
         if tag_slugs:
             tags = self._upsert_tags(tag_slugs)
             if tags:
                 event.tags.set(tags)
 
-        # Venue (FK via to_field='name')
         if venue_name is not None:
             venue = self._upsert_venue(venue_name)
             if venue:
                 event.venue = venue
                 event.save(update_fields=['venue'])
 
+        # Create child media rows (defaults sort_order to 0 if not provided)
+        for m in media_data:
+            EventMedia.objects.create(
+                event=event,
+                url=m.get('url', ''),
+                alt_text=m.get('alt_text', ''),
+                sort_order=m.get('sort_order', 0),
+            )
+
         return event
 
+    @transaction.atomic
     def update(self, instance, validated_data):
-        # Support updates with the same write-only helpers
+        media_data = validated_data.pop('media', None)        # None => not provided (no change)
         tag_slugs = validated_data.pop('tag_slugs', None)
         venue_name = validated_data.pop('venue_name', None)
 
@@ -125,16 +130,25 @@ class EventSerializer(serializers.ModelSerializer):
                 setattr(instance, field, validated_data[field])
         instance.save()
 
-        # Upsert/replace tags if provided
         if tag_slugs is not None:
             tags = self._upsert_tags(tag_slugs)
             instance.tags.set(tags)
 
-        # Upsert/set venue if provided (empty string/null clears it)
         if venue_name is not None:
             venue = self._upsert_venue(venue_name)
             instance.venue = venue  # can be None
             instance.save(update_fields=['venue'])
+
+        # If media is provided, replace current set with provided list
+        if media_data is not None:
+            instance.media.all().delete()
+            for m in media_data:
+                EventMedia.objects.create(
+                    event=instance,
+                    url=m.get('url', ''),
+                    alt_text=m.get('alt_text', ''),
+                    sort_order=m.get('sort_order', 0),
+                )
 
         return instance
 
