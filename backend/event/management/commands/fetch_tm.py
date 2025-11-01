@@ -3,8 +3,9 @@ from django.conf import settings
 from urllib.parse import urljoin
 from django.db import transaction
 from django.utils import timezone
+from notifications.models import Notification, NotificationType
 from django.core.management.base import BaseCommand
-from event.models import Event, PriceType, Venue, EventMedia, Tag, VenueType
+from event.models import Event, PriceType, SavedEvent, Venue, EventMedia, Tag, VenueType, EventStatus
 
 
 IMPORT_SOURCE = "TicketMaster"
@@ -13,6 +14,14 @@ TM_API_KEY = settings.TICKETMASTER_API_KEY
 TM_VENUE_ID_LIST = [
     "Z2ymWIMJlyZziZ766", "Z2ymWIMJlyZziZ7ke", "Z2ymWIMJlyZziZddk", "Z2ymWIMJlyZziZeAe", "Z7r9jZaeEX", "Z8ymWIMJlyZziZevaF", "ZFr9jZFkFk", "ZCymWIMJlyZziZev", "Z7r9jZaeEm", "Z7r9jZaen5", "ZCymWIMJlyZziZ11", "Z2ymWIMJlyZziZAdk", "Z2ymWIMJlyZziZde7", "ZCymWIMJlyZziZae", "KovZ9177tbV", "Z2ymWIMJlyZziZdva", "KovZ917AYij", "Z7r9jZaejO", "ZFr9jZ1avd", "KovZpZA66lkA", "KovZ917AsP1"
 ]
+TM_STATUS_MAP = {
+    "": EventStatus.PENDING,
+    "onsale": EventStatus.ONSALE,
+    "offsale": EventStatus.OFFSALE,
+    "canceled": EventStatus.CANCELLED,
+    "postponed": EventStatus.POSTPONED,
+    "rescheduled": EventStatus.RESCHEDULED
+}
 
 
 def _int_or_zero(val):
@@ -90,15 +99,40 @@ class Command(BaseCommand):
                 self.stdout.write("[Fetch_TM] ✓ No events on page, finishing.")
                 break
 
+            prev_ev_title = ""
+            status_changed = False
             for ev in events:
                 try:
-                    created = self._process_event(ev)
+                    created, event_obj, status_changed = self._process_event(
+                        ev, prev_ev_title)
+                    prev_ev_title = event_obj.title
                     if created:
                         num_created_events += 1
                     num_events += 1
                 except Exception as e:
                     self.stderr.write(
                         f"[Fetch_TM] ⚠ Failed to import event {ev.get('id')}: {e}")
+
+                if status_changed:
+                    try:
+                        for se in SavedEvent.objects.filter(event=event_obj, is_removed=False)\
+                        .select_related("user"):
+                            if event_obj:
+                                ntype = NotificationType.EVENT_UPDATED
+                                if event_obj.status == NotificationType.EVENT_CANCELLED:
+                                    ntype = NotificationType.EVENT_CANCELLED
+                                elif event_obj.status == NotificationType.EVENT_POSTPONED:
+                                    ntype = NotificationType.EVENT_POSTPONED
+
+                                Notification.objects.create_for_user(
+                                    se.user,
+                                    type=ntype,
+                                    message=f"{event_obj.title} has updated its status to {event_obj.status}!",
+                                    event=event_obj,
+                                )
+                    except Exception as e:
+                        self.stderr.write(
+                            f"[Fetch_TM] ⚠ Failed to create status changed notifications for event {ev.get('id')}: {e}")
 
             fetched_pages += 1
             if max_pages and fetched_pages >= max_pages:
@@ -114,7 +148,7 @@ class Command(BaseCommand):
             f"[Fetch_TM] ✓ Fetching completed! Created {num_created_events} events from {num_events} external events!")
 
     @transaction.atomic
-    def _process_event(self, ev):
+    def _process_event(self, ev, prev_event_title):
         #############
         #   Venue   #
         #############
@@ -123,8 +157,10 @@ class Command(BaseCommand):
         if venue_data:
             venue_defaults = {
                 "address": (venue_data.get("address") or {}).get("line1", ""),
-                "lat": float((venue_data.get("location") or {}).get("latitude")) if venue_data.get("location") else None, # type: ignore
-                "lng": float((venue_data.get("location") or {}).get("longitude")) if venue_data.get("location") else None, # type: ignore
+                # type: ignore
+                "lat": float((venue_data.get("location") or {}).get("latitude")) if venue_data.get("location") else None,
+                # type: ignore
+                "lng": float((venue_data.get("location") or {}).get("longitude")) if venue_data.get("location") else None,
                 "type": VenueType.OUTDOOR if venue_data.get("location") else VenueType.ONLINE,
                 "imported": True,
                 "import_source": IMPORT_SOURCE,
@@ -147,7 +183,8 @@ class Command(BaseCommand):
         new_time = (start.get("localTime") or "").strip()
         date_time_map = {}
 
-        if event_obj:
+        # if previous events are the same events, get existing date & time
+        if event_title == prev_event_title and event_obj:
             existing_dates = _split_csv(event_obj.dates or "")
             existing_times = _split_csv(event_obj.times or "")
 
@@ -167,6 +204,17 @@ class Command(BaseCommand):
         serialized_times = ",".join(
             [date_time_map[d] if date_time_map[d] else "" for d in sorted_dates])
 
+        # get event status
+        status = ev.get("dates", {}).get("status", {})
+        status_code = TM_STATUS_MAP[status.get("code", "")]
+        # if existing event, check if status has changed
+        status_changed = False
+        if event_obj:
+            existing_status = event_obj.status
+            # if status has changed
+            if status_code != existing_status:
+                status_changed = True
+
         event_defaults = {
             "description": ev.get("info") or ev.get("description") or "",
             "ticket_url": ev.get("url"),
@@ -174,6 +222,7 @@ class Command(BaseCommand):
             "dates": serialized_dates,
             "times": serialized_times,
             "price_type": PriceType.PAID if ev.get("priceRanges") else PriceType.FREE,
+            "status": status_code,
             "imported": True,
             "import_source": IMPORT_SOURCE,
             "updated_at": timezone.now(),
@@ -238,4 +287,4 @@ class Command(BaseCommand):
             )
 
         self.stdout.write(f"             Imported event: {event_obj}")
-        return created
+        return created, event_obj, status_changed
