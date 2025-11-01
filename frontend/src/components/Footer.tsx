@@ -27,10 +27,10 @@ export default function Footer() {
       active: currentPath.includes("/saved"),
     },
     {
-      href: "/calendar",
-      label: "CALENDAR",
-      icon: "calendar",
-      active: currentPath.includes("/calendar"),
+      href: "/notifications",
+      label: "NOTIFICATIONS",
+      icon: "bell",
+      active: currentPath.includes("/notifications"),
     },
     {
       href: "/profile",

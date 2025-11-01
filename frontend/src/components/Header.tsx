@@ -31,9 +31,9 @@ export default function Header() {
       desktopOnly: true,
     },
     {
-      href: "/calendar",
-      label: "Calendar",
-      active: currentPath.includes("/calendar"),
+      href: "/notifications",
+      label: "Notifications",
+      active: currentPath.includes("/notifications"),
       desktopOnly: true,
     },
     {
