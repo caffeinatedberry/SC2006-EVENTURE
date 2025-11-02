@@ -15,6 +15,8 @@
   --color-secondary: #dedede;
   --color-accent: #858fff;
   --color-destructive: #ff6467;
+  --border: #e5e5e5;
+  --radius: 1rem;
 }
 
 :root {
@@ -24,6 +26,8 @@
   --secondary: #dedede;
   --accent: #858fff;
   --destructive: #ff6467;
+  --border: #e5e5e5;
+  --radius: 1rem;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -32,6 +36,7 @@
     --background: #171717;
     --color-foreground: #ffffff;
     --color-background: #171717;
+    --border: #404040;
   }
 }
 
@@ -55,4 +60,8 @@ img {
 
 button {
   cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
 }

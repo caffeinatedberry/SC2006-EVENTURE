@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import { toast } from "sonner";
 import SVG from "@/components/SVG";
 import { useApi } from "@/lib/apiAuth";
 import { Oops } from "@/components/ui/Oops";
@@ -379,6 +380,11 @@ export default function Timeline() {
                   savedEventId,
                   isRemoved: !currentlyRemoved,
                 });
+                // display success toast
+                const message = currentlyRemoved
+                  ? `Event added back to your saved list 💫`
+                  : `Event removed from your saved list 🗑️`;
+                toast.success(message);
               };
 
               const handleSetReminder = (savedEventId: number) => {
@@ -387,6 +393,11 @@ export default function Timeline() {
                   savedEventId,
                   datetime,
                 });
+                // display success toast
+                const message = reminder
+                  ? `Reminder cancelled 🔕`
+                  : `Reminder set 🔔`;
+                toast.success(message);
               };
 
               return (
