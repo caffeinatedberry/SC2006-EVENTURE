@@ -46,13 +46,18 @@ class SavedEventSerializer(serializers.ModelSerializer):
 
 class SavedEventDetailSerializer(EventSerializer):
     saved_event_id = serializers.SerializerMethodField()
+    saved_event_reminder_at = serializers.SerializerMethodField()
 
     class Meta(EventSerializer.Meta):
-        fields = ['saved_event_id'] + EventSerializer.Meta.fields
+        fields = ['saved_event_id', 'saved_event_reminder_at'] + EventSerializer.Meta.fields
 
     def get_saved_event_id(self, obj):
         mapping = self.context.get('saved_event_map') or {}
-        return mapping.get(obj.id)
+        return mapping.get(obj.id).get("id") # type: ignore
+    
+    def get_saved_event_reminder_at(self, obj):
+        mapping = self.context.get('saved_event_map') or {}
+        return mapping.get(obj.id).get("reminder_at") # type: ignore
 
 class DismissedEventSerializer(serializers.ModelSerializer):
     class Meta:

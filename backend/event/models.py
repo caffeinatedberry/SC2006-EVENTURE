@@ -176,7 +176,7 @@ class SavedEvent(models.Model):
     event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name="saved_by")
     saved_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-    add_to_calendar = models.BooleanField(default=False)
+    reminder_at = models.TextField(null=True, blank=True)
     # for soft-removal
     is_removed = models.BooleanField(default=False)
     removed_at = models.DateTimeField(null=True, blank=True)
@@ -195,6 +195,13 @@ class SavedEvent(models.Model):
 
     def __str__(self):
         return f"SavedEvent(user={self.user_id}, event={self.event_id})" # type: ignore
+
+    def set_reminder(self, reminder_list):
+        """
+        Set reminders for specific occurrences of the Saved Event.
+        """
+        self.reminder_at = reminder_list
+        self.save(update_fields=["reminder_at", "updated_at"])
     
     def remove(self, *, soft=True):
         """

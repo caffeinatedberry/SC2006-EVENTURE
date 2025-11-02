@@ -132,6 +132,35 @@ class SavedEventViewSet(viewsets.ModelViewSet):
             headers = self.get_success_headers(serializer.data)
             return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)
     
+    @action(detail=True, methods=["post"], url_path="set_reminder", url_name="set_reminder")
+    def set_reminder(self, request, pk=None):
+        """
+        Sets list of reminders for the SavedEvent. Returns updated SavedEvent data.
+        """
+        saved_event = get_object_or_404(SavedEvent, pk=pk)
+        if saved_event.user_id != request.user.id:  # type: ignore
+            return Response({"detail": "Unauthorised action."}, status=status.HTTP_403_FORBIDDEN)
+        
+        datetime = request.data.get('datetime')
+        if not datetime:
+            return Response({"detail": "Missing 'datetime' field."},
+            status=status.HTTP_400_BAD_REQUEST)
+        
+        reminder_at = saved_event.reminder_at
+        reminder_list = []
+        if reminder_at and len(reminder_at) != 0:
+            reminder_list = reminder_at.split(",")
+        if datetime in reminder_list:
+            reminder_list.remove(datetime)
+        else:
+            reminder_list.append(datetime)
+        
+        reminder_at = ",".join(sorted(reminder_list))
+        
+        saved_event.set_reminder(reminder_at)
+        serializer = self.get_serializer(saved_event)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+    
     @action(detail=True, methods=["post"], url_path="remove", url_name="remove")
     def remove(self, request, pk=None):
         """
@@ -165,12 +194,16 @@ class SavedEventViewSet(viewsets.ModelViewSet):
         """
         saved_events = SavedEvent.objects.active_for_user(request.user) # type: ignore
         saved_events_ids = saved_events.values_list(('id'), flat=True)
+        saved_events_reminder_ats = saved_events.values_list(('reminder_at'), flat=True)
         events = saved_events.values_list('event_id', flat=True)
 
         # Map Event ID to the User's Saved Event ID
         saved_map = {}
         for i in range(len(saved_events_ids)):
-            saved_map[events[i]] = saved_events_ids[i]
+            saved_map[events[i]] = {
+                "id": saved_events_ids[i],
+                "reminder_at": saved_events_reminder_ats[i]
+            }
 
         event_qs = Event.objects.filter(id__in=events).select_related('venue', 'organiser').prefetch_related('tags', 'media')
         
