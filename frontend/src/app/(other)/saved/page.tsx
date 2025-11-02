@@ -71,6 +71,7 @@ async function fetchEvents(
 
         list.push({
           saved_event_id: ev.saved_event_id,
+          reminder_at: ev.saved_event_reminder_at,
           is_removed: false,
           id: ev.id,
           title: ev.title,
@@ -104,7 +105,6 @@ export default function Timeline() {
     isLoading,
     isError,
     error,
-    isFetching,
     isRefetching,
     refetch,
   } = useQuery<SavedEventOccurrence[], Error>({
@@ -213,8 +213,69 @@ export default function Timeline() {
   const selectAllFilters = () => setSelectedFilters([...FILTER_KEYS]);
   // const clearAllFilters = () => setSelectedFilters([]);
 
+  const setReminderMutation = useMutation({
+    mutationFn: async ({
+      savedEventId,
+      datetime,
+    }: {
+      savedEventId: number;
+      datetime: string;
+    }) => {
+      const res = await api(`/saved_events/${savedEventId}/set_reminder/`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: { datetime },
+      });
+      if (!res.ok) throw new Error(res.error?.detail || `HTTP ${res.status}`);
+      return res.data;
+    },
+    onMutate: async ({ savedEventId, datetime }) => {
+      await queryClient.cancelQueries({ queryKey: ["saved_events"] });
+      const previous = queryClient.getQueryData<SavedEventOccurrence[]>([
+        "saved_events",
+      ]);
+      if (previous) {
+        // manually add datetime to reminder_at field
+        const next = previous.map((item) => {
+          if (item.saved_event_id !== savedEventId) return item;
+          const existing = item.reminder_at ?? "";
+          const parts = existing
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean);
+
+          let newParts: string[];
+          if (parts.includes(datetime)) {
+            newParts = parts.filter((p) => p !== datetime);
+          } else {
+            newParts = parts.concat(datetime).filter(Boolean);
+          }
+          const newReminderAt = newParts.join(",");
+          return {
+            ...item,
+            reminder_at: newReminderAt,
+          };
+        });
+        queryClient.setQueryData<SavedEventOccurrence[]>(
+          ["saved_events"],
+          next
+        );
+      }
+      return { previous };
+    },
+    onError: (_err, _variables, context: any) => {
+      if (context?.previous) {
+        queryClient.setQueryData<SavedEventOccurrence[]>(
+          ["saved_events"],
+          context.previous
+        );
+      }
+    },
+    onSettled: () => {},
+  });
+
   return (
-    <div className="px-4 text-left h-full grid grid-rows-[auto_1fr] relative">
+    <div className="px-4 text-left h-full grid grid-rows-[auto_1fr] relative not-lg:mb-16">
       {/* Filter Bar */}
       <div className="flex self-start w-full items-center gap-3 flex-wrap mb-8">
         {FILTER_KEYS.map((key) => {
@@ -249,7 +310,7 @@ export default function Timeline() {
           ALL
         </button>
       </div>
-      {isLoading || isFetching ? (
+      {isLoading ? (
         <div className="h-full flex justify-center items-center">
           <Loader />
         </div>
@@ -300,10 +361,15 @@ export default function Timeline() {
             {filtered.map((occurrence, index) => {
               const first = index === 0;
               const status = getStatusForOccurrence(occurrence.occurrenceDate);
-              const sameDateAsPrev =
+              const sameDateAsPrev: boolean =
                 index > 0 &&
                 filtered[index - 1].occurrenceDate ===
                   occurrence.occurrenceDate;
+              const reminder: boolean = occurrence.reminder_at
+                ? occurrence.reminder_at.includes(
+                    `${occurrence.occurrenceDate} ${occurrence.occurrenceTime}`
+                  )
+                : false;
 
               const handleToggle = (
                 savedEventId: number,
@@ -315,6 +381,14 @@ export default function Timeline() {
                 });
               };
 
+              const handleSetReminder = (savedEventId: number) => {
+                const datetime = `${occurrence.occurrenceDate} ${occurrence.occurrenceTime}`;
+                setReminderMutation.mutate({
+                  savedEventId,
+                  datetime,
+                });
+              };
+
               return (
                 <Card
                   key={`${occurrence.saved_event_id}-${occurrence.occurrenceDate}`}
@@ -322,13 +396,19 @@ export default function Timeline() {
                   first={first}
                   status={status}
                   sameDate={sameDateAsPrev}
+                  reminder={reminder}
                   toggleSave={() =>
                     handleToggle(
                       occurrence.saved_event_id,
                       occurrence.is_removed
                     )
                   }
-                  isMutating={toggleMutation.isPending}
+                  setReminder={() => {
+                    handleSetReminder(occurrence.saved_event_id);
+                  }}
+                  isMutating={
+                    toggleMutation.isPending || setReminderMutation.isPending
+                  }
                 />
               );
             })}
@@ -347,14 +427,18 @@ const Card = memo(
     first,
     status,
     sameDate,
+    reminder,
     toggleSave,
+    setReminder,
     isMutating,
   }: {
     occurrence: SavedEventOccurrence;
     first: boolean;
     status: string;
     sameDate: boolean;
+    reminder: boolean;
     toggleSave: () => void;
+    setReminder: () => void;
     isMutating: boolean;
   }) => {
     const {
@@ -468,22 +552,38 @@ const Card = memo(
               ))}
             </div>
           ) : null}
-          {occurrence.ticket_url ? (
-            <a
-              href={occurrence.ticket_url}
-              target="_blank"
+
+          <div className={`flex gap-2`}>
+            {occurrence.ticket_url ? (
+              <a
+                href={occurrence.ticket_url}
+                target="_blank"
+                className="block w-full text-center border border-neutral-200 dark:border-neutral-700 bg-transparent hover:bg-neutral-200 active:bg-neutral-200 
+                dark:hover:bg-neutral-700 dark:active:bg-neutral-700 transition-all rounded-lg py-3 mt-4 font-light"
+              >
+                <div className="flex items-center justify-center gap-2">
+                  <SVG
+                    icon="ticket"
+                    className="h-4 w-4 stroke-foreground stroke-[1.5]"
+                  />
+                  <span className="leading-none">Get Tickets</span>
+                </div>
+              </a>
+            ) : null}
+            <button
+              onClick={setReminder}
+              disabled={is_removed}
               className="block text-center border border-neutral-200 dark:border-neutral-700 bg:transparent hover:bg-neutral-200 active:bg-neutral-200 
-              dark:hover:bg-neutral-700 dark:active:bg-neutral-700 transition-all rounded-lg py-3 mt-4 font-light"
+              dark:hover:bg-neutral-700 dark:active:bg-neutral-700 disabled:opacity-50 disabled:hover:bg-transparent disabled:active:bg-transparent transition-all rounded-lg px-4 py-3 mt-4 font-light"
             >
               <div className="flex items-center justify-center gap-2">
                 <SVG
-                  icon="ticket"
+                  icon={reminder ? "bell-off" : "bell-ring"}
                   className="h-4 w-4 stroke-foreground stroke-[1.5]"
                 />
-                <span className="leading-none">Get Tickets</span>
               </div>
-            </a>
-          ) : null}
+            </button>
+          </div>
         </div>
       </li>
     );
