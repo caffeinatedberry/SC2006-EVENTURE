@@ -329,19 +329,20 @@ const Card = memo(
     const handleDragEnd = () => {
       if (x.get() > 50) {
         setSwipedDirection("right");
+        // immediately remove card from stack
+        markRemoved(id);
+        setCards((pv: Event[]) => pv.filter((v) => v.id !== id));
+        // keep animating and show badge for 1s
         animate(x, 300, { duration: 0.3 });
-        // wait 1s before removing to show badge
         setTimeout(() => {
-          markRemoved(id);
-          setCards((pv: Event[]) => pv.filter((v) => v.id !== id));
           handleSave(id);
         }, 1000);
       } else if (x.get() < -50) {
         setSwipedDirection("left");
+        markRemoved(id);
+        setCards((pv: Event[]) => pv.filter((v) => v.id !== id));
         animate(x, -300, { duration: 0.3 });
         setTimeout(() => {
-          markRemoved(id);
-          setCards((pv: Event[]) => pv.filter((v) => v.id !== id));
           handleDismiss(id);
         }, 1000);
       }
