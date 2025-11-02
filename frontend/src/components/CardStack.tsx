@@ -25,6 +25,7 @@ import {
   useMotionValue,
   useTransform,
   useDragControls,
+  animate,
 } from "motion/react";
 
 
@@ -285,10 +286,16 @@ const Card = memo(
     handleDismiss: (id: number) => void;
   }) => {
     const [open, setOpen] = useState(false);
+    const [swipedDirection, setSwipedDirection] = useState<"left" | "right" | null>(null);
     const cardDragControls = useDragControls();
     // Swipe interaction
     const x = useMotionValue(0);
-    const opacity = useTransform(x, [-150, 0, 150], [0, 1, 0]);
+    const opacity = useTransform(() => {
+      if (swipedDirection !== null) return 0;
+      const xVal = Math.abs(x.get());
+      if (xVal >= 150) return 0;
+      return 1 - xVal / 150;
+    });
     const rotateRaw = useTransform(x, [-150, 150], [-18, 18]);
 
     const isFront = id === cards[0]?.id;
@@ -298,26 +305,103 @@ const Card = memo(
       return rotateRaw.get() + offset;
     });
 
+    // heart and x badge animations
+    const heartOpacity = useTransform(() => {
+      if (swipedDirection === "right") return 1;
+      const xVal = x.get();
+      if (xVal <= 0) return 0;
+      if (xVal >= 50) return 1;
+      return xVal / 50;
+    });
+    const heartScale = useTransform(x, [0, 50, 150], [0.5, 0.8, 1.2]);
+    const heartRotate = useTransform(x, [0, 150], [-20, 0]);
+
+    const xBadgeOpacity = useTransform(() => {
+      if (swipedDirection === "left") return 1;
+      const xVal = x.get();
+      if (xVal >= 0) return 0;
+      if (xVal <= -50) return 1;
+      return Math.abs(xVal) / 50;
+    });
+    const xBadgeScale = useTransform(x, [-150, -50, 0], [1.2, 0.8, 0.5]);
+    const xBadgeRotate = useTransform(x, [-150, 0], [0, 20]);
+
     const handleDragEnd = () => {
       if (x.get() > 50) {
+        setSwipedDirection("right");
+        // immediately remove card from stack
         markRemoved(id);
         setCards((pv: Event[]) => pv.filter((v) => v.id !== id));
-        handleSave(id);
+        // keep animating and show badge for 1s
+        animate(x, 300, { duration: 0.3 });
+        setTimeout(() => {
+          handleSave(id);
+        }, 1000);
       } else if (x.get() < -50) {
+        setSwipedDirection("left");
         markRemoved(id);
         setCards((pv: Event[]) => pv.filter((v) => v.id !== id));
-        handleDismiss(id);
+        animate(x, -300, { duration: 0.3 });
+        setTimeout(() => {
+          handleDismiss(id);
+        }, 1000);
       }
     };
     return (
-      <div>
+      <div className="absolute h-full w-full" style={{ gridRow: 1, gridColumn: 1 }}>
+        {/* heart badge */}
+        <motion.div
+          className="absolute top-8 -right-12 pointer-events-none z-20"
+          style={{
+            opacity: heartOpacity,
+            scale: heartScale,
+            rotate: heartRotate,
+            x,
+          }}
+        >
+          <div className="bg-green-500 rounded-full p-5 shadow-[0_10px_40px_rgba(34,197,94,0.6)] border-[5px] border-white backdrop-blur-sm">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="white"
+              className="w-14 h-14 drop-shadow-lg"
+            >
+              <path d="M11.645 20.91l-.007-.003-.022-.012a15.247 15.247 0 01-.383-.218 25.18 25.18 0 01-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0112 5.052 5.5 5.5 0 0116.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 01-4.244 3.17 15.247 15.247 0 01-.383.219l-.022.012-.007.004-.003.001a.752.752 0 01-.704 0l-.003-.001z" />
+            </svg>
+          </div>
+        </motion.div>
+
+        {/* x badge */}
+        <motion.div
+          className="absolute top-8 -left-12 pointer-events-none z-20"
+          style={{
+            opacity: xBadgeOpacity,
+            scale: xBadgeScale,
+            rotate: xBadgeRotate,
+            x,
+          }}
+        >
+          <div className="bg-red-500 rounded-full p-5 shadow-[0_10px_40px_rgba(239,68,68,0.6)] border-[5px] border-white backdrop-blur-sm">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="white"
+              className="w-14 h-14 drop-shadow-lg"
+            >
+              <path
+                fillRule="evenodd"
+                d="M5.47 5.47a.75.75 0 011.06 0L12 10.94l5.47-5.47a.75.75 0 111.06 1.06L13.06 12l5.47 5.47a.75.75 0 11-1.06 1.06L12 13.06l-5.47 5.47a.75.75 0 01-1.06-1.06L10.94 12 5.47 6.53a.75.75 0 010-1.06z"
+                clipRule="evenodd"
+              />
+            </svg>
+          </div>
+        </motion.div>
+
         <motion.div
           key={id}
           className="absolute bg-background h-full w-full rounded-3xl p-1.5 border border-neutral-200 dark:border-neutral-700 flex flex-col justify-between hover:cursor-grab active:cursor-grabbing"
           style={{
             transformOrigin: "bottom",
-            gridRow: 1,
-            gridColumn: 1,
             x,
             opacity,
             rotate,
