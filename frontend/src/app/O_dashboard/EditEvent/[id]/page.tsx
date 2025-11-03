@@ -1,0 +1,442 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
+import Link from "next/link";
+import { fetchData } from "@/lib/api";
+import { Loader } from "@/components/ui/Loader";
+import { Input } from "@/components/ui/Input";
+import { Label } from "@/components/ui/Label";
+
+type EventApi = {
+  id: number;
+  title: string;
+  description: string;
+  tags: string[];
+  venue: string | null;
+  dates: string;
+  price_type: "F" | "P";
+  ticket_url: string | null;
+  status:
+    | "DRAFT"
+    | "PENDING"
+    | "REJECTED"
+    | "APPROVED"
+    | "UPCOMING"
+    | "ONGOING"
+    | "PAST"
+    | "CANCELLED"
+    | "POSTPONED";
+  media?: { url: string; alt_text: string; sort_order: number }[];
+};
+
+type VenueType = "ONLINE" | "INDOOR" | "OUTDOOR" | "HYBRID";
+
+const VENUE_TYPES: VenueType[] = ["ONLINE", "INDOOR", "OUTDOOR", "HYBRID"];
+const PRICE_TYPES = [
+  { value: "F" as const, label: "Free" },
+  { value: "P" as const, label: "Paid" },
+];
+
+/* ---------- Helper ---------- */
+async function apiGET<T>(path: string, token?: string): Promise<T> {
+  const res = await fetchData<T>(path, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+  });
+  if (!res.ok) {
+    const msg =
+      (typeof res.error === "object" ? JSON.stringify(res.error) : res.error) ||
+      `HTTP ${res.status}`;
+    throw new Error(msg);
+  }
+  return res.data as T;
+}
+
+async function apiPATCH<T>(path: string, body: any, token?: string): Promise<T> {
+  const res = await fetchData<T>(path, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body, // don't stringify; fetchData handles it
+  });
+  if (!res.ok) {
+    const msg =
+      (typeof res.error === "object" ? JSON.stringify(res.error) : res.error) ||
+      `HTTP ${res.status}`;
+    throw new Error(msg);
+  }
+  return res.data as T;
+}
+
+function Row({
+  label,
+  htmlFor,
+  children,
+  help,
+}: {
+  label: string;
+  htmlFor: string;
+  children: React.ReactNode;
+  help?: string;
+}) {
+  return (
+    <div className="mb-4">
+      <Label htmlFor={htmlFor}>{label}</Label>
+      {children}
+      {help && <p className="text-xs opacity-60 mt-1">{help}</p>}
+    </div>
+  );
+}
+
+/* ---------- Component ---------- */
+export default function EditEventPage() {
+  const { id } = useParams<{ id: string }>();
+  const router = useRouter();
+  const { data: session, status: authStatus } = useSession();
+
+  const accessToken: string | undefined =
+    (session as any)?.accessToken || (session as any)?.user?.accessToken;
+
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+
+  // Editable fields
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [tagsCsv, setTagsCsv] = useState("");
+  const [ticketUrl, setTicketUrl] = useState("");
+  const [venueType, setVenueType] = useState<VenueType>("ONLINE");
+  const [venueName, setVenueName] = useState("");
+  const [datesCsv, setDatesCsv] = useState("");
+  const [priceType, setPriceType] = useState<"F" | "P">("F");
+  const [mediaUrl, setMediaUrl] = useState("");
+  const [mediaAlt, setMediaAlt] = useState("");
+  const [currentStatus, setCurrentStatus] =
+    useState<EventApi["status"]>("DRAFT");
+
+  // Load event
+  useEffect(() => {
+    if (!id || authStatus === "loading") return;
+
+    (async () => {
+      try {
+        setLoading(true);
+        const ev = await apiGET<EventApi>(`/events/${id}/`, accessToken);
+        setTitle(ev.title ?? "");
+        setDescription(ev.description ?? "");
+        setTagsCsv((ev.tags ?? []).join(", "));
+        setTicketUrl(ev.ticket_url ?? "");
+        setDatesCsv(ev.dates ?? "");
+        setPriceType(ev.price_type ?? "F");
+        setCurrentStatus(ev.status ?? "DRAFT");
+
+        // infer venue
+        if (ev.venue) {
+          setVenueType("INDOOR");
+          setVenueName(ev.venue);
+        } else {
+          setVenueType("ONLINE");
+          setVenueName("");
+        }
+
+        // load media
+        const cover = ev.media?.[0];
+        setMediaUrl(cover?.url ?? "");
+        setMediaAlt(cover?.alt_text ?? "");
+
+        setError(null);
+      } catch (e: any) {
+        setError(String(e?.message || "Failed to load event"));
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, [id, authStatus, accessToken]);
+
+  const cleanedDatesCsv = useMemo(
+    () =>
+      (datesCsv || "")
+        .split(",")
+        .map((d) => d.trim())
+        .filter(Boolean)
+        .join(","),
+    [datesCsv]
+  );
+
+  const tag_slugs = useMemo(() => {
+    const items = (tagsCsv || "")
+      .split(",")
+      .map((t) => t.trim())
+      .filter(Boolean)
+      .map((t) =>
+        t
+          .toLowerCase()
+          .replace(/\s+/g, "-")
+          .replace(/[^a-z0-9-]/g, "")
+      );
+    const withVt = new Set<string>(items);
+    withVt.add(venueType.toLowerCase());
+    return Array.from(withVt);
+  }, [tagsCsv, venueType]);
+
+  const isOnline = venueType === "ONLINE";
+
+  async function onSave(e: React.FormEvent) {
+    e.preventDefault();
+    if (!id) return;
+
+    const errs: string[] = [];
+    if (!title.trim()) errs.push("Title is required.");
+    if (!cleanedDatesCsv) errs.push("At least one date is required.");
+    if (!isOnline && !venueName.trim())
+      errs.push("Venue name is required for non-online events.");
+    if (errs.length) {
+      setError(errs.join("\n"));
+      setSuccess(null);
+      return;
+    }
+
+    try {
+      setSaving(true);
+      setError(null);
+      setSuccess(null);
+
+      const payload: any = {
+        title: title.trim(),
+        description,
+        ticket_url: ticketUrl || null,
+        price_type: priceType,
+        dates: cleanedDatesCsv,
+        tag_slugs,
+        venue_name: isOnline ? null : venueName.trim(),
+      };
+
+      // include media if provided
+      if (mediaUrl.trim()) {
+        payload.media = [
+          {
+            url: mediaUrl.trim(),
+            alt_text: mediaAlt.trim(),
+            sort_order: 0,
+          },
+        ];
+      }
+
+      // logic: only change status to PENDING if current not draft
+      if (currentStatus !== "DRAFT") {
+        payload.status = "PENDING";
+      }
+
+      await apiPATCH<EventApi>(`/events/${id}/`, payload, accessToken);
+
+      setSuccess(
+        currentStatus === "DRAFT"
+          ? "✅ Updated! Status kept as DRAFT."
+          : "✅ Updated! Status set to PENDING."
+      );
+
+      setTimeout(() => router.push("/O_dashboard/MyRequests"), 800);
+    } catch (e: any) {
+      setError(String(e?.message || "Save failed"));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (authStatus === "loading" || loading) {
+    return (
+      <div className="h-[60vh] grid place-items-center">
+        <Loader />
+      </div>
+    );
+  }
+
+  return (
+    <div className="px-4 pb-10 max-w-3xl mx-auto">
+      <div className="flex items-center justify-between mb-4">
+        <h1 className="text-2xl font-semibold">Edit Event</h1>
+        <Link
+          href="/O_dashboard/MyRequests"
+          className="px-3 py-1.5 rounded border hover:bg-neutral-50 dark:hover:bg-neutral-800"
+        >
+          ← Back
+        </Link>
+      </div>
+
+      {error && (
+        <p className="mb-4 text-sm text-destructive whitespace-pre-wrap">
+          {error}
+        </p>
+      )}
+      {success && (
+        <p className="mb-4 text-sm text-green-600 whitespace-pre-wrap">
+          {success}
+        </p>
+      )}
+
+      <form onSubmit={onSave} className="space-y-2">
+        <Row label="Title" htmlFor="title">
+          <Input
+            id="title"
+            value={title}
+            disabled={saving}
+            onChange={(e) => setTitle(e.target.value)}
+          />
+        </Row>
+
+        <Row label="Description" htmlFor="description">
+          <textarea
+            id="description"
+            className="w-full rounded-md border px-3 py-2 min-h-[140px]"
+            value={description}
+            disabled={saving}
+            onChange={(e) => setDescription(e.target.value)}
+          />
+        </Row>
+
+        <Row
+          label="Tags (comma-separated)"
+          htmlFor="tagsCsv"
+          help='Sent as "tag_slugs" (auto-slugified, lowercased). Venue type is included automatically.'
+        >
+          <Input
+            id="tagsCsv"
+            value={tagsCsv}
+            disabled={saving}
+            onChange={(e) => setTagsCsv(e.target.value)}
+            placeholder="music, outdoor, family"
+          />
+        </Row>
+
+        <div className="grid sm:grid-cols-2 gap-4">
+          <Row label="Venue Type" htmlFor="venueType">
+            <select
+              id="venueType"
+              className="w-full rounded-md border px-3 py-2"
+              disabled={saving}
+              value={venueType}
+              onChange={(e) => setVenueType(e.target.value as VenueType)}
+            >
+              {VENUE_TYPES.map((vt) => (
+                <option key={vt} value={vt}>
+                  {vt}
+                </option>
+              ))}
+            </select>
+          </Row>
+
+          <Row
+            label="Venue Name"
+            htmlFor="venueName"
+            help={
+              venueType === "ONLINE"
+                ? "Disabled for online events."
+                : "Required for in-person events."
+            }
+          >
+            <Input
+              id="venueName"
+              placeholder={
+                venueType === "ONLINE"
+                  ? "Disabled for online events"
+                  : "e.g. National Stadium"
+              }
+              disabled={saving || isOnline}
+              value={venueName}
+              onChange={(e) => setVenueName(e.target.value)}
+            />
+          </Row>
+        </div>
+
+        <Row label="Dates (comma-separated, YYYY-MM-DD)" htmlFor="datesCsv">
+          <Input
+            id="datesCsv"
+            placeholder="2025-12-01, 2025-12-05"
+            disabled={saving}
+            value={datesCsv}
+            onChange={(e) => setDatesCsv(e.target.value)}
+          />
+        </Row>
+
+        <div className="grid sm:grid-cols-2 gap-4">
+          <Row label="Price Type" htmlFor="priceType">
+            <select
+              id="priceType"
+              className="w-full rounded-md border px-3 py-2"
+              disabled={saving}
+              value={priceType}
+              onChange={(e) => setPriceType(e.target.value as "F" | "P")}
+            >
+              {PRICE_TYPES.map((p) => (
+                <option key={p.value} value={p.value}>
+                  {p.label}
+                </option>
+              ))}
+            </select>
+          </Row>
+
+          <Row label="Ticket URL" htmlFor="ticket_url">
+            <Input
+              id="ticket_url"
+              type="url"
+              placeholder="https://ticketing.example.com/event/123"
+              disabled={saving}
+              value={ticketUrl}
+              onChange={(e) => setTicketUrl(e.target.value)}
+            />
+          </Row>
+        </div>
+
+        {/* Media Fields */}
+        <div className="grid sm:grid-cols-2 gap-4 mt-4">
+          <Row label="Image URL" htmlFor="mediaUrl">
+            <Input
+              id="mediaUrl"
+              type="url"
+              placeholder="https://example.com/image.jpg"
+              disabled={saving}
+              value={mediaUrl}
+              onChange={(e) => setMediaUrl(e.target.value)}
+            />
+          </Row>
+          <Row label="Image Alt Text" htmlFor="mediaAlt">
+            <Input
+              id="mediaAlt"
+              placeholder="Describe the image"
+              disabled={saving}
+              value={mediaAlt}
+              onChange={(e) => setMediaAlt(e.target.value)}
+            />
+          </Row>
+        </div>
+
+        <div className="flex gap-3 pt-2">
+          <button
+            type="submit"
+            disabled={saving}
+            className="px-4 py-2 rounded-md bg-accent text-white hover:opacity-85 disabled:opacity-60"
+          >
+            {saving ? "Updating..." : "Update Event"}
+          </button>
+          <Link
+            href="/O_dashboard/MyRequests"
+            className="px-4 py-2 rounded-md border hover:bg-neutral-50 dark:hover:bg-neutral-800"
+          >
+            Cancel
+          </Link>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+

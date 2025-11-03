@@ -62,9 +62,6 @@ const statusColors: Record<string, string> = {
 export default function MyRequestsPage() {
   const { data: session, status: authStatus } = useSession();
 
-  // Log session to verify organiser data in console
-  console.log("SESSION DATA →", session);
-
   const organiserId: number | null =
     (session as any)?.user?.organiser_id ??
     (session as any)?.user?.organiserId ??
@@ -180,9 +177,15 @@ export default function MyRequestsPage() {
                 return (
                   <li
                     key={ev.id}
-                    className="flex gap-4 rounded-2xl border border-neutral-200 dark:border-white/[0.1] p-3"
+                    className="relative flex gap-4 rounded-2xl border border-neutral-200 dark:border-white/[0.1] p-3 hover:bg-neutral-50 dark:hover:bg-neutral-900/50 transition"
                   >
-                    <div className="relative h-24 w-36 shrink-0 overflow-hidden rounded-lg bg-neutral-100">
+                    {/* Make entire card clickable */}
+                    <Link
+                      href={`/O_dashboard/EditEvent/${ev.id}`}
+                      className="absolute inset-0 z-0"
+                      aria-label={`Edit ${ev.title}`}
+                    />
+                    <div className="relative h-24 w-36 shrink-0 overflow-hidden rounded-lg bg-neutral-100 z-10">
                       {cover ? (
                         <Image
                           src={cover}
@@ -198,7 +201,7 @@ export default function MyRequestsPage() {
                       )}
                     </div>
 
-                    <div className="flex-1 min-w-0">
+                    <div className="flex-1 min-w-0 z-10">
                       <div className="flex items-center gap-2">
                         <h3 className="font-semibold truncate">{ev.title}</h3>
                         <span
@@ -206,6 +209,13 @@ export default function MyRequestsPage() {
                         >
                           {ev.status}
                         </span>
+                        {/* Edit button */}
+                        <Link
+                          href={`/O_dashboard/EditEvent/${ev.id}`}
+                          className="ml-auto text-sm px-2 py-1 rounded border hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                        >
+                          Edit
+                        </Link>
                       </div>
                       <div className="text-sm opacity-70 mt-1 truncate">
                         {ev.venue || "—"} • {dateText}
@@ -236,5 +246,6 @@ export default function MyRequestsPage() {
     </div>
   );
 }
+
 
 
