@@ -11,7 +11,6 @@ const SVG = ({ icon, className }: { icon: string; className: string }) => {
       >
         <path
           d="M3.18579 9.15739C3.06333 9.42131 2.99993 9.70876 3 9.9997V18.9999C3 19.5304 3.21071 20.0391 3.58579 20.4142C3.96086 20.7893 4.46957 21 5 21H9V11.5H15V21H19C19.5304 21 20.0391 20.7893 20.4142 20.4142C20.7893 20.0391 21 19.5304 21 18.9999V9.9997C21.0001 9.70876 20.9367 9.42131 20.8142 9.15739C20.6918 8.89348 20.5132 8.65946 20.291 8.47166L13.291 2.47249C12.93 2.16739 12.4726 2 12 2C11.5274 2 11.07 2.16739 10.709 2.47249L3.709 8.47166C3.4868 8.65946 3.30824 8.89348 3.18579 9.15739Z"
-          stroke="currentColor"
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -35,19 +34,20 @@ const SVG = ({ icon, className }: { icon: string; className: string }) => {
   if (icon === "calendar")
     return (
       <svg
-        xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 24 24"
         fill="none"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+        xmlns="http://www.w3.org/2000/svg"
         className={className}
       >
-        <path d="M8 2v4" />
-        <path d="M16 2v4" />
-        <path d="M21 17V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11Z" />
-        <path d="M3 10h18" />
-        <path d="M15 22v-4a2 2 0 0 1 2-2h4" />
+        <path d="M8 1V4" />
+        <path d="M16 1V4" />
+        <path d="M15 22V18C15 17.4696 15.2107 16.9609 15.5858 16.5858C15.9609 16.2107 16.4696 16 17 16H21" />
+        <path
+          d="M21 9.5V17L16 22H5C4.46957 22 3.96086 21.7893 3.58579 21.4142C3.21071 21.0391 3 20.5304 3 20V9.5"
+          fill="transparent"
+        />
+        <path d="M3 10H21" />
+        <path d="M3 9.5V6C3 5.46957 3.21071 4.96086 3.58579 4.58579C3.96086 4.21071 4.46957 4 5 4H19C19.5304 4 20.0391 4.21071 20.4142 4.58579C20.7893 4.96086 21 5.46957 21 6V9.5" />
       </svg>
     );
   if (icon === "user")
@@ -401,6 +401,22 @@ const SVG = ({ icon, className }: { icon: string; className: string }) => {
         <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
         <path d="M12 9v4" />
         <path d="M12 17h.01" />
+      </svg>
+    );
+  if (icon === "speaker")
+    return (
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="none"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className={className}
+      >
+        <path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" fill="transparent" />
+        <path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14" />
+        <path d="M8 6v8" />
       </svg>
     );
   else return <></>;

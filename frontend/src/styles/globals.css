@@ -65,3 +65,7 @@ button {
 button:disabled {
   cursor: not-allowed;
 }
+
+.nav-item:hover .unread-count {
+  outline-color: var(--border);
+}
