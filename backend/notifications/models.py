@@ -1,5 +1,6 @@
 from django.db import models
 from django.conf import settings
+from django.utils import timezone
 from event.models import Event
 
 
@@ -19,7 +20,10 @@ class NotificationType(models.TextChoices):
 # Notification Controller
 class NotificationManager(models.Manager):
     def for_user(self, user):
-        return self.filter(account=user).select_related("event")
+        return self.filter(account=user).filter(
+            models.Q(deliver_at__lte=timezone.now()) |\
+            models.Q(deliver_at__isnull=True)
+        ).select_related("event")
 
     def mark_all_read_for_user(self, user):
         return self.for_user(user).filter(read=False).update(read=True)
@@ -65,12 +69,13 @@ class Notification(models.Model):
     message = models.TextField(blank=True)
     link_url = models.URLField(max_length=1024, blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    deliver_at = models.DateTimeField(null=True, blank=True, db_index=True)
     read = models.BooleanField(default=False, db_index=True)
 
     objects = NotificationManager()
 
     class Meta:
-        ordering = ["-created_at"]
+        ordering = ["-created_at", "-deliver_at"]
 
     def __str__(self):
         return f"Notification(id={self.pk}, message='{self.message}')"
