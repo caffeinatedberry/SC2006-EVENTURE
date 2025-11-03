@@ -4,7 +4,7 @@
   "pk": 1,
   "fields": {
     "password": "pbkdf2_sha256$1000000$BEUBeKtqnTP2UMMDy8qKRM$RCEV4MbedvrZl3b0pSx7lkYWI9B7C//Fsk9Wpxnw+Vc=",
-    "last_login": "2025-11-03T13:57:39.522Z",
+    "last_login": "2025-11-03T19:30:23.019Z",
     "is_superuser": true,
     "display_name": "admin",
     "email": "admin@example.com",
@@ -1686,6 +1686,19 @@
   }
 },
 {
+  "model": "event.savedevent",
+  "pk": 2,
+  "fields": {
+    "user": 1,
+    "event": 5,
+    "saved_at": "2025-11-03T19:37:13.352Z",
+    "updated_at": "2025-11-03T19:42:14.835Z",
+    "reminder_at": "2025-11-04 15:00:00,2025-11-05 15:00:00,2025-11-07 15:00:00",
+    "is_removed": false,
+    "removed_at": null
+  }
+},
+{
   "model": "event.dismissedevent",
   "pk": 1,
   "fields": {
@@ -1701,7 +1714,7 @@
     "type": "REMINDER",
     "account": 3,
     "event": 2,
-    "message": "Event Reminder for User1!!",
+    "message": "🎉 BLACKPINK World Tour, Singapore is happening TODAY @19:00!",
     "link_url": null,
     "created_at": "2025-10-01T11:32:18.283Z",
     "deliver_at": null,
@@ -1729,7 +1742,7 @@
     "type": "EVENT_CANCELLED",
     "account": 1,
     "event": 11,
-    "message": "BLAST Slam IV: Singapore has been CANCELLED",
+    "message": "BLAST Slam IV: Singapore has been CANCELLED!",
     "link_url": null,
     "created_at": "2025-10-26T12:47:05.773Z",
     "deliver_at": null,
@@ -1739,20 +1752,6 @@
 {
   "model": "notifications.notification",
   "pk": 4,
-  "fields": {
-    "type": "REMINDER",
-    "account": 1,
-    "event": 11,
-    "message": "BLAST Slam IV: Singapore is happening on 7 November 2025 @ 14:00!",
-    "link_url": null,
-    "created_at": "2025-10-27T12:49:55.783Z",
-    "deliver_at": null,
-    "read": false
-  }
-},
-{
-  "model": "notifications.notification",
-  "pk": 5,
   "fields": {
     "type": "EVENT_UPDATED",
     "account": 1,
@@ -1766,7 +1765,7 @@
 },
 {
   "model": "notifications.notification",
-  "pk": 6,
+  "pk": 5,
   "fields": {
     "type": "EVENT_POSTPONED",
     "account": 1,
@@ -1780,7 +1779,7 @@
 },
 {
   "model": "notifications.notification",
-  "pk": 7,
+  "pk": 6,
   "fields": {
     "type": "SYSTEM",
     "account": 1,
@@ -1794,7 +1793,7 @@
 },
 {
   "model": "notifications.notification",
-  "pk": 8,
+  "pk": 7,
   "fields": {
     "type": "REMINDER",
     "account": 1,
@@ -1808,7 +1807,7 @@
 },
 {
   "model": "notifications.notification",
-  "pk": 9,
+  "pk": 8,
   "fields": {
     "type": "SYSTEM",
     "account": 1,
@@ -1822,13 +1821,13 @@
 },
 {
   "model": "notifications.notification",
-  "pk": 10,
+  "pk": 9,
   "fields": {
     "type": "SYSTEM",
     "account": 1,
     "event": null,
-    "message": "Join us as an Organiser to bring your events to life!",
-    "link_url": null,
+    "message": "TIP: You can set up event reminders by clicking on the 🔔 icon in your saved events page!",
+    "link_url": "http://localhost:3000/saved",
     "created_at": "2025-11-01T15:35:59.782Z",
     "deliver_at": null,
     "read": false
@@ -1836,21 +1835,7 @@
 },
 {
   "model": "notifications.notification",
-  "pk": 11,
-  "fields": {
-    "type": "REMINDER",
-    "account": 1,
-    "event": 2,
-    "message": "BLACKPINK World Tour, Singapore is just around the corner!",
-    "link_url": null,
-    "created_at": "2025-11-01T15:37:40.932Z",
-    "deliver_at": null,
-    "read": false
-  }
-},
-{
-  "model": "notifications.notification",
-  "pk": 12,
+  "pk": 10,
   "fields": {
     "type": "EVENT_UPDATED",
     "account": 1,
@@ -1864,7 +1849,7 @@
 },
 {
   "model": "notifications.notification",
-  "pk": 13,
+  "pk": 11,
   "fields": {
     "type": "REMINDER",
     "account": 1,
@@ -1878,7 +1863,7 @@
 },
 {
   "model": "notifications.notification",
-  "pk": 14,
+  "pk": 12,
   "fields": {
     "type": "REMINDER",
     "account": 1,
@@ -1887,6 +1872,62 @@
     "link_url": "",
     "created_at": "2025-11-03T13:58:30.945Z",
     "deliver_at": "2025-11-09T00:00:00Z",
+    "read": false
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 13,
+  "fields": {
+    "type": "REMINDER",
+    "account": 1,
+    "event": 5,
+    "message": "✨ TODAY's the day for Singlife Nations Cup 2025 @ 15:00 — have fun!",
+    "link_url": "",
+    "created_at": "2025-11-03T19:37:25.084Z",
+    "deliver_at": "2025-11-03T16:00:00Z",
+    "read": false
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 14,
+  "fields": {
+    "type": "REMINDER",
+    "account": 1,
+    "event": 5,
+    "message": "🎉 Singlife Nations Cup 2025 is happening TODAY @ 15:00!",
+    "link_url": "",
+    "created_at": "2025-11-03T19:37:53.220Z",
+    "deliver_at": "2025-11-04T16:00:00Z",
+    "read": false
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 15,
+  "fields": {
+    "type": "SYSTEM",
+    "account": 1,
+    "event": null,
+    "message": "System Update!",
+    "link_url": null,
+    "created_at": "2025-11-03T19:40:27.759Z",
+    "deliver_at": null,
+    "read": false
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 16,
+  "fields": {
+    "type": "REMINDER",
+    "account": 1,
+    "event": 5,
+    "message": "🚀 Singlife Nations Cup 2025 kicks off TODAY @ 15:00 — ready?",
+    "link_url": "",
+    "created_at": "2025-11-03T19:42:14.832Z",
+    "deliver_at": "2025-11-06T16:00:00Z",
     "read": false
   }
 }
