@@ -7,6 +7,8 @@ import { useQuery } from "@tanstack/react-query";
 import { fetchData } from "@/lib/api";
 import { Loader } from "@/components/ui/Loader";
 import { convertDates } from "@/lib/dateRange";
+import { useState } from "react";
+
 
 /* ===== Types ===== */
 type EventMedia = { id: number; url: string; alt_text: string; sort_order: number };
@@ -62,6 +64,10 @@ const statusColors: Record<string, string> = {
 export default function MyRequestsPage() {
   const { data: session, status: authStatus } = useSession();
 
+  const [statusFilter, setStatusFilter] = useState<
+    "ALL" | "DRAFT" | "PENDING" | "REJECTED" | "APPROVED"
+  >("ALL");
+
   const organiserId: number | null =
     (session as any)?.user?.organiser_id ??
     (session as any)?.user?.organiserId ??
@@ -108,6 +114,23 @@ export default function MyRequestsPage() {
         </Link>
       </div>
 
+      <div className="flex justify-end mb-4">
+        <label htmlFor="statusFilter" className="sr-only">Filter by status</label>
+        <select
+          id="statusFilter"
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value as any)}
+          className="px-2 py-1 rounded-md border border-neutral-300 dark:border-white/10 bg-white dark:bg-neutral-900 text-sm"
+          aria-label="Filter by status"
+        >
+          <option value="ALL">All</option>
+          <option value="DRAFT">Draft</option>
+          <option value="PENDING">Pending</option>
+          <option value="REJECTED">Rejected</option>
+          <option value="APPROVED">Approved</option>
+        </select>
+      </div>
+
       {isLoading ? (
         <div className="h-[50vh] grid place-items-center">
           <Loader />
@@ -127,8 +150,12 @@ export default function MyRequestsPage() {
       ) : (
         (() => {
           const events = (data ?? []).filter(
-            (ev) => organiserId != null && ev.organiser === organiserId
+            (ev) =>
+              organiserId != null &&
+              ev.organiser === organiserId &&
+              (statusFilter === "ALL" || ev.status === statusFilter)
           );
+
 
           if (!organiserId) {
             return (
