@@ -203,3 +203,14 @@ export function formatNotificationTime(
 
   return `${dayMonth}${sameYear ? "" : ` ${d.getFullYear()}`} at ${timeStr}`;
 };
+
+export function getUrl(url: string) {
+  if (!url.includes("localhost:3000")) return url;
+  if (typeof window === "undefined") return url;
+  try {
+    const hostname = window.location.hostname;
+    return url.replace(/localhost/g, hostname);
+  } catch {
+    return url;
+  }
+}

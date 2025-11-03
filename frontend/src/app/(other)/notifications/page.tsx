@@ -7,7 +7,7 @@ import { useSession } from "next-auth/react";
 import { Loader } from "@/components/ui/Loader";
 import { useEffect, useMemo, useRef } from "react";
 import { BackToTopButton } from "@/components/ui/BackToTop";
-import { cn, formatNotificationTime, getNotifTheme } from "@/lib/utils";
+import { cn, formatNotificationTime, getNotifTheme, getUrl } from "@/lib/utils";
 import {
   useInfiniteQuery,
   useMutation,
@@ -23,7 +23,7 @@ export default function Notifications() {
   const fetchNotificationsPage = async ({
     pageParam = 1,
   }: {
-    pageParam: unknown,
+    pageParam: unknown;
   }): Promise<NotificationsPage> => {
     const res = await api<NotificationsPage>(
       `/notifications/?page=${pageParam}`
@@ -94,7 +94,9 @@ export default function Notifications() {
     },
     onSettled: () => {
       // invalidate unread count
-      queryClient.invalidateQueries({ queryKey: ["notifications", "unread_count"] });
+      queryClient.invalidateQueries({
+        queryKey: ["notifications", "unread_count"],
+      });
     },
   });
 
@@ -113,9 +115,14 @@ export default function Notifications() {
       ) : notifications.length === 0 ? (
         <div className="flex flex-col items-center px-6 text-center">
           <div className="mx-auto h-24 w-24 mb-6">
-            <SVG icon={"bell"} className={"stroke-neutral-500 fill-neutral-500"} />
+            <SVG
+              icon={"bell"}
+              className={"stroke-neutral-500 fill-neutral-500"}
+            />
           </div>
-          <h3 className="mb-2 text-lg font-semibold">You have no notifications right now!</h3>
+          <h3 className="mb-2 text-lg font-semibold">
+            You have no notifications right now!
+          </h3>
           <p className="mb-6 text-md max-w-md opacity-50">
             Check back again later, we'll let you know when we have news for you!
           </p>
@@ -161,7 +168,8 @@ function NotificationItem({
   notification: Notif;
   onMarkRead: () => void;
 }) {
-  const { id, type, message, link_url, created_at, read, justRead } = notification;
+  const { id, type, message, link_url, created_at, read, justRead } =
+    notification;
   const seen = read && !justRead;
   const style = getNotifTheme(type);
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -221,7 +229,7 @@ function NotificationItem({
         <div className="">{message}</div>
         {link_url ? (
           <Link
-            href={link_url}
+            href={getUrl(link_url)}
             className="block text-center border border-neutral-200 dark:border-neutral-700 bg:transparent hover:bg-neutral-200 active:bg-neutral-200  dark:hover:bg-neutral-700 dark:active:bg-neutral-700 transition-all rounded-lg font-light py-2 my-2"
           >
             Go Now {">"}
