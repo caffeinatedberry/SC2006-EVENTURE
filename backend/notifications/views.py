@@ -34,9 +34,7 @@ class NotificationViewSet(viewsets.ModelViewSet):
         """
         Marks all the user's Notifications as read (read=True). Returns the count of updated Notifications.
         """
-        qs = self.get_queryset().filter(read=False)
-        updated = qs.update(read=True)
-        return Response({"updated": updated}, status=status.HTTP_200_OK)
+        return Response({"updated": Notification.objects.mark_all_read_for_user(request.user)}, status=status.HTTP_200_OK)
     
     @action(detail=False, methods=["get"])
     def unread_count(self, request):
