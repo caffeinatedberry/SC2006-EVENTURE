@@ -39,7 +39,7 @@ const PRICE_TYPES = [
   { value: "P" as const, label: "Paid" },
 ];
 
-/* ---------- Helper ---------- */
+/* ---------- Helpers ---------- */
 async function apiGET<T>(path: string, token?: string): Promise<T> {
   const res = await fetchData<T>(path, {
     method: "GET",
@@ -64,7 +64,7 @@ async function apiPATCH<T>(path: string, body: any, token?: string): Promise<T> 
       "Content-Type": "application/json",
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
-    body, // don't stringify; fetchData handles it
+    body, // pass object; fetchData will stringify once
   });
   if (!res.ok) {
     const msg =
@@ -106,6 +106,9 @@ export default function EditEventPage() {
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
@@ -139,7 +142,7 @@ export default function EditEventPage() {
         setPriceType(ev.price_type ?? "F");
         setCurrentStatus(ev.status ?? "DRAFT");
 
-        // infer venue
+        // infer venue (since API returns name only)
         if (ev.venue) {
           setVenueType("INDOOR");
           setVenueName(ev.venue);
@@ -148,7 +151,6 @@ export default function EditEventPage() {
           setVenueName("");
         }
 
-        // load media
         const cover = ev.media?.[0];
         setMediaUrl(cover?.url ?? "");
         setMediaAlt(cover?.alt_text ?? "");
@@ -220,7 +222,7 @@ export default function EditEventPage() {
         venue_name: isOnline ? null : venueName.trim(),
       };
 
-      // include media if provided
+      // include media if provided (requires nested media support server-side)
       if (mediaUrl.trim()) {
         payload.media = [
           {
@@ -231,7 +233,7 @@ export default function EditEventPage() {
         ];
       }
 
-      // logic: only change status to PENDING if current not draft
+      // Only flip to PENDING if current status is not DRAFT
       if (currentStatus !== "DRAFT") {
         payload.status = "PENDING";
       }
@@ -249,6 +251,25 @@ export default function EditEventPage() {
       setError(String(e?.message || "Save failed"));
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function onCancel() {
+    if (!id) return;
+    try {
+      setCancelling(true);
+      setError(null);
+      setSuccess(null);
+
+      await apiPATCH(`/events/${id}/`, { status: "CANCELLED" }, accessToken);
+
+      setSuccess("✅ Event cancelled.");
+      setTimeout(() => router.push("/O_dashboard/MyRequests"), 600);
+    } catch (e: any) {
+      setError(String(e?.message || "Cancel failed"));
+    } finally {
+      setCancelling(false);
+      setShowConfirm(false);
     }
   }
 
@@ -306,7 +327,7 @@ export default function EditEventPage() {
         <Row
           label="Tags (comma-separated)"
           htmlFor="tagsCsv"
-          help='Sent as "tag_slugs" (auto-slugified, lowercased). Venue type is included automatically.'
+          help='Sent as "tag_slugs" (auto-slugified, lowercased). Venue type is added automatically.'
         >
           <Input
             id="tagsCsv"
@@ -419,7 +440,7 @@ export default function EditEventPage() {
           </Row>
         </div>
 
-        <div className="flex gap-3 pt-2">
+        <div className="flex flex-wrap gap-3 pt-2 items-center">
           <button
             type="submit"
             disabled={saving}
@@ -427,16 +448,56 @@ export default function EditEventPage() {
           >
             {saving ? "Updating..." : "Update Event"}
           </button>
+
           <Link
             href="/O_dashboard/MyRequests"
             className="px-4 py-2 rounded-md border hover:bg-neutral-50 dark:hover:bg-neutral-800"
           >
-            Cancel
+            Back
           </Link>
+
+          {/* Cancel Event (destructive) */}
+          <button
+            type="button"
+            onClick={() => setShowConfirm(true)}
+            disabled={cancelling}
+            className="ml-auto px-4 py-2 rounded-md border border-red-500 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 disabled:opacity-60"
+          >
+            {cancelling ? "Cancelling..." : "Cancel Event"}
+          </button>
         </div>
       </form>
+
+      {/* Confirm overlay */}
+      {showConfirm && (
+        <div className="fixed inset-0 z-50 bg-black/50 grid place-items-center">
+          <div className="w-full max-w-md rounded-xl bg-white dark:bg-neutral-900 p-5 shadow-xl">
+            <h3 className="text-lg font-semibold mb-2">Cancel this event?</h3>
+            <p className="text-sm opacity-80 mb-4">
+              This will set the event status to <b>CANCELLED</b>. You can re-submit later if your workflow allows changing status again.
+            </p>
+            <div className="flex gap-2 justify-end">
+              <button
+                className="px-3 py-1.5 rounded border hover:bg-neutral-50 dark:hover:bg-neutral-800"
+                onClick={() => setShowConfirm(false)}
+                disabled={cancelling}
+              >
+                Keep Event
+              </button>
+              <button
+                className="px-3 py-1.5 rounded bg-red-600 text-white hover:opacity-90 disabled:opacity-60"
+                onClick={onCancel}
+                disabled={cancelling}
+              >
+                Confirm Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
+
 
 
