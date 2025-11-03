@@ -53,8 +53,9 @@ export default function Notifications() {
       return undefined;
     },
     initialPageParam: 1,
-    staleTime: 60_000,
+    staleTime: 30_000,
     retry: 1,
+    refetchInterval: 60_000,
   });
 
   // flatten the pages into one array
@@ -92,7 +93,8 @@ export default function Notifications() {
       if (context?.prev) queryClient.setQueryData(queryKey, context.prev);
     },
     onSettled: () => {
-      // queryClient.invalidateQueries({ queryKey: queryKey });
+      // invalidate unread count
+      queryClient.invalidateQueries({ queryKey: ["notifications", "unread_count"] });
     },
   });
 
