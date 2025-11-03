@@ -164,6 +164,13 @@ export default function Timeline() {
         );
       }
     },
+    onSuccess: (data, _variables, context: any) => {
+      // display success toast
+      const message = _variables.isRemoved
+        ? `Event removed from your saved list 🗑️`
+        : `Event added back to your saved list 💫`;
+      toast.success(message);
+    },
     onSettled: () => {
       // uncomment this if we want to remove from list and forego the undo feature
       // queryClient.invalidateQueries({ queryKey: ["saved_events"] });
@@ -218,9 +225,11 @@ export default function Timeline() {
     mutationFn: async ({
       savedEventId,
       datetime,
+      reminder
     }: {
       savedEventId: number;
       datetime: string;
+      reminder: boolean;
     }) => {
       const res = await api(`/saved_events/${savedEventId}/set_reminder/`, {
         method: "POST",
@@ -271,8 +280,19 @@ export default function Timeline() {
           context.previous
         );
       }
+      // display error toast
+      const message = _variables.reminder
+      ? `Unable to cancel reminder`
+      : `Unable to set reminder`;
+      toast.error(`${message}, ${_err.message.toLowerCase()}`);
     },
-    onSettled: () => {},
+    onSuccess: (data, _variables, context: any) => {
+      // display success toast
+      const message = _variables.reminder
+      ? `Reminder cancelled 🔕`
+      : `Reminder set 🔔`;
+      toast.success(message);
+    },
   });
 
   return (
@@ -380,11 +400,6 @@ export default function Timeline() {
                   savedEventId,
                   isRemoved: !currentlyRemoved,
                 });
-                // display success toast
-                const message = currentlyRemoved
-                  ? `Event added back to your saved list 💫`
-                  : `Event removed from your saved list 🗑️`;
-                toast.success(message);
               };
 
               const handleSetReminder = (savedEventId: number) => {
@@ -392,12 +407,8 @@ export default function Timeline() {
                 setReminderMutation.mutate({
                   savedEventId,
                   datetime,
+                  reminder,
                 });
-                // display success toast
-                const message = reminder
-                  ? `Reminder cancelled 🔕`
-                  : `Reminder set 🔔`;
-                toast.success(message);
               };
 
               return (
@@ -564,37 +575,39 @@ const Card = memo(
             </div>
           ) : null}
 
-          <div className={`flex gap-2`}>
-            {occurrence.ticket_url ? (
-              <a
-                href={occurrence.ticket_url}
-                target="_blank"
-                className="block w-full text-center border border-neutral-200 dark:border-neutral-700 bg-transparent hover:bg-neutral-200 active:bg-neutral-200 
-                dark:hover:bg-neutral-700 dark:active:bg-neutral-700 transition-all rounded-lg py-3 mt-4 font-light"
+          {status === "past" ? null : (
+            <div className={`flex gap-2`}>
+              {occurrence.ticket_url ? (
+                <a
+                  href={occurrence.ticket_url}
+                  target="_blank"
+                  className="block w-full text-center border border-neutral-200 dark:border-neutral-700 bg-transparent hover:bg-neutral-200 active:bg-neutral-200 
+                  dark:hover:bg-neutral-700 dark:active:bg-neutral-700 transition-all rounded-lg py-3 mt-4 font-light"
+                >
+                  <div className="flex items-center justify-center gap-2">
+                    <SVG
+                      icon="ticket"
+                      className="h-4 w-4 stroke-foreground stroke-[1.5]"
+                    />
+                    <span className="leading-none">Get Tickets</span>
+                  </div>
+                </a>
+              ) : null}
+              <button
+                onClick={setReminder}
+                disabled={is_removed}
+                className="block text-center border border-neutral-200 dark:border-neutral-700 bg:transparent hover:bg-neutral-200 active:bg-neutral-200 
+                dark:hover:bg-neutral-700 dark:active:bg-neutral-700 disabled:opacity-50 disabled:hover:bg-transparent disabled:active:bg-transparent transition-all rounded-lg px-4 py-3 mt-4 font-light"
               >
                 <div className="flex items-center justify-center gap-2">
                   <SVG
-                    icon="ticket"
+                    icon={reminder ? "bell-off" : "bell-ring"}
                     className="h-4 w-4 stroke-foreground stroke-[1.5]"
                   />
-                  <span className="leading-none">Get Tickets</span>
                 </div>
-              </a>
-            ) : null}
-            <button
-              onClick={setReminder}
-              disabled={is_removed}
-              className="block text-center border border-neutral-200 dark:border-neutral-700 bg:transparent hover:bg-neutral-200 active:bg-neutral-200 
-              dark:hover:bg-neutral-700 dark:active:bg-neutral-700 disabled:opacity-50 disabled:hover:bg-transparent disabled:active:bg-transparent transition-all rounded-lg px-4 py-3 mt-4 font-light"
-            >
-              <div className="flex items-center justify-center gap-2">
-                <SVG
-                  icon={reminder ? "bell-off" : "bell-ring"}
-                  className="h-4 w-4 stroke-foreground stroke-[1.5]"
-                />
-              </div>
-            </button>
-          </div>
+              </button>
+            </div>
+          )}
         </div>
       </li>
     );
