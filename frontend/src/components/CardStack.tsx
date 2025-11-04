@@ -286,7 +286,9 @@ const Card = memo(
     handleDismiss: (id: number) => void;
   }) => {
     const [open, setOpen] = useState(false);
-    const [swipedDirection, setSwipedDirection] = useState<"left" | "right" | null>(null);
+    const [swipedDirection, setSwipedDirection] = useState<
+      "left" | "right" | null
+    >(null);
     const cardDragControls = useDragControls();
     // Swipe interaction
     const x = useMotionValue(0);
@@ -347,8 +349,27 @@ const Card = memo(
         }, 1000);
       }
     };
+
+    const swipeRightProgrammatic = () => {
+      if (swipedDirection !== null) return;
+      setSwipedDirection("right");
+      markRemoved(id);
+      setCards((pv: Event[]) => pv.filter((v) => v.id !== id));
+      try {
+        animate(x, 300, { duration: 0.3 });
+      } catch (e) {
+        x.set(300);
+      }
+      setTimeout(() => {
+        handleSave(id);
+      }, 1000);
+    };
+
     return (
-      <div className="absolute h-full w-full" style={{ gridRow: 1, gridColumn: 1 }}>
+      <div
+        className="absolute h-full w-full"
+        style={{ gridRow: 1, gridColumn: 1 }}
+      >
         {/* heart badge */}
         <motion.div
           className="absolute top-8 -right-12 pointer-events-none z-20"
@@ -477,6 +498,7 @@ const Card = memo(
         <Drawer
           open={open}
           setOpen={setOpen}
+          onTriggerSave={swipeRightProgrammatic}
           event={{
             id: id,
             title: title,

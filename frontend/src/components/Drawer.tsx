@@ -1,4 +1,3 @@
-// components/EventDetailsDrawer.tsx
 "use client";
 import SVG from "./SVG";
 import { useState } from "react";
@@ -18,6 +17,7 @@ import {
 export default function Drawer({
   open,
   setOpen,
+  onTriggerSave,
   children,
   event,
   className,
@@ -107,17 +107,17 @@ export default function Drawer({
               <hr className="absolute top-3 h-1 w-14 rounded-full bg-foreground opacity-50" />
             </div>
 
-            <div className="relative z-0 h-full overflow-y-scroll grid lg:grid-cols-12 p-8 pt-10 pb-20">
+            <div className="relative z-0 h-full overflow-y-scroll grid lg:grid-cols-12 p-8 pt-10 pb-40">
               <div className="lg:col-span-3 not-lg:hidden" />
               <div className="lg:col-span-6">
                 {children ?? (
                   <div className="grid auto-rows text-left">
                     <div className="grid auto-rows gap-2">
                       <p className="text-3xl font-semibold mb-2">
-                        {event?.title}
+                        {event.title}
                       </p>
 
-                      {event?.organiser ? (
+                      {event.organiser ? (
                         <div className="inline-flex font-light">
                           <p className="italic">
                             Organised by {event.organiser}
@@ -125,7 +125,7 @@ export default function Drawer({
                         </div>
                       ) : null}
 
-                      {event?.venue ? (
+                      {event.venue ? (
                         <div className="inline-flex font-light">
                           <div className="h-4 w-4 mt-1">
                             <SVG icon={"pin"} className={"stroke-accent"} />
@@ -135,7 +135,7 @@ export default function Drawer({
                         </div>
                       ) : null}
 
-                      {event?.price_type ? (
+                      {event.price_type ? (
                         <div className="inline-flex font-light">
                           <div className="h-4 w-4 mt-1">
                             <SVG icon={"ticket"} className={"stroke-accent"} />
@@ -147,7 +147,7 @@ export default function Drawer({
                         </div>
                       ) : null}
 
-                      {event?.dates?.length ? (
+                      {event.dates?.length ? (
                         <div className="inline-flex font-light">
                           <div className="relative h-4 w-4 mt-1">
                             <SVG
@@ -168,7 +168,7 @@ export default function Drawer({
                     <div className="my-8 h-[1px] w-full bg-gradient-to-r from-transparent via-neutral-300 to-transparent dark:via-neutral-700" />
 
                     <div className="grid auto-rows-auto gap-8">
-                      {event?.tags && event.tags.length ? (
+                      {event.tags && event.tags.length ? (
                         <div className="inline-flex flex-wrap gap-2 font-medium">
                           {event.tags.map((tag, i) => (
                             <p
@@ -181,7 +181,7 @@ export default function Drawer({
                         </div>
                       ) : null}
 
-                      {event?.description ? (
+                      {event.description ? (
                         <div>
                           <p className="text-xl font-semibold pb-2">
                             Description
@@ -192,24 +192,47 @@ export default function Drawer({
                           />
                         </div>
                       ) : null}
-
-                      {event?.ticket_url ? (
-                        <div>
-                          <p className="text-xl font-semibold pb-2">
-                            Available to book on:
-                          </p>
-                          <a
-                            href={event.ticket_url}
-                            target="_blank"
-                            className="text-accent underline italic wrap-anywhere"
-                          >
-                            {event.ticket_url}
-                          </a>
-                        </div>
-                      ) : null}
                     </div>
                   </div>
                 )}
+              </div>
+              <div className="lg:col-span-3 not-lg:hidden" />
+            </div>
+            <div className="sticky bottom-10 w-full grid lg:grid-cols-12 px-8 py-4 bg-background border-t border-border">
+              <div className="lg:col-span-3 not-lg:hidden" />
+              <div className="lg:col-span-6 grid grid-cols-2 gap-2">
+                {event.ticket_url ? (
+                  <a
+                    href={event.ticket_url}
+                    target="_blank"
+                    className="block w-full text-center border border-border bg-transparent hover:bg-border active:bg-border dark:hover:bg-neutral-700 dark:active:bg-neutral-700 transition-all rounded-lg py-3 font-light"
+                  >
+                    <div className="flex items-center justify-center gap-2">
+                      <SVG
+                        icon="ticket"
+                        className="h-4 w-4 stroke-foreground stroke-[1.5]"
+                      />
+                      <span className="leading-none">Get Tickets</span>
+                    </div>
+                  </a>
+                ) : null}
+                <button
+                  onClick={() => {
+                    setOpen(false); // close drawer
+                    if (typeof onTriggerSave === "function") {
+                      onTriggerSave();
+                    }
+                  }}
+                  className="block w-full text-center border border-border bg-accent text-white hover:opacity-75 selection:opacity-75 active:opacity-75 disabled:opacity-50 disabled:hover:bg-transparent disabled:active:bg-transparent transition-all duration-200 rounded-lg px-4 py-3 font-light"
+                >
+                  <div className="flex items-center justify-center gap-2">
+                    <SVG
+                      icon={"saved"}
+                      className="h-4 w-4 stroke-background dark:stroke-foreground stroke-[1.5]"
+                    />
+                    <span className="leading-none">Save</span>
+                  </div>
+                </button>
               </div>
               <div className="lg:col-span-3 not-lg:hidden" />
             </div>

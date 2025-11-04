@@ -17,8 +17,9 @@ export type Event = {
 export type EventDetailsProps = {
   open: boolean;
   setOpen: Dispatch<SetStateAction<boolean>>;
+  onTriggerSave?: () => void;
   children?: ReactNode;
-  event?: {
+  event: {
     id?: number;
     title?: string;
     description?: string;
