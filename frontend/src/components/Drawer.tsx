@@ -5,6 +5,7 @@ import useMeasure from "react-use-measure";
 import { convertDates } from "@/lib/dateRange";
 import { ReadMore } from "@/components/ReadMore";
 import CloseButton from "@/components/CloseButton";
+import { getVenueUrl, Map } from "@/components/ui/Map";
 import { EventDetailsProps } from "@/types/event.type";
 import {
   motion,
@@ -22,6 +23,7 @@ export default function Drawer({
   event,
   className,
 }: EventDetailsProps) {
+  const { q, url } = getVenueUrl(event.venue ?? "");
   const [isProcessing, setIsProcessing] = useState(false);
 
   // To animate the closing of the drawer element
@@ -131,7 +133,14 @@ export default function Drawer({
                             <SVG icon={"pin"} className={"stroke-accent"} />
                           </div>
                           <p className="font-medium text-accent mx-2">Venue:</p>
-                          <p>{event.venue}</p>
+                          <a
+                            href={url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="underline hover:text-foreground/50 active:text-foreground/50 transition-all duration-150"
+                          >
+                            {event.venue}
+                          </a>
                         </div>
                       ) : null}
 
@@ -167,7 +176,7 @@ export default function Drawer({
 
                     <div className="my-8 h-[1px] w-full bg-gradient-to-r from-transparent via-neutral-300 to-transparent dark:via-neutral-700" />
 
-                    <div className="grid auto-rows-auto gap-8">
+                    <div className="grid auto-rows-auto gap-12">
                       {event.tags && event.tags.length ? (
                         <div className="inline-flex flex-wrap gap-2 font-medium">
                           {event.tags.map((tag, i) => (
@@ -183,13 +192,20 @@ export default function Drawer({
 
                       {event.description ? (
                         <div>
-                          <p className="text-xl font-semibold pb-2">
+                          <p className="text-xl font-semibold mb-4">
                             Description
                           </p>
                           <ReadMore
                             id={"event" + event.id + "_description"}
                             text={event.description.trim()}
                           />
+                        </div>
+                      ) : null}
+
+                      {event.venue ? (
+                        <div>
+                          <p className="text-xl font-semibold mb-4">Location</p>
+                          <Map venue={event.venue} />
                         </div>
                       ) : null}
                     </div>
