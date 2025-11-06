@@ -28,12 +28,15 @@ class AccountSerializer(serializers.HyperlinkedModelSerializer):
     organisation_name = serializers.CharField(
         write_only=True, required=False, allow_blank=True
     )
+    clear_avatar = serializers.CharField(
+        write_only=True, required=False, allow_blank=True
+    )
 
     class Meta:
         model = Account
         fields = ['id', 'url', 'display_name', 'email', 'first_name',
                   'last_name', 'avatar', 'role', 'date_joined', 
-                  'user_profile', 'organiser_profile', 'organisation_name']
+                  'user_profile', 'organiser_profile', 'organisation_name', 'clear_avatar']
         read_only_fields = ["id", "email", "role", "email_verified", "date_joined"]
 
     def to_representation(self, instance):
@@ -52,6 +55,9 @@ class AccountSerializer(serializers.HyperlinkedModelSerializer):
         # Handle organisation_name update for organisers
         organisation_name = validated_data.pop('organisation_name', None)
         
+        # Handle clear_avatar update
+        clear_avatar = validated_data.pop('clear_avatar', None)
+        
         # Update the account fields
         instance = super().update(instance, validated_data)
         
@@ -60,6 +66,16 @@ class AccountSerializer(serializers.HyperlinkedModelSerializer):
             organiser_profile = instance.organiser_profile
             organiser_profile.organisation_name = organisation_name
             organiser_profile.save()
+        
+        # Set avatar to null if clear_avatar is provided
+        if clear_avatar is not None and hasattr(instance, 'avatar'):
+            try:
+                instance.avatar.delete(save=False)
+            except Exception:
+                pass
+
+            instance.avatar = None
+            instance.save(update_fields=['avatar'])
         
         return instance
 
