@@ -13,6 +13,7 @@ type Notif = {
   message: string;
   link_url: string | null;
   created_at: string;
+  deliver_at: string;
   read: boolean;
   justRead?: boolean;
 };

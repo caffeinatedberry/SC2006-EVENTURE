@@ -168,10 +168,21 @@ function NotificationItem({
   notification: Notif;
   onMarkRead: () => void;
 }) {
-  const { id, type, message, link_url, created_at, read, justRead } =
-    notification;
+  const {
+    id,
+    type,
+    message,
+    link_url,
+    created_at,
+    deliver_at,
+    read,
+    justRead,
+  } = notification;
   const seen = read && !justRead;
   const style = getNotifTheme(type);
+  const timestamp = deliver_at
+    ? formatNotificationTime(deliver_at)
+    : formatNotificationTime(created_at);
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   // mark as read once the container comes into the user's screen view
@@ -236,7 +247,7 @@ function NotificationItem({
           </Link>
         ) : null}
         <div className="grid grid-cols-[auto_1fr] w-full text-xs text-foreground/50">
-          <div className="">{formatNotificationTime(created_at)}</div>
+          <div>{timestamp}</div>
           <div className="text-right">{seen ? "Seen" : "New"}</div>
         </div>
       </div>
