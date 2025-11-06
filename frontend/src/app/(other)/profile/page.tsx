@@ -1,14 +1,16 @@
 "use client";
+import { toast } from "sonner";
 import SVG from "@/components/SVG";
 import { useApi } from "@/lib/apiAuth";
 import { formatDate } from "@/lib/utils";
+import { useRef, useState } from "react";
 import { Oops } from "@/components/ui/Oops";
+import { Label } from "@/components/ui/Label";
 import { Loader } from "@/components/ui/Loader";
 import { useQuery } from "@tanstack/react-query";
 import { signOut, useSession } from "next-auth/react";
 import { AccountResponse } from "@/types/account.type";
 import { ProfileUpdateForm } from "@/components/ProfileUpdateForm";
-import { useState } from "react";
 
 
 async function fetchProfile(
@@ -42,7 +44,7 @@ export default function Profile() {
     enabled: !!userId && status === "authenticated",
     staleTime: 60_000, // cache for 60s
     retry: 1,
-    refetchOnMount: 'always',
+    refetchOnMount: "always",
   });
 
   return (
@@ -52,7 +54,11 @@ export default function Profile() {
           <Loader />
         </div>
       ) : isError ? (
-        <Oops onRetry={() => refetch()} isRetrying={isRefetching} details={error?.message} />
+        <Oops
+          onRetry={() => refetch()}
+          isRetrying={isRefetching}
+          details={error?.message}
+        />
       ) : (
         <AccountProfile profile={profile!} />
       )}
@@ -61,24 +67,99 @@ export default function Profile() {
 }
 
 const AccountProfile = ({ profile }: { profile: AccountResponse | null }) => {
-  const [isEditing, setIsEditing] = useState(false);
-
   if (!profile) return null;
+
+  const [isEditing, setIsEditing] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [avatarClear, setAvatarClear] = useState<boolean | null>(null);
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(
+    profile.avatar || null
+  );
+
+  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      // Validate file size (max 5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error("Avatar image must be less than 5MB");
+        return;
+      }
+
+      // Validate file type
+      if (!file.type.startsWith("image/")) {
+        toast.error("Please select an image file");
+        return;
+      }
+
+      setAvatarFile(file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setAvatarPreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleCancel = (save: boolean = false) => {
+    setIsEditing(!isEditing);
+    if (!save) setAvatarPreview(profile.avatar);
+    setAvatarFile(null);
+    setAvatarClear(null);
+  }
 
   return (
     <>
       <div className="grid lg:grid-cols-12 not-lg:grid-rows-12 justify-items-center lg:pb-6">
         <div className="lg:col-span-6 not-lg:row-span-6">
-          <div className="relative lg:h-48 lg:w-48 not-lg:h-32 not-lg:w-32 rounded-full bg-zinc-500 lg:border-24 not-lg:border-16 border-zinc-500 overflow-hidden">
-            {profile.avatar ? (
-              <img
-                src={profile.avatar}
-                alt="Profile avatar"
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <SVG icon={"user"} className={"fill-background"} />
-            )}
+          <div className="relative">
+            <div className="relative lg:h-48 lg:w-48 not-lg:h-32 not-lg:w-32 rounded-full bg-zinc-500 border border-border overflow-hidden">
+              {isEditing ? (
+                <>
+                  {/* Avatar Upload Section */}
+                  <input
+                    ref={fileInputRef}
+                    id="avatar-upload"
+                    type="file"
+                    accept="image/*"
+                    onChange={handleAvatarChange}
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="absolute grid items-center justify-items-center w-full h-full bg-foreground/50"
+                  >
+                    <div className="w-10 h-10">
+                      <SVG icon={"upload"} className={"stroke-background"} />
+                    </div>
+                  </button>
+                </>
+              ) : null}
+              {avatarPreview ? (
+                <img
+                  src={avatarPreview}
+                  alt="Profile avatar"
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className="lg:border-24 not-lg:border-16 border-zinc-500">
+                  <SVG icon={"user"} className={"fill-background "} />
+                </div>
+              )}
+            </div>
+            {isEditing ? (
+              <button
+                onClick={() => {
+                  setAvatarFile(null);
+                  setAvatarPreview(null);
+                  setAvatarClear(true);
+                }}
+                className="absolute w-10 h-10 top-2/3 right-0 bg-background rounded-full border border-border p-2"
+              >
+                <SVG icon={"trash"} className={"stroke-foreground"} />
+              </button>
+            ) : null}
           </div>
         </div>
         <div className="lg:col-span-6 not-lg:row-span-6 lg:justify-self-start">
@@ -93,55 +174,53 @@ const AccountProfile = ({ profile }: { profile: AccountResponse | null }) => {
           </div>
         </div>
       </div>
-      <div className="not-lg:row-span-4 w-full lg:text-left h-full grid auto-rows-[auto_1fr_auto]">
+      <div className="not-lg:row-span-4 w-full text-left h-full grid auto-rows-[auto_1fr_auto]">
         <div className="flex justify-between items-center border-secondary border-b pl-2 pr-2 pb-2">
           <p className="text-2xl font-semibold">Your Profile</p>
           <button
-            onClick={() => setIsEditing(!isEditing)}
+            onClick={() => handleCancel(false)}
             className="text-accent hover:underline text-sm font-medium"
           >
             {isEditing ? "Cancel" : "Edit Profile"}
           </button>
         </div>
-        
+
         {isEditing ? (
-          <ProfileUpdateForm 
-            profile={profile} 
-            onSuccess={() => setIsEditing(false)} 
+          <ProfileUpdateForm
+            profile={profile}
+            onSuccess={() => handleCancel(true)}
+            avatarFile={avatarFile}
+            clearAvatar={avatarClear}
           />
         ) : (
           <div className="p-4 space-y-3">
             <div>
-              <p className="text-sm opacity-70">Display Name</p>
+              <Label className="opacity-50">Display Name</Label>
               <p className="font-medium">{profile.display_name}</p>
             </div>
             <div>
-              <p className="text-sm opacity-70">First Name</p>
+              <Label className="opacity-50">First Name</Label>
               <p className="font-medium">{profile.first_name || "Not set"}</p>
             </div>
             <div>
-              <p className="text-sm opacity-70">Last Name</p>
+              <Label className="opacity-50">Last Name</Label>
               <p className="font-medium">{profile.last_name || "Not set"}</p>
             </div>
             <div>
-              <p className="text-sm opacity-70">Email Address</p>
+              <Label className="opacity-50">Email Address</Label>
               <p className="font-medium">{profile.email}</p>
-            </div>
-            <div>
-              <p className="text-sm opacity-70">Role</p>
-              <p className="font-medium">
-                {profile.role === "U" ? "User" : profile.role === "O" ? "Organiser" : "Admin"}
-              </p>
             </div>
             {profile.organiser_profile?.organisation_name && (
               <div>
                 <p className="text-sm opacity-70">Organisation Name</p>
-                <p className="font-medium">{profile.organiser_profile.organisation_name}</p>
+                <p className="font-medium">
+                  {profile.organiser_profile.organisation_name}
+                </p>
               </div>
             )}
           </div>
         )}
-        
+
         <button
           className="group/btn self-end relative block h-10 w-full rounded-md bg-destructive font-medium text-white duration-150 hover:opacity-75 selection:opacity-75 active:opacity-75 shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:shadow-[0px_1px_0px_0px_#27272a_inset,0px_-1px_0px_0px_#27272a_inset]"
           onClick={() => signOut({ callbackUrl: "/", redirect: false })}
