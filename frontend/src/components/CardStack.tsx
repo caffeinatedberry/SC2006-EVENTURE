@@ -16,6 +16,9 @@ import {
   useRef,
   useState,
   memo,
+  useCallback,
+  Dispatch,
+  SetStateAction,
 } from "react";
 import {
   motion,
@@ -114,6 +117,45 @@ export const CardStack = ({
     });
   }, [items, resetKey]);
 
+  // when local swipe removes an id, we add to removedIdsRef so merges won't re-insert it
+  const markRemoved = useCallback((id: number) => {
+    removedIdsRef.current.add(id);
+    setCards((pv) => pv.filter((c) => c.id !== id));
+  }, []);
+
+  // pass a wrapper setCards to Card to mark removal consistently
+  const safeSetCards = useCallback(
+    (updater: (prev: Event[]) => Event[] | Event[]) => {
+      // if updater is function
+      if (typeof updater === "function") {
+        setCards((prev) => {
+          const next = (updater as (p: Event[]) => Event[])(prev);
+          // if length decreased, those removals are local swipes -> mark them removed
+          if (prev.length > next.length) {
+            const removed = prev.filter(
+              (p) => !next.some((n) => n.id === p.id)
+            );
+            removed.forEach((r) => removedIdsRef.current.add(r.id));
+          }
+          return next;
+        });
+      } else {
+        // if updater is array
+        const next = updater as Event[];
+        setCards((prev) => {
+          if (prev.length > next.length) {
+            const removed = prev.filter(
+              (p) => !next.some((n) => n.id === p.id)
+            );
+            removed.forEach((r) => removedIdsRef.current.add(r.id));
+          }
+          return next;
+        });
+      }
+    },
+    []
+  );
+
   // Handle save
   const saveMutation = useMutation({
     mutationFn: async (eventId: number) => {
@@ -192,6 +234,9 @@ export const CardStack = ({
           <Card
             key={card.id}
             cards={cards}
+            setCards={safeSetCards}
+            markRemoved={markRemoved}
+            user_id={userId}
             handleSave={handleSave}
             handleDismiss={handleDismiss}
             {...card}
@@ -215,6 +260,9 @@ const Card = memo(
     ticket_url,
     organiser,
     cards,
+    setCards,
+    markRemoved,
+    user_id,
     handleSave,
     handleDismiss,
   }: {
@@ -228,6 +276,11 @@ const Card = memo(
     price_type: string;
     ticket_url: string | null;
     organiser: string | null;
+    setCards:
+      | Dispatch<SetStateAction<Event[]>>
+      | ((updater: (prev: Event[]) => Event[]) => void);
+    markRemoved: (id: number) => void;
+    user_id: number | null;
     cards: Event[];
     handleSave: (id: number) => void;
     handleDismiss: (id: number) => void;
@@ -283,7 +336,13 @@ const Card = memo(
         animate(x, 300, { duration: 0.3 });
       } else if (x.get() < -50) {
         setSwipedDirection("left");
-        handleDismiss(id);
+        if (user_id) {
+          handleDismiss(id);
+        } else {
+          // for guests: immediately remove card from stack
+          markRemoved(id);
+          setCards((pv: Event[]) => pv.filter((v) => v.id !== id));
+        }
         animate(x, -300, { duration: 0.3 });
       }
     };
