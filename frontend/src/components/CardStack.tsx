@@ -255,6 +255,7 @@ const Card = memo(
     tags,
     venue,
     dates,
+    times,
     media,
     price_type,
     ticket_url,
@@ -272,6 +273,7 @@ const Card = memo(
     tags: string[];
     venue: string;
     dates: string[];
+    times: string[];
     media: string[];
     price_type: string;
     ticket_url: string | null;
@@ -499,6 +501,7 @@ const Card = memo(
             tags: tags,
             venue: venue,
             dates: dates,
+            times: times,
             price_type: price_type,
             ticket_url: ticket_url,
             organiser: organiser,

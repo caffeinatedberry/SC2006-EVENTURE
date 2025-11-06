@@ -26,6 +26,7 @@ export type EventDetailsProps = {
     tags?: string[];
     venue?: string;
     dates?: string[];
+    times?: string[];
     price_type?: string;
     ticket_url?: string | null;
     organiser?: string | null;

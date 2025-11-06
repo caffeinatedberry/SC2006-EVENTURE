@@ -1,6 +1,7 @@
 "use client";
 import SVG from "./SVG";
 import { useState } from "react";
+import { formatTime } from "@/lib/utils";
 import useMeasure from "react-use-measure";
 import { convertDates } from "@/lib/dateRange";
 import { ReadMore } from "@/components/ReadMore";
@@ -128,8 +129,8 @@ export default function Drawer({
                       ) : null}
 
                       {event.venue ? (
-                        <div className="inline-flex font-light">
-                          <div className="h-4 w-4 mt-1">
+                        <div className="inline-flex font-light bg-border/25 p-2 rounded-lg">
+                          <div className="h-5 w-5 mt-1">
                             <SVG icon={"pin"} className={"stroke-accent"} />
                           </div>
                           <p className="font-medium text-accent mx-2">Venue:</p>
@@ -137,7 +138,7 @@ export default function Drawer({
                             href={url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="underline hover:text-foreground/50 active:text-foreground/50 transition-all duration-150"
+                            className="underline hover:text-foreground/50 active:text-foreground/50 transition-all duration-150 w-full text-right"
                           >
                             {event.venue}
                           </a>
@@ -145,51 +146,57 @@ export default function Drawer({
                       ) : null}
 
                       {event.price_type ? (
-                        <div className="inline-flex font-light">
-                          <div className="h-4 w-4 mt-1">
+                        <div className="inline-flex font-light bg-border/25 p-2 rounded-lg">
+                          <div className="h-5 w-5 mt-1">
                             <SVG icon={"ticket"} className={"stroke-accent"} />
                           </div>
                           <p className="font-medium text-accent mx-2">
                             Ticket:
                           </p>
-                          <p>{event.price_type === "P" ? "Paid" : "Free"}</p>
+                          <p className="w-full text-right">
+                            {event.price_type === "P" ? "$$$" : "FREE"}
+                          </p>
                         </div>
                       ) : null}
 
                       {event.dates?.length ? (
-                        <div className="inline-flex font-light">
-                          <div className="relative h-4 w-4 mt-1">
+                        <div className="inline-flex font-light bg-border/25 p-2 rounded-lg">
+                          <div className="relative h-5 w-5 mt-1">
                             <SVG
                               icon={"calendar"}
-                              className={"stroke-accent"}
+                              className={"stroke-accent stroke-2"}
                             />
                           </div>
                           <p className="font-medium text-accent mx-2">Dates:</p>
-                          <ul>
+                          <ul className="w-full">
                             {event.dates.map((date, i) => (
-                              <li key={i}>{convertDates([date])}</li>
+                              <li key={i} className="inline-flex justify-end w-full gap-2">
+                                <span>{convertDates([date])}</span>
+                                •
+                                <span>{formatTime(date, event.times![i])}</span>
+                              </li>
                             ))}
                           </ul>
                         </div>
                       ) : null}
-                    </div>
 
-                    <div className="my-8 h-[1px] w-full bg-gradient-to-r from-transparent via-neutral-300 to-transparent dark:via-neutral-700" />
-
-                    <div className="grid auto-rows-auto gap-12">
                       {event.tags && event.tags.length ? (
-                        <div className="inline-flex flex-wrap gap-2 font-medium">
+                        <div className="inline-flex flex-wrap gap-2 font-medium mt-4">
                           {event.tags.map((tag, i) => (
                             <p
                               key={i}
-                              className="bg-neutral-300 dark:bg-neutral-600 text-foreground opacity-60 rounded-full px-3 py-1.5 w-fit"
+                              className="bg-border text-foreground opacity-60 rounded-full px-3 py-1.5 w-fit"
                             >
                               #{tag}
                             </p>
                           ))}
                         </div>
                       ) : null}
+                    </div>
 
+                    <div className="my-12 h-[1px] w-full bg-gradient-to-r from-transparent via-neutral-300 to-transparent dark:via-neutral-700" />
+
+                    <div className="grid auto-rows-auto gap-12">
                       {event.description ? (
                         <div>
                           <p className="text-xl font-semibold mb-4">
@@ -214,7 +221,7 @@ export default function Drawer({
               </div>
               <div className="lg:col-span-3 not-lg:hidden" />
             </div>
-            <div className="sticky bottom-10 w-full grid lg:grid-cols-12 px-8 py-4 bg-background border-t border-border">
+            <div className="sticky bottom-0 w-full grid lg:grid-cols-12 px-8 pt-4 pb-14 bg-background border-t border-border">
               <div className="lg:col-span-3 not-lg:hidden" />
               <div className="lg:col-span-6 grid grid-cols-2 gap-2">
                 {event.ticket_url ? (
