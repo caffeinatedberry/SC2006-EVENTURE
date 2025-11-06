@@ -13,9 +13,9 @@ type EventApi = {
   id: number;
   title: string;
   description: string;
-  tags: string[];
-  venue: string | null;
-  dates: string;
+  tags: string[];                 // slugs or names; we slugify anyway
+  venue: string | null;           // venue name (null for online)
+  dates: string;                  // CSV
   price_type: "F" | "P";
   ticket_url: string | null;
   status:
@@ -34,6 +34,7 @@ type EventApi = {
 type VenueType = "ONLINE" | "INDOOR" | "OUTDOOR" | "HYBRID";
 
 const VENUE_TYPES: VenueType[] = ["ONLINE", "INDOOR", "OUTDOOR", "HYBRID"];
+const VENUE_TYPE_TAGS = new Set(["online", "indoor", "outdoor", "hybrid"]);
 const PRICE_TYPES = [
   { value: "F" as const, label: "Free" },
   { value: "P" as const, label: "Paid" },
@@ -64,7 +65,7 @@ async function apiPATCH<T>(path: string, body: any, token?: string): Promise<T> 
       "Content-Type": "application/json",
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
-    body, // pass object; fetchData will stringify once
+    body, // pass object; fetchData stringifies once
   });
   if (!res.ok) {
     const msg =
@@ -115,7 +116,7 @@ export default function EditEventPage() {
   // Editable fields
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [tagsCsv, setTagsCsv] = useState("");
+  const [tagsCsv, setTagsCsv] = useState("");          // raw user-entered tags (may include venue tags)
   const [ticketUrl, setTicketUrl] = useState("");
   const [venueType, setVenueType] = useState<VenueType>("ONLINE");
   const [venueName, setVenueName] = useState("");
@@ -136,15 +137,17 @@ export default function EditEventPage() {
         const ev = await apiGET<EventApi>(`/events/${id}/`, accessToken);
         setTitle(ev.title ?? "");
         setDescription(ev.description ?? "");
-        setTagsCsv((ev.tags ?? []).join(", "));
         setTicketUrl(ev.ticket_url ?? "");
         setDatesCsv(ev.dates ?? "");
         setPriceType(ev.price_type ?? "F");
         setCurrentStatus(ev.status ?? "DRAFT");
 
-        // infer venue (since API returns name only)
+        // Tags to CSV for UI. We keep them as-is; venue tag will be auto-managed on save.
+        setTagsCsv((ev.tags ?? []).join(", "));
+
+        // infer venue type from venue presence (API returns only name)
         if (ev.venue) {
-          setVenueType("INDOOR");
+          setVenueType("INDOOR"); // default when we only know it's not online
           setVenueName(ev.venue);
         } else {
           setVenueType("ONLINE");
@@ -164,6 +167,7 @@ export default function EditEventPage() {
     })();
   }, [id, authStatus, accessToken]);
 
+  // Clean dates CSV
   const cleanedDatesCsv = useMemo(
     () =>
       (datesCsv || "")
@@ -174,20 +178,30 @@ export default function EditEventPage() {
     [datesCsv]
   );
 
+  // Slugify helper
+  function slugify(s: string) {
+    return s
+      .toLowerCase()
+      .trim()
+      .replace(/\s+/g, "-")
+      .replace(/[^a-z0-9-]/g, "");
+  }
+
+  // Build tag_slugs with venue-type auto-management:
+  // 1) parse & slugify all user tags
+  // 2) remove any of the venue-type tags (online/indoor/outdoor/hybrid)
+  // 3) add the current venueType tag exactly once
   const tag_slugs = useMemo(() => {
-    const items = (tagsCsv || "")
+    const fromUser = (tagsCsv || "")
       .split(",")
-      .map((t) => t.trim())
-      .filter(Boolean)
-      .map((t) =>
-        t
-          .toLowerCase()
-          .replace(/\s+/g, "-")
-          .replace(/[^a-z0-9-]/g, "")
-      );
-    const withVt = new Set<string>(items);
-    withVt.add(venueType.toLowerCase());
-    return Array.from(withVt);
+      .map((t) => slugify(t))
+      .filter(Boolean);
+
+    const filtered = fromUser.filter((t) => !VENUE_TYPE_TAGS.has(t));
+    const out = new Set<string>(filtered);
+    out.add(slugify(venueType)); // ensure current venue-type tag present
+
+    return Array.from(out);
   }, [tagsCsv, venueType]);
 
   const isOnline = venueType === "ONLINE";
@@ -218,7 +232,7 @@ export default function EditEventPage() {
         ticket_url: ticketUrl || null,
         price_type: priceType,
         dates: cleanedDatesCsv,
-        tag_slugs,
+        tag_slugs, // <-- venue-type tag normalized here
         venue_name: isOnline ? null : venueName.trim(),
       };
 
@@ -327,14 +341,14 @@ export default function EditEventPage() {
         <Row
           label="Tags (comma-separated)"
           htmlFor="tagsCsv"
-          help='Sent as "tag_slugs" (auto-slugified, lowercased). Venue type is added automatically.'
+          help='Venue-type tags are auto-managed. If you type "online/indoor/outdoor/hybrid", it will be replaced by your current venue type on save.'
         >
           <Input
             id="tagsCsv"
             value={tagsCsv}
             disabled={saving}
             onChange={(e) => setTagsCsv(e.target.value)}
-            placeholder="music, outdoor, family"
+            placeholder="music, family, festival"
           />
         </Row>
 
@@ -369,9 +383,9 @@ export default function EditEventPage() {
               placeholder={
                 venueType === "ONLINE"
                   ? "Disabled for online events"
-                  : "e.g. National Stadium"
+                  : "e.g. Jurong Point"
               }
-              disabled={saving || isOnline}
+              disabled={saving || venueType === "ONLINE"}
               value={venueName}
               onChange={(e) => setVenueName(e.target.value)}
             />
@@ -474,7 +488,7 @@ export default function EditEventPage() {
           <div className="w-full max-w-md rounded-xl bg-white dark:bg-neutral-900 p-5 shadow-xl">
             <h3 className="text-lg font-semibold mb-2">Cancel this event?</h3>
             <p className="text-sm opacity-80 mb-4">
-              This will set the event status to <b>CANCELLED</b>. You can re-submit later if your workflow allows changing status again.
+              This will set the event status to <b>CANCELLED</b>.
             </p>
             <div className="flex gap-2 justify-end">
               <button
