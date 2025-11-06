@@ -4,12 +4,12 @@
   "pk": 1,
   "fields": {
     "password": "pbkdf2_sha256$1000000$BEUBeKtqnTP2UMMDy8qKRM$RCEV4MbedvrZl3b0pSx7lkYWI9B7C//Fsk9Wpxnw+Vc=",
-    "last_login": "2025-11-03T19:30:23.019Z",
+    "last_login": "2025-11-06T19:56:37.616Z",
     "is_superuser": true,
     "display_name": "admin",
     "email": "admin@example.com",
-    "first_name": "",
-    "last_name": "",
+    "first_name": "Admin",
+    "last_name": "of Eventurer",
     "avatar": "",
     "role": "A",
     "email_verified": true,
@@ -29,8 +29,8 @@
     "is_superuser": false,
     "display_name": "org1",
     "email": "org1@example.com",
-    "first_name": "",
-    "last_name": "",
+    "first_name": "Local",
+    "last_name": "Organiser",
     "avatar": "",
     "role": "O",
     "email_verified": true,
@@ -50,8 +50,8 @@
     "is_superuser": false,
     "display_name": "user1",
     "email": "user1@example.com",
-    "first_name": "",
-    "last_name": "",
+    "first_name": "John",
+    "last_name": "Eventurer",
     "avatar": "",
     "role": "U",
     "email_verified": true,
@@ -453,11 +453,11 @@
   "pk": 4,
   "fields": {
     "title": "Rich Brian – “Where Is My Head?” 2025 Asia Tour in Singapore",
-    "description": "",
+    "description": "Rich Brian is bringing his WHERE IS MY HEAD? Tour to stages across Asia and beyond this November and December! The six-date run will kick off in Jakarta before heading to Taipei, Singapore, Hong Kong, Manila and Honolulu.\\n\\nThe tour follows the release of Rich Brian’s latest album WHERE IS MY HEAD? on August 15th - his first full-length album since 2019 - promising an unforgettable experience of fresh music, fan favourites and connection with audiences worldwide.\\n\\nAs part of the highly anticipated tour, Rich Brian will perform live in Singapore on 3 December 2025 at The Theatre at Mediacorp.\\n\\nWritten and largely self-produced, WHERE IS MY HEAD? showcases Brian’s pursuit of greater artistic control and authenticity. Across 15 tracks, the album explores themes of heartbreak and healing, ambition and alienation, memory and self-reinvention. Featuring collaborations with Toro y Moi, Charlotte Day Wilson, DAISY WORLD, Ski Mask The Slump God, Kurtis Wells and redveil, Brian reflects on the fallout of a long-term relationship, the guilt of missing key family milestones and his ongoing search for identity while navigating life between cultures and expectations.\\n\\nConceptually, the album presents two versions of Brian: Maestro, a conductor composing music for the dreams of Movie Brian, who unknowingly exists within the world Maestro creates. This surreal narrative unfolds through a series of music videos and visualisers directed by Jared Hogan, offering fans an immersive and emotionally charged experience.\\n\\nLive Nation members can secure tickets during Live Nation presale on Wednesday, 27 August from 10am until Thursday, 28 August, 11:59pm. Visit livenation.sg for free membership sign up and pre-sale access. General on-sale will begin on Friday, 29 August from 10am local time via www.ticketmaster.sg.\\n\\nThe tour will also offer a variety of VIP packages and experiences. VIP package contents vary based on offer selected. For additional information, visit https://vip.livenation.asia/",
     "venue": "The Theatre at Mediacorp",
     "dates": "2025-12-03",
     "times": "20:00:00",
-    "price_type": "F",
+    "price_type": "P",
     "status": "DRAFT",
     "ticket_url": "https://ticketmaster.sg/ticket/area/25sg_richbrian/2684",
     "organiser": null,
@@ -477,11 +477,11 @@
   "pk": 5,
   "fields": {
     "title": "Singlife Nations Cup 2025",
-    "description": "",
+    "description": "The Singlife Nations Cup returns in 2025, continuing its legacy since 2006 of showcasing premier international netball in Singapore.\\n\\nPrepare for an exciting week of netball at the OCBC Arena from 2 to 8 November 2025, where six teams will compete in a round-robin format. This year’s line-up features defending champions Kenya, Malaysia, the Isle of Man, Papua New Guinea, Singapore Vandas, and Singapore A.\\n\\nAll eyes will be on the rematch between Kenya and the Singapore Vandas. Kenya beat Singapore in last year’s Nations Cup final, but the Vandas responded with a statement win over the African side in the group stage at the UAE Netball Cup in June.\\n\\nThe Singapore Vandas enter the tournament in good form, having reached the final of the UAE Netball Cup, and will aim to use the Nations Cup as a springboard to December’s Southeast Asian Games in Thailand.\\n\\nJoin us at the OCBC Arena to witness spectacular international netball action and cheer Singapore on!",
     "venue": "OCBC Arena",
     "dates": "2025-11-02,2025-11-03,2025-11-04,2025-11-05,2025-11-07,2025-11-08",
     "times": "14:00:00,15:00:00,15:00:00,15:00:00,15:00:00,10:00:00",
-    "price_type": "F",
+    "price_type": "P",
     "status": "DRAFT",
     "ticket_url": "https://ticketmaster.sg/ticket/area/25sg_nationscup/2837",
     "organiser": null,
@@ -501,11 +501,11 @@
   "pk": 6,
   "fields": {
     "title": "Anime Festival Asia Singapore 2025 (AFA)",
-    "description": "",
+    "description": "Anime Festival Asia Singapore 2025 (#AFASG25), the ultimate celebration of anime, cosplay, and gaming in the region, returns from 28th to 30th November at the Suntec Singapore Convention & Exhibition Centre.\\n\\nDon’t miss an epic experience where you can celebrate the latest in Japanese pop culture – with exclusive content, amazing concerts, and even the chance to meet your favourite artists!\\n\\nTreat yourself to three thrilling nights of themed concerts at I LOVE ANISONG, Sponsored by Crunchyroll!\\n\\nDon’t miss the biggest event for the region’s J-Pop and anisong fans, as two more amazing acts join the line-up! \\n\\nFan-favourite ClariS returns, performing on BLAZE Stage on Sunday, 30th November 2025. Meanwhile, Sally Amaki (22/7) joins GLOW stage, performing on Saturday, 29th November 2025.\\n\\n- SPARKLE (Fri): asmi, NOMELON NOLEMON, Sakurazaka46, SPYAIR\\n- GLOW (Sat): fhána, HIMEHINA, nonoc, Sally Amaki (22/7), Shouta Aoi, Yoko Takahashi\\n- BLAZE (Sun): ALI, ClariS, Hachioji-P, Isekaijoucho, May'n, Wednesday Campanella\\n\\n3-Day VIP Cat 1, 1-Day Cat 1, and 1-Day Cat 2 ticketholders stand the chance to win autographed posters from ILA artistes!\\n\\nTop Titles Await on Day Stage!\\nOur Day Stage is a dedicated hall that hosts a variety of special events throughout the entire AFA weekend. This includes guest talk shows with Japanese voice actors, producers, and artists, premiere screenings of new anime titles, and exclusive content direct from Japan!\\n\\nChoose Your Adventure! Multiple Ticket Tiers Available!\\nMultiple ticketing tiers are available for fans to make the most of their Anime Festival Asia experience!",
     "venue": "Suntec Singapore Convention & Exhibition Centre",
     "dates": "2025-11-28,2025-11-29,2025-11-30",
     "times": "10:00:00,10:00:00,10:00:00",
-    "price_type": "F",
+    "price_type": "P",
     "status": "DRAFT",
     "ticket_url": "https://ticketmaster.sg/ticket/area/25sg_afasingapore/2789",
     "organiser": null,
@@ -525,11 +525,11 @@
   "pk": 7,
   "fields": {
     "title": "Tyla: We Wanna Party Asia in Singapore",
-    "description": "",
+    "description": "Grammy ® Award Winning global music sensation Tyla is set to bring her electrifying “We Wanna Party Asia” tour to Singapore this December. The much-anticipated performance will take place on Friday, 5 December 2025, at the vibrant Arena @ EXPO, promising fans an unforgettable night of Afro-fusion beats, dance-floor anthems and unmatched energy.\\n\\nTyla, the South African superstar behind the global hit “Water”, has taken the world by storm with her unique blend of Amapiano, pop, and R&B. Her bold stage presence and genre-defying sound have earned her critical acclaim and a growing international fanbase.\\n\\nThe “We Wanna Party Asia” tour marks Tyla’s first major headlining run across Asia, with Singapore being one of the flagship stops. Fans can expect a high-octane set featuring chart-topping tracks from her debut album, viral dance moments, and exclusive live renditions.\\n\\nLive Nation members can secure tickets during the Live Nation presale starting on 7 August from 12pm until 11:59pm local time. Visit www.livenation.sg for free membership sign up and pre-sale access. General on-sale will begin on Friday, 8 August from 10am local time via www.ticketmaster.sg.",
     "venue": "Arena @ EXPO",
     "dates": "2025-12-05",
     "times": "20:00:00",
-    "price_type": "F",
+    "price_type": "P",
     "status": "DRAFT",
     "ticket_url": "https://ticketmaster.sg/ticket/area/25sg_tyla/2651",
     "organiser": null,
@@ -549,11 +549,11 @@
   "pk": 8,
   "fields": {
     "title": "Passenger Asia 2025 in Singapore",
-    "description": "",
+    "description": "British singer-songwriter Passenger has announced his headline tour in Asia. Passenger will kick off his highly anticipated Asia tour this November in Singapore, followed by Shanghai and Beijing.\\n\\nPassenger is set to perform in Singapore on 26 November at Capitol Theatre. Live Nation members can secure tickets first during Live Nation presale on Monday, 16 June from 10am until 11:59pm. Visit www.livenation.sg for free membership sign up and pre-sale access. General on-sale will begin on Tuesday, 17 June from 10am local time via www.ticketmaster.sg.",
     "venue": "Capitol Theatre",
     "dates": "2025-11-26",
     "times": "20:00:00",
-    "price_type": "F",
+    "price_type": "P",
     "status": "DRAFT",
     "ticket_url": "https://ticketmaster.sg/ticket/area/25sg_passenger/2580",
     "organiser": null,
@@ -573,11 +573,11 @@
   "pk": 9,
   "fields": {
     "title": "SUPER JUNIOR 20th Anniversary TOUR < SUPER SHOW 10 > in Singapore",
-    "description": "",
+    "description": "SUPER JUNIOR, the legendary K-pop group celebrating 20 iconic years in the industry, is finally bringing their milestone <SUPER SHOW 10> to Singapore!\\n\\nJoin us for a spectacular night filled with unforgettable hits, powerful performances, and the signature charisma that has made SUPER JUNIOR a global sensation.\\n\\nSUPER JUNIOR 20th Anniversary TOUR <SUPER SHOW 10> in Singapore\\n\\n📅 Date: 2 & 3 January 2026 (Friday & Saturday)\\n🕗 Time: 8PM & 6PM respectively\\n📍Venue: Singapore Indoor Stadium\\n🎟️ Tickets for Added show on 2 January are Available From:\\n- E.L.F. Member Presale: 07 Oct 2025, 10:00AM - 11:59PM (SGT)\\n- General Sale: 08 Oct 2025, 10:00AM",
     "venue": "Singapore Indoor Stadium",
     "dates": "2026-01-02",
     "times": "20:00:00",
-    "price_type": "F",
+    "price_type": "P",
     "status": "DRAFT",
     "ticket_url": "https://ticketmaster.sg/ticket/area/26sg_superjunior/2892",
     "organiser": null,
@@ -597,11 +597,11 @@
   "pk": 10,
   "fields": {
     "title": "Jeremy Zucker – World Tour 2025 in Singapore",
-    "description": "",
+    "description": "Multi-platinum singer, songwriter and producer Jeremy Zucker is set to return to Asia this year with his highly anticipated 2025 World Tour. Kicking off this November, the tour will bring Jeremy Zucker’s intimate yet electrifying live experience to fans across the region, with stops in Singapore, Kuala Lumpur, Manila, Taipei, and Tokyo.\\n\\nPromoted by AEG Presents Asia, Jeremy Zucker – World Tour 2025 in Singapore will take place on 25 November 2025, Tuesday, at the Capitol Theatre. \\n\\nAudiences can expect an emotive and powerful set, featuring a blend of brand-new songs from his upcoming third full-length album, Garden State (out 22 August), alongside fan favourites including comethru, you were good to me, talk is overrated and always, i’ll care. Known for his raw, honest storytelling and genre-blending sound, Jeremy Zucker’s live performance capture the essence of connection, nostalgia, and vulnerability that have defined his music.\\n\\nSince his emergence in 2015, Jeremy Zucker has amassed over 10 billion global streams and nearly 5 million albums sold worldwide, solidifying his place as one of the most impactful voices of his generation.\\n\\nDon’t miss the chance to experience Jeremy Zucker live in Singapore!",
     "venue": "Capitol Theatre",
     "dates": "2025-11-25",
     "times": "20:00:00",
-    "price_type": "F",
+    "price_type": "P",
     "status": "DRAFT",
     "ticket_url": "https://ticketmaster.sg/ticket/area/25sg_jeremyzucker/2675",
     "organiser": null,
@@ -621,11 +621,11 @@
   "pk": 11,
   "fields": {
     "title": "BLAST Slam IV: Singapore",
-    "description": "",
+    "description": "This is BLAST Slam IV: Singapore.The top teams in the world will descend on Singapore with a chance of winning the lion's share of a $1,000,000 prize pool at first ever BLAST Slam arena show. Expect unparralled production, iconic moments and the best DOTA action this November at the Singapore Indoor Stadium.\\n\\nSeven of the teams have been officially announced - Team Liquid, Team Falcons, PARIVISION, Tundra Esports, Team Spirit, HEROIC and Talon! One additional invite will be announced soon, and four more teams are yet to qualify.\\n\\nHappening on 7 to 9 November at the Singapore Indoor Stadium, tickets are on sale now! Tickets are priced from $11 (single day) or $68 (3-day package).",
     "venue": "Singapore Indoor Stadium",
     "dates": "2025-11-07,2025-11-08,2025-11-09",
     "times": "14:00:00,14:00:00,14:00:00",
-    "price_type": "F",
+    "price_type": "P",
     "status": "ONSALE",
     "ticket_url": "https://ticketmaster.sg/ticket/area/25sg_dotaslam/2671",
     "organiser": null,
@@ -637,6 +637,30 @@
     "tags": [
       17,
       15
+    ]
+  }
+},
+{
+  "model": "event.event",
+  "pk": 12,
+  "fields": {
+    "title": "SEVENTEEN WORLD TOUR [NEW_] IN SINGAPORE",
+    "description": "SEVENTEEN WORLD TOUR [NEW_] IN SINGAPORE\\n\\nAcclaimed as one of the world’s top three touring acts on Billboard’s 2025 Midyear Boxscore Chart, global K-pop icon SEVENTEEN is set to embark on the Asia leg of their highly anticipated SEVENTEEN WORLD TOUR [NEW_], making its way to Singapore on Saturday, 7th March 2026.\\n\\nCelebrating a monumental milestone in their 10th anniversary year, the [NEW_] world tour embodies SEVENTEEN’s spirit of renewal, evolution, and creative reinvention. The tour’s concept — portrayed through its official poster showing the members walking toward an endless horizon — symbolizes new beginnings and limitless possibilities.\\n\\nRenowned for their explosive performances, intricate choreography, and top-tier production, SEVENTEEN has rightfully earned their title as a “performance powerhouse.” Their Incheon concerts sold out instantly, followed by two consecutive sold-out nights at Hong Kong’s Kai Tak Stadium on September 27–28 — the city’s largest venue — with tickets snapped up within minutes. The group then brought their career-spanning show to a nine-date run in the U.S., delivering their first-ever solo stages in America.\\n\\nThe upcoming Singapore stop promises to deliver the same electrifying spectacle — a night filled with powerful performances, stunning visuals, and heartfelt moments, as SEVENTEEN invites fans to step into a bold new chapter with [NEW_].",
+    "venue": "National Stadium",
+    "dates": "2026-03-07",
+    "times": "18:30:00",
+    "price_type": "F",
+    "status": "OFFSALE",
+    "ticket_url": "https://ticketmaster.sg/ticket/area/26sg_seventeen/2966",
+    "organiser": null,
+    "created_at": "2025-11-06T19:56:44.047Z",
+    "updated_at": "2025-11-06T19:56:44.047Z",
+    "published_at": null,
+    "imported": true,
+    "import_source": "TicketMaster",
+    "tags": [
+      13,
+      14
     ]
   }
 },
@@ -1668,6 +1692,138 @@
     "url": "https://s1.ticketm.net/dam/c/25d/09139288-a226-487d-a98d-6136663e325d_106551_RECOMENDATION_16_9.jpg",
     "alt_text": "16_9",
     "sort_order": 9,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 287,
+  "fields": {
+    "event": 12,
+    "url": "https://s1.ticketm.net/dam/a/0ca/ea06dd83-d2f8-454f-8e6a-6a4f06b800ca_SOURCE",
+    "alt_text": "16_9",
+    "sort_order": 0,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 288,
+  "fields": {
+    "event": 12,
+    "url": "https://s1.ticketm.net/dam/a/0ca/ea06dd83-d2f8-454f-8e6a-6a4f06b800ca_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 1,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 289,
+  "fields": {
+    "event": 12,
+    "url": "https://s1.ticketm.net/dam/a/0ca/ea06dd83-d2f8-454f-8e6a-6a4f06b800ca_TABLET_LANDSCAPE_3_2.jpg",
+    "alt_text": "3_2",
+    "sort_order": 2,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 290,
+  "fields": {
+    "event": 12,
+    "url": "https://s1.ticketm.net/dam/a/0ca/ea06dd83-d2f8-454f-8e6a-6a4f06b800ca_RETINA_LANDSCAPE_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 3,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 291,
+  "fields": {
+    "event": 12,
+    "url": "https://s1.ticketm.net/dam/a/0ca/ea06dd83-d2f8-454f-8e6a-6a4f06b800ca_TABLET_LANDSCAPE_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 4,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 292,
+  "fields": {
+    "event": 12,
+    "url": "https://s1.ticketm.net/dam/a/0ca/ea06dd83-d2f8-454f-8e6a-6a4f06b800ca_RETINA_PORTRAIT_3_2.jpg",
+    "alt_text": "3_2",
+    "sort_order": 5,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 293,
+  "fields": {
+    "event": 12,
+    "url": "https://s1.ticketm.net/dam/a/0ca/ea06dd83-d2f8-454f-8e6a-6a4f06b800ca_RETINA_PORTRAIT_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 6,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 294,
+  "fields": {
+    "event": 12,
+    "url": "https://s1.ticketm.net/dam/a/0ca/ea06dd83-d2f8-454f-8e6a-6a4f06b800ca_CUSTOM.jpg",
+    "alt_text": "4_3",
+    "sort_order": 7,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 295,
+  "fields": {
+    "event": 12,
+    "url": "https://s1.ticketm.net/dam/a/0ca/ea06dd83-d2f8-454f-8e6a-6a4f06b800ca_ARTIST_PAGE_3_2.jpg",
+    "alt_text": "3_2",
+    "sort_order": 8,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 296,
+  "fields": {
+    "event": 12,
+    "url": "https://s1.ticketm.net/dam/a/0ca/ea06dd83-d2f8-454f-8e6a-6a4f06b800ca_EVENT_DETAIL_PAGE_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 9,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 297,
+  "fields": {
+    "event": 12,
+    "url": "https://s1.ticketm.net/dam/a/0ca/ea06dd83-d2f8-454f-8e6a-6a4f06b800ca_RECOMENDATION_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 10,
     "imported": true,
     "import_source": "TicketMaster"
   }
