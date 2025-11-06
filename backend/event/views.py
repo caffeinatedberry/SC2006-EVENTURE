@@ -98,12 +98,15 @@ class EventMediaViewSet(viewsets.ModelViewSet):
 class EventViewSet(viewsets.ModelViewSet):
     """
     This endpoint provides actions to list, retrieve, update, and delete Event objects.
+
+    Requires authentication.
     """
     queryset = Event.objects.all().prefetch_related(
         Prefetch("tags", queryset=Tag.objects.all()),
         Prefetch("media", queryset=EventMedia.objects.order_by("sort_order"))
     )
     serializer_class = EventSerializer
+    permission_classes = [permissions.IsAuthenticated]
     filter_backends = [SearchFilter]
     search_fields = ['title', 'description']
 
