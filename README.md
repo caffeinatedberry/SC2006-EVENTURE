@@ -34,7 +34,7 @@ This project is developed as part of the SC2006, Software Engineering, module as
 - `backend/`  
   **Django REST API backend files.** Handles server-side logic and database management.
   - `accounts/` Handles account management, authentication APIs, and email service.
-  - `api/` Handles generic application logic and APIs, contains dummy data for testing.
+  - `api/` Handles generic application logic and APIs (*e.g. endpoint to trigger fetching of data from TicketMaster API*), and contains dummy data for testing.
   - `config/` Main Django project configuration and URL routing.
   - `event/` Handles event management and user-event interaction (*e.g. save/dismiss event*) APIs.
 - `frontend/`  
@@ -248,7 +248,11 @@ You can optionally populate the database with real **Event** data fetched from t
 > Ensure you’ve added a valid **Ticketmaster API key** in your `.env` file before running this command.  
 > Otherwise, the command will fail to fetch data.
 
-Run the following Django management command from the project root:
+Go to the backend API website and send a POST request to trigger the `fetch_tm` Django management command: http://localhost:8000/api/fetch_events/
+
+**OR** 
+
+Run the following command from the project root:
 ```shell
 docker-compose exec backend python manage.py fetch_tm
 ```
