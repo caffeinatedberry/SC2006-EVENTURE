@@ -2,13 +2,13 @@
 import Link from "next/link";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
+import { useEffect, useState } from "react";
 import SVG from "@/components/SVG";
 import { useApi } from "@/lib/apiAuth";
 import { useSession } from "next-auth/react";
 import { SearchInput } from "@/components/SearchInput";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import React from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 export default function Header() {
   const api = useApi();
@@ -20,7 +20,12 @@ export default function Header() {
   const { data: session } = useSession();
   const isAuthenticated = Boolean(session?.user?.id);
   // Pre-fill from current URL (?search=...)
-  const [term, setTerm] = React.useState(sp.get("search") || "");
+  const search = (sp.get("search") || "").trim();
+  const [term, setTerm] = useState<string>(search);
+
+  useEffect(() => {
+    setTerm(search);
+  }, [search]);
 
   // fetch unread count from backend
   const fetchUnreadCount = async (): Promise<number> => {
@@ -83,14 +88,12 @@ export default function Header() {
     },
   ];
 
-  const placeholders = ["Search", "Looking for something?", "Type here"];
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    console.log(e.target.value);
     setTerm(e.target.value);
   };
+  
   const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    console.log("submitted");
     const params = new URLSearchParams();
     const q = term.trim();
 
@@ -99,7 +102,7 @@ export default function Header() {
 
     // Preserve the current pathname if we're already on the search page
     const isSearchPage = pathname === "/search";
-    router.push(`${isSearchPage ? pathname : "/search"}?${params.toString()}`, { scroll: false });
+    router.replace(`${isSearchPage ? pathname : "/search"}?${params.toString()}`);
   };
 
   return (
@@ -166,7 +169,9 @@ export default function Header() {
                 </div>
                 <span
                   className={`${
-                    active ? "lg:text-accent" : "lg:text-foreground not-lg:text-foreground/75"
+                    active
+                      ? "lg:text-accent"
+                      : "lg:text-foreground not-lg:text-foreground/75"
                   } ${activeOpacity}`}
                 >
                   {item.label}
@@ -185,17 +190,15 @@ export default function Header() {
       <div className="lg:row-span-54 not-lg:hidden"></div>
       {/* Desktop Search - Search Bar Input */}
       <div className="lg:row-span-1 not-lg:hidden">
-        <SearchInput
-          placeholders={placeholders}
-          onChange={handleChange}
-          onSubmit={onSubmit}
-        />
+        <SearchInput onChange={handleChange} onSubmit={onSubmit} />
       </div>
       {/* Mobile Search */}
       <div className="lg:hidden not-lg:col-span-2">
-        <div className="relative h-6 w-6">
-          <SVG icon={"search"} className={"stroke-foreground"} />
-        </div>
+        <Link href={"/search"}>
+          <div className="relative h-6 w-6">
+            <SVG icon={"search"} className={"stroke-foreground"} />
+          </div>
+        </Link>
       </div>
     </header>
   );

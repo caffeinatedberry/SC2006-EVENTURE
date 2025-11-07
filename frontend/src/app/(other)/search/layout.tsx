@@ -1,18 +1,14 @@
-import React from "react";
 import type { Metadata } from "next";
+import AuthGuard from "@/components/auth/AuthGuard";
 
 export const metadata: Metadata = {
-  title: "Search - Eventure",
+  title: "Search Events - Eventure",
 };
 
-interface SearchLayoutProps {
+export default function SearchLayout({
+  children,
+}: Readonly<{
   children: React.ReactNode;
-}
-
-export default function SearchLayout({ children }: SearchLayoutProps): React.ReactElement {
-  return (
-    <div className="container mx-auto px-4">
-      {children}
-    </div>
-  );
+}>) {
+  return <AuthGuard>{children}</AuthGuard>;
 }
