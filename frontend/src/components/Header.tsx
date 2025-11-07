@@ -6,16 +6,21 @@ import SVG from "@/components/SVG";
 import { useApi } from "@/lib/apiAuth";
 import { useSession } from "next-auth/react";
 import { SearchInput } from "@/components/SearchInput";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import React from "react";
 
 export default function Header() {
   const api = useApi();
   const pathname: string = usePathname();
-  const callbackUrl: string | null = useSearchParams().get("callback_url");
+  const router = useRouter();
+  const sp = useSearchParams();
+  const callbackUrl: string | null = sp.get("callback_url");
   const currentPath: string = pathname + "?callback_url=" + callbackUrl;
   const { data: session } = useSession();
   const isAuthenticated = Boolean(session?.user?.id);
+  // Pre-fill from current URL (?search=...)
+  const [term, setTerm] = React.useState(sp.get("search") || "");
 
   // fetch unread count from backend
   const fetchUnreadCount = async (): Promise<number> => {
@@ -81,10 +86,20 @@ export default function Header() {
   const placeholders = ["Search", "Looking for something?", "Type here"];
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     console.log(e.target.value);
+    setTerm(e.target.value);
   };
   const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     console.log("submitted");
+    const params = new URLSearchParams();
+    const q = term.trim();
+
+    if (q) params.set("search", q);
+    else params.delete("search"); // clear filter when empty
+
+    // Preserve the current pathname if we're already on the search page
+    const isSearchPage = pathname === "/search";
+    router.push(`${isSearchPage ? pathname : "/search"}?${params.toString()}`, { scroll: false });
   };
 
   return (
