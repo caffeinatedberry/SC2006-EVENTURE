@@ -1,4 +1,5 @@
 from django.db import models
+from django.db.models import F
 from django.conf import settings
 from django.utils import timezone
 from event.models import Event
@@ -23,7 +24,7 @@ class NotificationManager(models.Manager):
         return self.filter(account=user).filter(
             models.Q(deliver_at__lte=timezone.now()) |\
             models.Q(deliver_at__isnull=True)
-        ).select_related("event")
+        ).select_related("event").order_by(F('deliver_at').desc(nulls_last=True), F('created_at').desc())
 
     def mark_all_read_for_user(self, user):
         return self.for_user(user).filter(read=False).update(read=True)

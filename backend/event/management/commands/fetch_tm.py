@@ -129,6 +129,7 @@ class Command(BaseCommand):
                                     type=ntype,
                                     message=f"{event_obj.title} has updated its status to {event_obj.status}!",
                                     event=event_obj,
+                                    deliver_at=timezone.now()
                                 )
                     except Exception as e:
                         self.stderr.write(
