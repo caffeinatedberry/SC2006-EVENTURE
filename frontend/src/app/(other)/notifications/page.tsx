@@ -139,12 +139,12 @@ export default function Notifications() {
               </li>
             ))}
           </ul>
-          <div className="self-start mt-12 mb-8">
+          <div className="w-full self-start mt-10 mb-4 text-center">
             {hasNextPage ? (
               <button
                 onClick={() => fetchNextPage()}
                 disabled={isFetchingNextPage}
-                className="group/btn relative block uppercase px-4 py-2 rounded-md bg-background font-medium text-foreground border border-neutral-200 dark:border-neutral-700 duration-150 hover:opacity-75 selection:opacity-75 active:opacity-75 shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:shadow-[0px_1px_0px_0px_#27272a_inset,0px_-1px_0px_0px_#27272a_inset]"
+                className="block w-full font-medium uppercase border border-neutral-200 dark:border-neutral-700 bg:transparent hover:bg-neutral-200 active:bg-neutral-200 dark:hover:bg-neutral-700 dark:active:bg-neutral-700 disabled:opacity-50 disabled:hover:bg-transparent disabled:active:bg-transparent transition-all rounded-lg px-4 py-3 mt-4"
               >
                 {isFetchingNextPage ? "Loading..." : "Load more"}
               </button>
