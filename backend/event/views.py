@@ -108,7 +108,7 @@ class EventViewSet(viewsets.ModelViewSet):
     serializer_class = EventSerializer
     permission_classes = [permissions.IsAuthenticated]
     filter_backends = [SearchFilter]
-    search_fields = ['title', 'description']
+    search_fields = ['title', 'tags__slug', 'tags__display_name']
 
 
 class SavedEventViewSet(viewsets.ModelViewSet):

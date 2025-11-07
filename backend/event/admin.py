@@ -32,7 +32,7 @@ class EventAdmin(admin.ModelAdmin):
     inlines = [EventMediaInline]
     list_display = ['id', 'title', 'venue', 'price_type', 'status', 'ticket_url']
     list_filter = ['tags', 'venue', 'price_type', 'status']
-    search_fields = ['title', 'description']
+    search_fields = ['title', 'tags__slug', 'tags__display_name']
 
 
 @admin.register(SavedEvent)
