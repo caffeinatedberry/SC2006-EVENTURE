@@ -1,8 +1,8 @@
 from rest_framework import serializers
 from django.utils.text import slugify
-from django.db import transaction  # NEW
+from django.db import transaction
 
-from .models import Tag, Venue, Event, EventMedia, SavedEvent, DismissedEvent
+from .models import Tag, Venue, Event, EventMedia, SavedEvent, DismissedEvent, VenueType
 
 
 class TagSerializer(serializers.ModelSerializer):
@@ -24,10 +24,10 @@ class EventMediaSerializer(serializers.ModelSerializer):
 
 
 class EventSerializer(serializers.ModelSerializer):
-    # Make media WRITEABLE so incoming nested data is validated & available in create()
+    # Make media WRITEABLE 
     media = EventMediaSerializer(many=True, required=False)
 
-    # READ-ONLY representations for existing relations
+    # READ-ONLY 
     tags = serializers.SlugRelatedField(
         many=True, slug_field='slug', read_only=True
     )
@@ -50,6 +50,13 @@ class EventSerializer(serializers.ModelSerializer):
         allow_null=True,
         help_text="Venue name; will be created if missing.",
     )
+  
+    venue_type = serializers.ChoiceField(
+        choices=VenueType.choices,
+        write_only=True,
+        required=False,
+        help_text="ONLINE | INDOOR | OUTDOOR | HYBRID",
+    )
 
     class Meta:
         model = Event
@@ -59,7 +66,7 @@ class EventSerializer(serializers.ModelSerializer):
             'dates', 'price_type', 'status', 'ticket_url', 'organiser',
             'created_at', 'updated_at', 'published_at',
             # write-only helpers:
-            'tag_slugs', 'venue_name',
+            'tag_slugs', 'venue_name', 'venue_type',
         ]
         read_only_fields = ('created_at', 'updated_at')
 
@@ -78,18 +85,27 @@ class EventSerializer(serializers.ModelSerializer):
             tag_objs.append(tag)
         return tag_objs
 
-    def _upsert_venue(self, name):
+    def _upsert_venue(self, name, vtype=None):
         vname = (name or "").strip()
         if not vname:
             return None
-        venue, _ = Venue.objects.get_or_create(name=vname[:255])
+        # Create with provided type, or default to ONLINE if absent
+        venue, created = Venue.objects.get_or_create(
+            name=vname[:255],
+            defaults={'type': vtype or VenueType.ONLINE}
+        )
+        # If existed and a different type is supplied, update it
+        if not created and vtype and venue.type != vtype:
+            venue.type = vtype
+            venue.save(update_fields=['type'])
         return venue
 
     @transaction.atomic
     def create(self, validated_data):
-        media_data = validated_data.pop('media', [])          # <-- take nested media
+        media_data = validated_data.pop('media', [])
         tag_slugs = validated_data.pop('tag_slugs', [])
         venue_name = validated_data.pop('venue_name', None)
+        vtype = validated_data.pop('venue_type', None)
 
         event = Event.objects.create(**validated_data)
 
@@ -99,7 +115,7 @@ class EventSerializer(serializers.ModelSerializer):
                 event.tags.set(tags)
 
         if venue_name is not None:
-            venue = self._upsert_venue(venue_name)
+            venue = self._upsert_venue(venue_name, vtype)
             if venue:
                 event.venue = venue
                 event.save(update_fields=['venue'])
@@ -117,11 +133,11 @@ class EventSerializer(serializers.ModelSerializer):
 
     @transaction.atomic
     def update(self, instance, validated_data):
-        media_data = validated_data.pop('media', None)        # None => not provided (no change)
+        media_data = validated_data.pop('media', None)        # None ( not provided )
         tag_slugs = validated_data.pop('tag_slugs', None)
         venue_name = validated_data.pop('venue_name', None)
+        vtype = validated_data.pop('venue_type', None)
 
-        # Update scalar fields
         for field in [
             'title', 'description', 'dates', 'price_type',
             'status', 'ticket_url', 'organiser', 'published_at'
@@ -135,7 +151,7 @@ class EventSerializer(serializers.ModelSerializer):
             instance.tags.set(tags)
 
         if venue_name is not None:
-            venue = self._upsert_venue(venue_name)
+            venue = self._upsert_venue(venue_name, vtype)
             instance.venue = venue  # can be None
             instance.save(update_fields=['venue'])
 
@@ -157,6 +173,7 @@ class SavedEventSerializer(serializers.ModelSerializer):
     class Meta:
         model = SavedEvent
         fields = '__all__'
+
 
 class DismissedEventSerializer(serializers.ModelSerializer):
     class Meta:
