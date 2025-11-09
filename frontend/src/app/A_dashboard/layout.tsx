@@ -1,7 +1,7 @@
 // app/(other)/O_dashboard/layout.tsx
 import "@/styles/globals.css";
 import Image from "next/image";
-import Footer from "@/components/Footer";
+import Footer from "@/components/AdminFooter";
 import Header from "@/components/AdminHeader";
 
 export const metadata = {
