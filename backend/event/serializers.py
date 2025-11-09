@@ -2,7 +2,15 @@ from rest_framework import serializers
 from django.utils.text import slugify
 from django.db import transaction
 
-from .models import Tag, Venue, Event, EventMedia, SavedEvent, DismissedEvent, VenueType
+from .models import (
+    Tag,
+    Venue,
+    Event,
+    EventMedia,
+    SavedEvent,
+    DismissedEvent,
+    VenueType,
+)
 
 
 class TagSerializer(serializers.ModelSerializer):
@@ -27,7 +35,7 @@ class EventSerializer(serializers.ModelSerializer):
     # Make media WRITEABLE 
     media = EventMediaSerializer(many=True, required=False)
 
-    # READ-ONLY 
+    # READ-ONLY representations for existing relations
     tags = serializers.SlugRelatedField(
         many=True, slug_field='slug', read_only=True
     )
@@ -50,7 +58,7 @@ class EventSerializer(serializers.ModelSerializer):
         allow_null=True,
         help_text="Venue name; will be created if missing.",
     )
-  
+ 
     venue_type = serializers.ChoiceField(
         choices=VenueType.choices,
         write_only=True,
@@ -86,15 +94,18 @@ class EventSerializer(serializers.ModelSerializer):
         return tag_objs
 
     def _upsert_venue(self, name, vtype=None):
+        """
+        Create or fetch a Venue by name. If creating, set its type.
+        If existing and a different vtype is provided, update the type.
+        """
         vname = (name or "").strip()
         if not vname:
             return None
-        # Create with provided type, or default to ONLINE if absent
+
         venue, created = Venue.objects.get_or_create(
             name=vname[:255],
             defaults={'type': vtype or VenueType.ONLINE}
         )
-        # If existed and a different type is supplied, update it
         if not created and vtype and venue.type != vtype:
             venue.type = vtype
             venue.save(update_fields=['type'])
@@ -133,11 +144,14 @@ class EventSerializer(serializers.ModelSerializer):
 
     @transaction.atomic
     def update(self, instance, validated_data):
-        media_data = validated_data.pop('media', None)        # None ( not provided )
+        media_data = validated_data.pop('media', None)        # None 
         tag_slugs = validated_data.pop('tag_slugs', None)
-        venue_name = validated_data.pop('venue_name', None)
+
+        _MISSING = object()
+        venue_name = validated_data.pop('venue_name', _MISSING)
         vtype = validated_data.pop('venue_type', None)
 
+        # Update scalar fields
         for field in [
             'title', 'description', 'dates', 'price_type',
             'status', 'ticket_url', 'organiser', 'published_at'
@@ -150,9 +164,10 @@ class EventSerializer(serializers.ModelSerializer):
             tags = self._upsert_tags(tag_slugs)
             instance.tags.set(tags)
 
-        if venue_name is not None:
-            venue = self._upsert_venue(venue_name, vtype)
-            instance.venue = venue  # can be None
+        # If venue_name was provided (even if null), update/clear the venue
+        if venue_name is not _MISSING:
+            venue = self._upsert_venue(venue_name, vtype)  
+            instance.venue = venue
             instance.save(update_fields=['venue'])
 
         # If media is provided, replace current set with provided list

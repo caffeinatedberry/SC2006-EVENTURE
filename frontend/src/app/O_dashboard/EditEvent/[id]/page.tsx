@@ -13,9 +13,9 @@ type EventApi = {
   id: number;
   title: string;
   description: string;
-  tags: string[];                 // slugs or names; we slugify anyway
-  venue: string | null;           // venue name (null for online)
-  dates: string;                  // CSV
+  tags: string[];
+  venue: string | null;
+  dates: string;
   price_type: "F" | "P";
   ticket_url: string | null;
   status:
@@ -65,7 +65,7 @@ async function apiPATCH<T>(path: string, body: any, token?: string): Promise<T> 
       "Content-Type": "application/json",
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
-    body, // pass object; fetchData stringifies once
+    body,
   });
   if (!res.ok) {
     const msg =
@@ -108,6 +108,7 @@ export default function EditEventPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [cancelling, setCancelling] = useState(false);
+  const [submittingApproval, setSubmittingApproval] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
 
   const [error, setError] = useState<string | null>(null);
@@ -116,7 +117,7 @@ export default function EditEventPage() {
   // Editable fields
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [tagsCsv, setTagsCsv] = useState("");          // raw user-entered tags (may include venue tags)
+  const [tagsCsv, setTagsCsv] = useState("");
   const [ticketUrl, setTicketUrl] = useState("");
   const [venueType, setVenueType] = useState<VenueType>("ONLINE");
   const [venueName, setVenueName] = useState("");
@@ -142,12 +143,11 @@ export default function EditEventPage() {
         setPriceType(ev.price_type ?? "F");
         setCurrentStatus(ev.status ?? "DRAFT");
 
-        // Tags to CSV for UI. We keep them as-is; venue tag will be auto-managed on save.
         setTagsCsv((ev.tags ?? []).join(", "));
 
-        // infer venue type from venue presence (API returns only name)
+        // If API doesn't expose venue type, infer from presence of venue
         if (ev.venue) {
-          setVenueType("INDOOR"); // default when we only know it's not online
+          setVenueType("INDOOR"); // default non-online
           setVenueName(ev.venue);
         } else {
           setVenueType("ONLINE");
@@ -187,10 +187,7 @@ export default function EditEventPage() {
       .replace(/[^a-z0-9-]/g, "");
   }
 
-  // Build tag_slugs with venue-type auto-management:
-  // 1) parse & slugify all user tags
-  // 2) remove any of the venue-type tags (online/indoor/outdoor/hybrid)
-  // 3) add the current venueType tag exactly once
+  // Build tag_slugs; ensure current venue type tag is present, and other venue-type tags are removed
   const tag_slugs = useMemo(() => {
     const fromUser = (tagsCsv || "")
       .split(",")
@@ -199,24 +196,59 @@ export default function EditEventPage() {
 
     const filtered = fromUser.filter((t) => !VENUE_TYPE_TAGS.has(t));
     const out = new Set<string>(filtered);
-    out.add(slugify(venueType)); // ensure current venue-type tag present
-
+    out.add(slugify(venueType));
     return Array.from(out);
   }, [tagsCsv, venueType]);
 
   const isOnline = venueType === "ONLINE";
 
-  async function onSave(e: React.FormEvent) {
-    e.preventDefault();
-    if (!id) return;
-
+  //Build Payload and Validatee
+  function buildPayloadAndValidate(opts?: { forcePending?: boolean }) {
     const errs: string[] = [];
     if (!title.trim()) errs.push("Title is required.");
     if (!cleanedDatesCsv) errs.push("At least one date is required.");
     if (!isOnline && !venueName.trim())
       errs.push("Venue name is required for non-online events.");
-    if (errs.length) {
-      setError(errs.join("\n"));
+
+    if (errs.length) return { error: errs.join("\n") as string, payload: null as any };
+
+    const payload: any = {
+      title: title.trim(),
+      description,
+      ticket_url: ticketUrl || null,
+      price_type: priceType,
+      dates: cleanedDatesCsv,
+      tag_slugs,
+      venue_name: isOnline ? null : venueName.trim(),
+      venue_type: venueType, 
+    };
+
+    if (mediaUrl.trim()) {
+      payload.media = [
+        {
+          url: mediaUrl.trim(),
+          alt_text: mediaAlt.trim(),
+          sort_order: 0,
+        },
+      ];
+    }
+
+    if (opts?.forcePending) {
+      payload.status = "PENDING";
+    } else if (currentStatus !== "DRAFT") {
+      payload.status = "PENDING"; //If its draft and submitted, change status to pending
+    }
+
+    return { error: null as any, payload };
+  }
+
+  async function onSave(e: React.FormEvent) {
+    e.preventDefault();
+    if (!id) return;
+
+    const { error: vErr, payload } = buildPayloadAndValidate();
+    if (vErr) {
+      setError(vErr);
       setSuccess(null);
       return;
     }
@@ -226,38 +258,11 @@ export default function EditEventPage() {
       setError(null);
       setSuccess(null);
 
-      const payload: any = {
-        title: title.trim(),
-        description,
-        ticket_url: ticketUrl || null,
-        price_type: priceType,
-        dates: cleanedDatesCsv,
-        tag_slugs, // <-- venue-type tag normalized here
-        venue_name: isOnline ? null : venueName.trim(),
-      };
-
-      // include media if provided (requires nested media support server-side)
-      if (mediaUrl.trim()) {
-        payload.media = [
-          {
-            url: mediaUrl.trim(),
-            alt_text: mediaAlt.trim(),
-            sort_order: 0,
-          },
-        ];
-      }
-
-      // Only flip to PENDING if current status is not DRAFT
-      if (currentStatus !== "DRAFT") {
-        payload.status = "PENDING";
-      }
-
       await apiPATCH<EventApi>(`/events/${id}/`, payload, accessToken);
 
+      const keptDraft = currentStatus === "DRAFT";
       setSuccess(
-        currentStatus === "DRAFT"
-          ? "✅ Updated! Status kept as DRAFT."
-          : "✅ Updated! Status set to PENDING."
+        keptDraft ? "✅ Updated! Status kept as DRAFT." : "✅ Updated! Status set to PENDING."
       );
 
       setTimeout(() => router.push("/O_dashboard/MyRequests"), 800);
@@ -265,6 +270,34 @@ export default function EditEventPage() {
       setError(String(e?.message || "Save failed"));
     } finally {
       setSaving(false);
+    }
+  }
+
+
+  async function onSubmitForApproval() {
+    if (!id) return;
+
+    const { error: vErr, payload } = buildPayloadAndValidate({ forcePending: true });
+    if (vErr) {
+      setError(vErr);
+      setSuccess(null);
+      return;
+    }
+
+    try {
+      setSubmittingApproval(true);
+      setError(null);
+      setSuccess(null);
+
+      await apiPATCH(`/events/${id}/`, payload, accessToken);
+
+      setCurrentStatus("PENDING");
+      setSuccess("✅ Submitted for approval. Status set to PENDING.");
+      setTimeout(() => router.push("/O_dashboard/MyRequests"), 800);
+    } catch (e: any) {
+      setError(String(e?.message || "Submit for approval failed"));
+    } finally {
+      setSubmittingApproval(false);
     }
   }
 
@@ -299,7 +332,7 @@ export default function EditEventPage() {
     <div className="px-4 pb-10 max-w-3xl mx-auto">
       <div className="flex items-center justify-between mb-4">
         <h1 className="text-2xl font-semibold">Edit Event</h1>
-        <Link
+      <Link
           href="/O_dashboard/MyRequests"
           className="px-3 py-1.5 rounded border hover:bg-neutral-50 dark:hover:bg-neutral-800"
         >
@@ -323,7 +356,7 @@ export default function EditEventPage() {
           <Input
             id="title"
             value={title}
-            disabled={saving}
+            disabled={saving || submittingApproval}
             onChange={(e) => setTitle(e.target.value)}
           />
         </Row>
@@ -333,7 +366,7 @@ export default function EditEventPage() {
             id="description"
             className="w-full rounded-md border px-3 py-2 min-h-[140px]"
             value={description}
-            disabled={saving}
+            disabled={saving || submittingApproval}
             onChange={(e) => setDescription(e.target.value)}
           />
         </Row>
@@ -346,7 +379,7 @@ export default function EditEventPage() {
           <Input
             id="tagsCsv"
             value={tagsCsv}
-            disabled={saving}
+            disabled={saving || submittingApproval}
             onChange={(e) => setTagsCsv(e.target.value)}
             placeholder="music, family, festival"
           />
@@ -357,7 +390,7 @@ export default function EditEventPage() {
             <select
               id="venueType"
               className="w-full rounded-md border px-3 py-2"
-              disabled={saving}
+              disabled={saving || submittingApproval}
               value={venueType}
               onChange={(e) => setVenueType(e.target.value as VenueType)}
             >
@@ -385,7 +418,7 @@ export default function EditEventPage() {
                   ? "Disabled for online events"
                   : "e.g. Jurong Point"
               }
-              disabled={saving || venueType === "ONLINE"}
+              disabled={saving || submittingApproval || venueType === "ONLINE"}
               value={venueName}
               onChange={(e) => setVenueName(e.target.value)}
             />
@@ -396,7 +429,7 @@ export default function EditEventPage() {
           <Input
             id="datesCsv"
             placeholder="2025-12-01, 2025-12-05"
-            disabled={saving}
+            disabled={saving || submittingApproval}
             value={datesCsv}
             onChange={(e) => setDatesCsv(e.target.value)}
           />
@@ -407,7 +440,7 @@ export default function EditEventPage() {
             <select
               id="priceType"
               className="w-full rounded-md border px-3 py-2"
-              disabled={saving}
+              disabled={saving || submittingApproval}
               value={priceType}
               onChange={(e) => setPriceType(e.target.value as "F" | "P")}
             >
@@ -424,7 +457,7 @@ export default function EditEventPage() {
               id="ticket_url"
               type="url"
               placeholder="https://ticketing.example.com/event/123"
-              disabled={saving}
+              disabled={saving || submittingApproval}
               value={ticketUrl}
               onChange={(e) => setTicketUrl(e.target.value)}
             />
@@ -438,7 +471,7 @@ export default function EditEventPage() {
               id="mediaUrl"
               type="url"
               placeholder="https://example.com/image.jpg"
-              disabled={saving}
+              disabled={saving || submittingApproval}
               value={mediaUrl}
               onChange={(e) => setMediaUrl(e.target.value)}
             />
@@ -447,7 +480,7 @@ export default function EditEventPage() {
             <Input
               id="mediaAlt"
               placeholder="Describe the image"
-              disabled={saving}
+              disabled={saving || submittingApproval}
               value={mediaAlt}
               onChange={(e) => setMediaAlt(e.target.value)}
             />
@@ -457,11 +490,23 @@ export default function EditEventPage() {
         <div className="flex flex-wrap gap-3 pt-2 items-center">
           <button
             type="submit"
-            disabled={saving}
+            disabled={saving || submittingApproval}
             className="px-4 py-2 rounded-md bg-accent text-white hover:opacity-85 disabled:opacity-60"
           >
             {saving ? "Updating..." : "Update Event"}
           </button>
+
+          {/* Submit for approval = updates all fields + sets status to PENDING; only when DRAFT */}
+          {currentStatus === "DRAFT" && (
+            <button
+              type="button"
+              onClick={onSubmitForApproval}
+              disabled={submittingApproval || saving}
+              className="px-4 py-2 rounded-md bg-blue-600 text-white hover:opacity-90 disabled:opacity-60"
+            >
+              {submittingApproval ? "Submitting..." : "Submit for Approval"}
+            </button>
+          )}
 
           <Link
             href="/O_dashboard/MyRequests"
