@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/Input";
 import { Loader } from "@/components/ui/Loader";
 import { fetchData } from "@/lib/api";
 
-/* ---------- Types ---------- */
+//Types
 type CreatedEventResponse = {
   id: number;
   title: string;
@@ -49,7 +49,7 @@ async function apiPOST<T>(path: string, body: any, token?: string): Promise<T> {
   return res.data as T;
 }
 
-/* ---------- Constants ---------- */
+//Contsants
 const PRICE_TYPES = [
   { value: "F", label: "Free" },
   { value: "P", label: "Paid" },
@@ -58,7 +58,6 @@ const PRICE_TYPES = [
 const VENUE_TYPES = ["ONLINE", "INDOOR", "OUTDOOR", "HYBRID"] as const;
 type VenueType = (typeof VENUE_TYPES)[number];
 
-/* ================= Page ================= */
 export default function CreateEventPage() {
   const { data: session, status } = useSession();
   const accessToken: string | undefined =
@@ -69,7 +68,7 @@ export default function CreateEventPage() {
     (session as any)?.user?.id ||
     null;
 
-  // ------- form state -------
+  //Form States
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [tagsCsv, setTagsCsv] = useState("");
@@ -86,11 +85,9 @@ export default function CreateEventPage() {
   const [nonFieldError, setNonFieldError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
-  // 🔹 When venue type is ONLINE, clear venue name
+  // Clear venue name when ONLINE
   useEffect(() => {
-    if (venueType === "ONLINE") {
-      setVenueName("");
-    }
+    if (venueType === "ONLINE") setVenueName("");
   }, [venueType]);
 
   const cleanedDatesCsv = useMemo(
@@ -119,7 +116,7 @@ export default function CreateEventPage() {
     return Array.from(set);
   }, [tagSlugsArray, venueType]);
 
-  /* ---------- Core Submit ---------- */
+
   async function submitEvent(statusValue: "DRAFT" | "PENDING") {
     setIsSubmitting(true);
     setErrors({});
@@ -128,10 +125,18 @@ export default function CreateEventPage() {
 
     try {
       const fErrs: Record<string, string[]> = {};
+
+      // Required field checks
       if (!title.trim()) fErrs.title = ["Title is required."];
+      if (!description.trim()) fErrs.description = ["Description is required."];
+      if (!tagsCsv.trim()) fErrs.tagsCsv = ["At least one tag is required."];
       if (!cleanedDatesCsv) fErrs.dates = ["At least one date is required."];
+      if (!priceType) fErrs.price_type = ["Price type is required."];
+      if (!ticketUrl.trim()) fErrs.ticket_url = ["Ticket URL is required."];
+      if (!mediaUrl.trim()) fErrs.mediaUrl = ["Media URL is required."];
 
       const isOnline = venueType === "ONLINE";
+      if (!venueType) fErrs.venueType = ["Venue type is required."];
       if (!isOnline && !venueName.trim()) {
         fErrs.venue_name = ["Venue name is required for non-online events."];
       }
@@ -142,30 +147,26 @@ export default function CreateEventPage() {
         return;
       }
 
-      // ----- Single request: Create Event (+ optional media) -----
       const payload: any = {
         title: title.trim(),
-        description,
+        description: description.trim(),
         tag_slugs: finalTagSlugs,
-        venue_name: venueType === "ONLINE" ? null : venueName.trim() || null,
+        venue_name: isOnline ? null : venueName.trim(),
+        venue_type: venueType,
         dates: cleanedDatesCsv,
         price_type: priceType,
         status: statusValue,
-        ticket_url: ticketUrl || null,
+        ticket_url: ticketUrl.trim(),
         organiser: organiserId,
         published_at: null,
-      };
-
-      // 👇 Treat image like ticket_url: if provided, include as inline media data.
-      if (mediaUrl.trim()) {
-        payload.media = [
+        media: [
           {
             url: mediaUrl.trim(),
             alt_text: mediaAlt.trim(),
             sort_order: 0,
           },
-        ];
-      }
+        ],
+      };
 
       await apiPOST<CreatedEventResponse>("/events/", payload, accessToken);
 
@@ -212,26 +213,27 @@ export default function CreateEventPage() {
     );
   }
 
-  /* ---------- UI ---------- */
+  //UI
   return (
-    <div className="mx-auto w-full max-w-2xl rounded-none bg-background p-4 md:rounded-2xl md:p-8 not-lg:px-8 lg:dark:bg-black lg:border border-neutral-200 dark:border-white/[0.1]">
+    <div className="mx-auto w-full max-w-2xl rounded-none bg-background p-4 md:rounded-2xl md:p-8 lg:dark:bg-black lg:border border-neutral-200 dark:border-white/[0.1]">
       <h2 className="text-3xl font-semibold text-neutral-800 dark:text-neutral-200">
         Create an Event
       </h2>
       <p className="mt-2 max-w-sm text-sm text-neutral-600 dark:text-neutral-300">
-        Save as draft or submit for approval.
+        All fields are required to proceed.
       </p>
 
       <form className="my-8" onSubmit={(e) => e.preventDefault()}>
         {/* Title */}
         <LabelInputContainer className="mb-4">
-          <Label htmlFor="title">Title *</Label>
+          <Label htmlFor="title">
+            Title <span className="text-destructive">*</span>
+          </Label>
           {errors.title && <FieldErrors errors={errors.title} />}
           <Input
             id="title"
-            name="title"
-            placeholder="The Christmas Atelier 2025"
             type="text"
+            placeholder="The Christmas Atelier 2025"
             disabled={isSubmitting}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
@@ -240,10 +242,12 @@ export default function CreateEventPage() {
 
         {/* Description */}
         <LabelInputContainer className="mb-4">
-          <Label htmlFor="description">Description</Label>
+          <Label htmlFor="description">
+            Description <span className="text-destructive">*</span>
+          </Label>
+          {errors.description && <FieldErrors errors={errors.description} />}
           <textarea
             id="description"
-            name="description"
             placeholder="Describe your event..."
             className="w-full rounded-md border px-3 py-2 min-h-28"
             disabled={isSubmitting}
@@ -254,12 +258,14 @@ export default function CreateEventPage() {
 
         {/* Tags */}
         <LabelInputContainer className="mb-4">
-          <Label htmlFor="tagsCsv">Extra Tags (comma-separated)</Label>
+          <Label htmlFor="tagsCsv">
+            Tags (comma-separated) <span className="text-destructive">*</span>
+          </Label>
+          {errors.tagsCsv && <FieldErrors errors={errors.tagsCsv} />}
           <Input
             id="tagsCsv"
-            name="tagsCsv"
-            placeholder="concert, entertainment"
             type="text"
+            placeholder="concert, entertainment"
             disabled={isSubmitting}
             value={tagsCsv}
             onChange={(e) => setTagsCsv(e.target.value)}
@@ -268,10 +274,12 @@ export default function CreateEventPage() {
 
         {/* Venue Type */}
         <LabelInputContainer className="mb-4">
-          <Label htmlFor="venueType">Venue Type</Label>
+          <Label htmlFor="venueType">
+            Venue Type <span className="text-destructive">*</span>
+          </Label>
+          {errors.venueType && <FieldErrors errors={errors.venueType} />}
           <select
             id="venueType"
-            name="venueType"
             className="w-full rounded-md border px-3 py-2"
             disabled={isSubmitting}
             value={venueType}
@@ -283,9 +291,6 @@ export default function CreateEventPage() {
               </option>
             ))}
           </select>
-          <p className="text-xs opacity-60 mt-1">
-            This will also be added as a tag automatically.
-          </p>
         </LabelInputContainer>
 
         {/* Venue Name */}
@@ -296,36 +301,31 @@ export default function CreateEventPage() {
               <span className="text-destructive">*</span>
             )}
           </Label>
+          {errors.venue_name && <FieldErrors errors={errors.venue_name} />}
           <Input
             id="venueName"
-            name="venueName"
+            type="text"
             placeholder={
               venueType === "ONLINE"
                 ? "Disabled for online events"
                 : "e.g. National Stadium"
             }
-            type="text"
             disabled={isSubmitting || venueType === "ONLINE"}
             value={venueName}
             onChange={(e) => setVenueName(e.target.value)}
           />
-          {errors.venue_name && <FieldErrors errors={errors.venue_name} />}
-          <p className="text-xs opacity-60 mt-1">
-            {venueType === "ONLINE"
-              ? "Venue field is disabled for online events."
-              : "Venue is required for in-person events."}
-          </p>
         </LabelInputContainer>
 
         {/* Dates */}
         <LabelInputContainer className="mb-4">
-          <Label htmlFor="dates">Dates (comma-separated), YYYY-MM-DD</Label>
+          <Label htmlFor="dates">
+            Dates (comma-separated) <span className="text-destructive">*</span>
+          </Label>
           {errors.dates && <FieldErrors errors={errors.dates} />}
           <Input
             id="dates"
-            name="dates"
-            placeholder="2025-11-27, 2025-11-28, 2025-11-29"
             type="text"
+            placeholder="2025-11-27, 2025-11-28"
             disabled={isSubmitting}
             value={datesCsv}
             onChange={(e) => setDatesCsv(e.target.value)}
@@ -335,7 +335,10 @@ export default function CreateEventPage() {
         {/* Price + Ticket */}
         <div className="grid sm:grid-cols-2 gap-4">
           <LabelInputContainer>
-            <Label htmlFor="price_type">Price Type</Label>
+            <Label htmlFor="price_type">
+              Price Type <span className="text-destructive">*</span>
+            </Label>
+            {errors.price_type && <FieldErrors errors={errors.price_type} />}
             <select
               id="price_type"
               className="w-full rounded-md border px-3 py-2"
@@ -352,7 +355,10 @@ export default function CreateEventPage() {
           </LabelInputContainer>
 
           <LabelInputContainer>
-            <Label htmlFor="ticket_url">Ticket URL</Label>
+            <Label htmlFor="ticket_url">
+              Ticket URL <span className="text-destructive">*</span>
+            </Label>
+            {errors.ticket_url && <FieldErrors errors={errors.ticket_url} />}
             <Input
               id="ticket_url"
               type="url"
@@ -367,7 +373,10 @@ export default function CreateEventPage() {
         {/* Media */}
         <div className="grid sm:grid-cols-2 gap-4 mt-4">
           <LabelInputContainer>
-            <Label htmlFor="mediaUrl">Media URL</Label>
+            <Label htmlFor="mediaUrl">
+              Media URL <span className="text-destructive">*</span>
+            </Label>
+            {errors.mediaUrl && <FieldErrors errors={errors.mediaUrl} />}
             <Input
               id="mediaUrl"
               type="url"
@@ -378,7 +387,7 @@ export default function CreateEventPage() {
             />
           </LabelInputContainer>
           <LabelInputContainer>
-            <Label htmlFor="mediaAlt">Alt Text</Label>
+            <Label htmlFor="mediaAlt">Alt Text (optional)</Label>
             <Input
               id="mediaAlt"
               placeholder="Describe the image"
@@ -423,7 +432,7 @@ export default function CreateEventPage() {
   );
 }
 
-/* ---------- UI helpers ---------- */
+//UI Helpers
 const FieldErrors = ({ errors }: { errors: string[] }) => (
   <ul className="absolute right-0 text-xs font-medium text-destructive">
     {errors.map((e, i) => (
@@ -439,10 +448,11 @@ const LabelInputContainer = ({
   children: React.ReactNode;
   className?: string;
 }) => (
-  <div className={cn("flex w-full flex-col space-y-2", className)}>
+  <div className={cn("flex w-full flex-col space-y-2 relative", className)}>
     {children}
   </div>
 );
+
 
 
 

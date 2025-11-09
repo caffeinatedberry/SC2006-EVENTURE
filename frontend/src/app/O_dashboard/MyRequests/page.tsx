@@ -10,7 +10,7 @@ import { convertDates } from "@/lib/dateRange";
 import { useState } from "react";
 
 
-/* ===== Types ===== */
+//Types
 type EventMedia = { id: number; url: string; alt_text: string; sort_order: number };
 type EventApi = {
   id: number;
@@ -29,7 +29,7 @@ type EventApi = {
 };
 type ApiList<T> = { results: T[]; next?: string | null; previous?: string | null } | T[];
 
-/* ===== Helpers ===== */
+//Helpers
 async function getEvents(path: string, token?: string): Promise<EventApi[]> {
   const res = await fetchData<ApiList<EventApi>>(path, {
     method: "GET",
@@ -60,7 +60,7 @@ const statusColors: Record<string, string> = {
   POSTPONED: "bg-yellow-200 text-yellow-900",
 };
 
-/* ===== Page ===== */
+
 export default function MyRequestsPage() {
   const { data: session, status: authStatus } = useSession();
 
