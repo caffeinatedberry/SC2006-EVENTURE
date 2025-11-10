@@ -32,15 +32,15 @@ class EventAdmin(admin.ModelAdmin):
     inlines = [EventMediaInline]
     list_display = ['id', 'title', 'venue', 'price_type', 'status', 'ticket_url']
     list_filter = ['tags', 'venue', 'price_type', 'status']
-    search_fields = ['title', 'description']
+    search_fields = ['title', 'tags__slug', 'tags__display_name']
 
 
 @admin.register(SavedEvent)
 class SavedEventAdmin(admin.ModelAdmin):
-    list_display = ['user', 'event', 'saved_at', 'add_to_calendar', 'is_removed']
-    list_filter = ['add_to_calendar', 'is_removed']
+    list_display = ['id', 'user', 'event', 'is_removed', 'saved_at']
+    list_filter = ['is_removed']
 
 
 @admin.register(DismissedEvent)
 class DismissedEventAdmin(admin.ModelAdmin):
-    list_display = ['user', 'event', 'dismissed_at']
+    list_display = ['id', 'user', 'event', 'dismissed_at']

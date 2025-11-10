@@ -5,11 +5,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 export function SearchInput({
-  placeholders,
+  text,
+  placeholders = ["Search", "Looking for something?", "Type here"],
   onChange,
   onSubmit,
 }: {
-  placeholders: string[];
+  text?: string;
+  placeholders?: string[];
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onSubmit: (e: React.FormEvent<HTMLFormElement>) => void;
 }) {
@@ -45,7 +47,7 @@ export function SearchInput({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const newDataRef = useRef<any[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
-  const [value, setValue] = useState("");
+  const [value, setValue] = useState(text || "");
   const [animating, setAnimating] = useState(false);
 
   const draw = useCallback(() => {
@@ -172,19 +174,22 @@ export function SearchInput({
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     vanishAndSubmit();
+    if (inputRef.current) {
+      inputRef.current.blur();
+    }
     onSubmit && onSubmit(e);
   };
   return (
     <form
       className={cn(
-        "w-full relative max-w-xl mx-auto bg-white dark:bg-zinc-800 h-12 rounded-full overflow-hidden shadow-[0px_2px_3px_-1px_rgba(0,0,0,0.1),_0px_1px_0px_0px_rgba(25,28,33,0.02),_0px_0px_0px_1px_rgba(25,28,33,0.08)] transition duration-200",
+        "w-full relative mx-auto bg-white dark:bg-zinc-800 h-12 rounded-2xl overflow-hidden shadow-[0px_2px_3px_-1px_rgba(0,0,0,0.1),_0px_1px_0px_0px_rgba(25,28,33,0.02),_0px_0px_0px_1px_rgba(25,28,33,0.08)] transition duration-200",
         value && "dark:bg-zinc-800"
       )}
       onSubmit={handleSubmit}
     >
       <canvas
         className={cn(
-          "absolute pointer-events-none text-base transform scale-50 top-[20%] left-12 sm:left-12 origin-top-left filter invert dark:invert-0 pr-20",
+          "absolute pointer-events-none text-base transform scale-50 top-[20%] left-12 not-lg:left-12 origin-top-left filter invert dark:invert-0 pr-20",
           !animating ? "opacity-0" : "opacity-100"
         )}
         ref={canvasRef}
@@ -201,7 +206,7 @@ export function SearchInput({
         value={value}
         type="text"
         className={cn(
-          "w-full relative text-sm sm:text-base z-10 border-none dark:text-white bg-transparent text-black h-full rounded-full focus:outline-none focus:ring-0 pl-4 sm:pl-14 pr-20 font-normal",
+          "w-full relative text-sm not-lg:text-base z-10 border-none dark:text-white bg-transparent text-black h-full rounded-2xl focus:outline-none focus:ring-0 pl-14 pr-20 font-normal",
           animating && "text-transparent dark:text-transparent"
         )}
       />
@@ -209,7 +214,7 @@ export function SearchInput({
       <button
         disabled={!value}
         type="submit"
-        className="absolute right-2 top-1/2 z-10 -translate-y-1/2 h-8 w-8 rounded-full disabled:bg-gray-200 bg-black dark:bg-zinc-900 dark:disabled:bg-zinc-800 transition duration-200 flex items-center justify-center"
+        className="absolute right-2 top-1/2 z-10 -translate-y-1/2 h-8 w-8 rounded-xl disabled:bg-gray-200 bg-black dark:bg-zinc-900 dark:disabled:bg-zinc-800 transition duration-200 flex items-center justify-center"
       >
         <motion.svg
           xmlns="http://www.w3.org/2000/svg"
@@ -221,7 +226,7 @@ export function SearchInput({
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="text-gray-400 h-4 w-4"
+          className="text-gray-400 h-6 w-6"
         >
           <path stroke="none" d="M0 0h24v24H0z" fill="none" />
           <motion.path
@@ -231,6 +236,7 @@ export function SearchInput({
               strokeDashoffset: "50%",
             }}
             animate={{
+              opacity: value ? 1 : 0,
               strokeDashoffset: value ? 0 : "50%",
             }}
             transition={{
@@ -245,7 +251,7 @@ export function SearchInput({
 
       <div className="absolute inset-0 flex items-center rounded-full pointer-events-none px-4">
         <div className="relative h-6 w-6">
-          <SVG icon={"search"} className={"stroke-foreground"} />
+          <SVG icon={"search"} className={"stroke-foreground/50"} />
         </div>
         <AnimatePresence mode="wait">
           {!value && (
@@ -267,7 +273,7 @@ export function SearchInput({
                 duration: 0.3,
                 ease: "linear",
               }}
-              className="dark:text-zinc-500 text-sm sm:text-base font-normal text-neutral-500 px-4 sm:px-4 text-left w-[calc(100%-2rem)] truncate normal-case"
+              className="dark:text-zinc-500 text-sm not-lg:text-base font-normal text-neutral-500 px-4 not-lg:px-4 text-left w-[calc(100%-2rem)] truncate normal-case"
             >
               {placeholders[currentPlaceholder]}
             </motion.p>

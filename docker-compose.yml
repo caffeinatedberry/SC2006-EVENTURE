@@ -22,12 +22,8 @@ services:
       context: ./backend
     volumes:
       - ./backend:/app
-    environment:
-      POSTGRES_DB: mydb
-      POSTGRES_USER: myuser
-      POSTGRES_PASSWORD: mypassword
-      POSTGRES_HOST: db
-      POSTGRES_PORT: 5432
+    env_file:
+      - ./backend/.env
   frontend:
     container_name: nextjs-frontend
     image: frontend_image
