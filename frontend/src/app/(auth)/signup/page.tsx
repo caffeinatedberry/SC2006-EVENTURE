@@ -1,19 +1,17 @@
 "use client";
-import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { fetchData } from "@/lib/api";
 import React, { useState } from "react";
 import { Label } from "@/components/ui/Label";
 import { Input } from "@/components/ui/Input";
 import { useRouter, useSearchParams } from "next/navigation";
-import { StatefulButton } from "@/components/ui/StatefulButton";
 
+// Retrieve Backend API base URL from public environment variable
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export default function Signup() {
   const router = useRouter();
   const callbackUrl = useSearchParams().get("callback_url");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitSuccess, setSubmitSuccess] = useState(false);
   const [errors, setErrors] = useState<Record<string, string[]>>({});
   const [nonFieldError, setNonFieldError] = useState<string | null>(null);
 
@@ -22,7 +20,6 @@ export default function Signup() {
     e.preventDefault();
     setErrors({});
     setNonFieldError(null);
-    setSubmitSuccess(false);
 
     // retrieve form input data values
     const formData = new FormData(e.currentTarget);
@@ -34,12 +31,6 @@ export default function Signup() {
 
     // client-side sanity checks
     // TODO: password complexity checks
-    const passwordError = validatePassword(password);
-    if (passwordError) {
-      setErrors({ password: [passwordError] });
-      return;
-    }
-
     if (password !== passwordConfirm) {
       setErrors({ confirmpassword: ["Passwords do not match."] });
       return;
@@ -48,8 +39,6 @@ export default function Signup() {
     // payload to send backend
     const payload = {
       display_name: email.split("@")[0],
-      first_name,
-      last_name,
       email,
       password,
       role: "U",
@@ -59,41 +48,31 @@ export default function Signup() {
 
     // send POST req to backend
     try {
-      const res = await fetchData(`/register/`, {
+      const res = await fetch(`${API_BASE_URL}/register/`, {
         method: "POST",
-        body: payload,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        // credentials: "include",
       });
 
-      if (!res || !res.ok) {
+      if (!res.ok) {
         setNonFieldError("Registration failed! Please try again.");
         setIsSubmitting(false);
         return;
       }
 
       // success — backend creates user and redirects to login
-      // Include a hint to check email for verification
-      setSubmitSuccess(true);
-      const message = encodeURIComponent(
-        "Please check your email to verify your account."
-      );
-      router.push(`/login?message=${message}`);
+      router.push("/login");
     } catch (err: any) {
       console.error("Error!", err);
       setNonFieldError("Network error. Please try again.");
       setIsSubmitting(false);
     } finally {
       setIsSubmitting(false);
-      setTimeout(
-        () => {
-          setIsSubmitting(false);
-          setTimeout(() => setSubmitSuccess(false), 1000);
-        },
-        submitSuccess ? 2000 : 0
-      );
     }
   };
   return (
-    <div className="mx-auto w-full max-w-md rounded-none bg-background p-4 not-lg:py-0 md:rounded-2xl md:p-8 not-lg:px-8  lg:dark:bg-black lg:border border-neutral-200 dark:border-white/[0.1]">
+    <div className="mx-auto w-full max-w-md rounded-none bg-background p-4 md:rounded-2xl md:p-8 not-lg:px-8  lg:dark:bg-black lg:border border-neutral-200 dark:border-white/[0.1]">
       <h2 className="text-3xl font-semibold text-neutral-800 dark:text-neutral-200">
         Create your account
       </h2>
@@ -161,24 +140,23 @@ export default function Signup() {
 
         <p className="mb-4 text-sm text-destructive">{nonFieldError}&nbsp;</p>
 
-        <StatefulButton
+        <button
+          className="group/btn relative block h-10 w-full rounded-md bg-accent font-medium text-white duration-150 hover:opacity-75 selection:opacity-75 active:opacity-75 shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:shadow-[0px_1px_0px_0px_#27272a_inset,0px_-1px_0px_0px_#27272a_inset]"
           type="submit"
-          state={isSubmitting ? "loading" : submitSuccess ? "success" : "idle"}
-          disabled={isSubmitting || submitSuccess ? true : false}
-          className="w-full"
+          disabled={isSubmitting}
         >
-          {isSubmitting || submitSuccess ? "Signing up..." : "Sign up →"}
-        </StatefulButton>
+          {isSubmitting ? "Signing up..." : "Sign up →"}
+        </button>
       </form>
       <div className="my-8 h-[1px] w-full bg-gradient-to-r from-transparent via-neutral-300 to-transparent dark:via-neutral-700" />
       <p className="">
         Already have an account?{" "}
-        <Link
+        <a
           href={callbackUrl ? "/login?callback_url=" + callbackUrl : "/login"}
           className="underline font-semibold text-accent"
         >
-          Log in here!
-        </Link>
+          Log in here
+        </a>
       </p>
     </div>
   );
@@ -205,17 +183,3 @@ const LabelInputContainer = ({
     </div>
   );
 };
-
-// Simple one-by-one password validator
-// Order matters: 1) length>8, 2) uppercase, 3) lowercase, 4) number, 5) special
-function validatePassword(password: string): string | null {
-  if (password.length < 8) return "Password must be at least 8 characters.";
-  if (!/[A-Z]/.test(password))
-    return "Include at least one uppercase letter (A–Z).";
-  if (!/[a-z]/.test(password))
-    return "Include at least one lowercase letter (a–z).";
-  if (!/[0-9]/.test(password)) return "Include at least one number (0–9).";
-  if (!/[^A-Za-z0-9]/.test(password))
-    return "Include at least one special character (e.g., !@#$%).";
-  return null;
-}

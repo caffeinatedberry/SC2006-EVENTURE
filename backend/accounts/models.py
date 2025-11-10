@@ -108,6 +108,8 @@ class UserProfile(models.Model):
     account = models.OneToOneField(
         Account, on_delete=models.CASCADE, related_name="user_profile"
     )
+    # TODO: saved_event
+    # TODO: dismissed_event
 
 
 class User(Account):
@@ -132,6 +134,7 @@ class OrganiserProfile(models.Model):
         Account, on_delete=models.CASCADE, related_name="organiser_profile"
     )
     organisation_name = models.CharField(max_length=255, blank=True)
+    # TODO: created_events
 
 
 class Organiser(Account):

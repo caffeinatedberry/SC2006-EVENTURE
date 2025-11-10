@@ -17,8 +17,6 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 from django.views.generic.base import RedirectView
-from django.conf import settings
-from django.conf.urls.static import static
 from rest_framework.routers import DefaultRouter
 from rest_framework_simplejwt.views import (
     TokenRefreshView,
@@ -39,10 +37,7 @@ from event.views import (
     EventViewSet,
     SavedEventViewSet,
     DismissedEventViewSet,
-    EventFeedViewSet,
 )
-from notifications.views import NotificationViewSet
-from api.views import FetchEventsViewSet
 
 
 router = DefaultRouter()
@@ -57,9 +52,6 @@ router.register(r'media', EventMediaViewSet)
 router.register(r'events', EventViewSet)
 router.register(r'saved_events', SavedEventViewSet)
 router.register(r'dismissed_events', DismissedEventViewSet)
-router.register(r'event_feed', EventFeedViewSet, basename='event_feed')
-router.register(r'notifications', NotificationViewSet)
-router.register(r'fetch_events', FetchEventsViewSet, basename='fetch_events')
 
 urlpatterns = [
     # Automatic URL routing
@@ -75,7 +67,3 @@ urlpatterns = [
     # Redirect to API root
     path('', RedirectView.as_view(url="api/")),
 ]
-
-# Serve media files in development
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

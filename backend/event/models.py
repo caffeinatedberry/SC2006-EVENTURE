@@ -1,5 +1,4 @@
 from django.db import models
-from datetime import datetime
 from django.conf import settings
 from django.utils import timezone
 from accounts.models import Organiser
@@ -21,9 +20,9 @@ class EventStatus(models.TextChoices):
     PENDING = "PENDING", "Pending"
     REJECTED = "REJECTED", "Rejected"
     APPROVED = "APPROVED", "Approved"
-    ONSALE = "ONSALE", "On Sale"
-    OFFSALE = "OFFSALE", "Off Sale"
-    RESCHEDULED = "RESCHEDULED", "Rescheduled"
+    UPCOMING = "UPCOMING", "Upcoming"
+    ONGOING = "ONGOING", "Ongoing"
+    PAST = "PAST", "Past"
     CANCELLED = "CANCELLED", "Cancelled"
     POSTPONED = "POSTPONED", "Postponed"
 
@@ -39,9 +38,6 @@ class VenueType(models.TextChoices):
 class Tag(models.Model):
     slug = models.CharField(_("slug"), max_length=150, unique=True)
     display_name = models.CharField(_("display_name"), max_length=150, unique=True)
-    # Fields for imported data from external APIs
-    imported = models.BooleanField(default=False)
-    import_source = models.CharField(max_length=50, blank=True, null=True)
     
     class Meta:
         verbose_name = "Tag"
@@ -50,7 +46,6 @@ class Tag(models.Model):
     
     def __str__(self):
         return self.display_name
-
 
 # Venue Class
 class Venue(models.Model):
@@ -63,9 +58,6 @@ class Venue(models.Model):
         choices=VenueType.choices,
         default=VenueType.ONLINE
     )
-    # Fields for imported data from external APIs
-    imported = models.BooleanField(default=False)
-    import_source = models.CharField(max_length=50, blank=True, null=True)
 
     class Meta:
         verbose_name = "Venue"
@@ -73,7 +65,6 @@ class Venue(models.Model):
     
     def __str__(self):
         return self.name
-
 
 # Event Class
 class Event(models.Model):
@@ -89,8 +80,7 @@ class Event(models.Model):
         related_name="event_venue", 
         to_field='name'
     )
-    dates = models.TextField(blank=True)
-    times = models.TextField(blank=True)
+    dates = models.TextField()
     price_type = models.CharField(
         max_length=1,
         choices=PriceType.choices,
@@ -113,9 +103,6 @@ class Event(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     published_at = models.DateTimeField(null=True, blank=True)
-    # Fields for imported data from external APIs
-    imported = models.BooleanField(default=False)
-    import_source = models.CharField(max_length=50, blank=True, null=True)
 
     class Meta:
         verbose_name = 'Event'
@@ -123,25 +110,7 @@ class Event(models.Model):
         ordering = ["-published_at", "-created_at"]
 
     def __str__(self):
-        return f"Event(id={self.pk}, title={self.title})"
-    
-    def date_list(self):
-        """
-        Parse `self.dates` (CSV of YYYY-MM-DD) into date objects.
-        Returns an empty list if parsing fails.
-        """
-        if not self.dates:
-            return []
-        parts = [p.strip() for p in self.dates.split(",") if p.strip()]
-        out = []
-        for p in parts:
-            try:
-                # parse date-only strings
-                out.append(datetime.strptime(p, "%Y-%m-%d").date())
-            except Exception:
-                continue
-        return out
-
+        return self.title
 
 # EventMedia Class
 class EventMedia(models.Model):
@@ -149,9 +118,6 @@ class EventMedia(models.Model):
     url = models.URLField(max_length=1024, blank=True, null=True)
     alt_text = models.CharField(_("alt_text"), max_length=255, blank=True)
     sort_order = models.PositiveIntegerField(default=0)
-    # Fields for imported data from external APIs
-    imported = models.BooleanField(default=False)
-    import_source = models.CharField(max_length=50, blank=True, null=True)
 
     class Meta:
         verbose_name = "Media"
@@ -160,7 +126,6 @@ class EventMedia(models.Model):
 
     def __str__(self):
         return f"{self.event.title} - media #{self.sort_order}"
-
 
 # Saved Events Controller
 class SavedEventManager(models.Manager):
@@ -176,7 +141,7 @@ class SavedEvent(models.Model):
     event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name="saved_by")
     saved_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-    reminder_at = models.TextField(null=True, blank=True)
+    add_to_calendar = models.BooleanField(default=False)
     # for soft-removal
     is_removed = models.BooleanField(default=False)
     removed_at = models.DateTimeField(null=True, blank=True)
@@ -195,13 +160,6 @@ class SavedEvent(models.Model):
 
     def __str__(self):
         return f"SavedEvent(user={self.user_id}, event={self.event_id})" # type: ignore
-
-    def set_reminder(self, reminder_list):
-        """
-        Set reminders for specific occurrences of the Saved Event.
-        """
-        self.reminder_at = reminder_list
-        self.save(update_fields=["reminder_at", "updated_at"])
     
     def remove(self, *, soft=True):
         """
