@@ -4,18 +4,18 @@
   "pk": 1,
   "fields": {
     "password": "pbkdf2_sha256$1000000$BEUBeKtqnTP2UMMDy8qKRM$RCEV4MbedvrZl3b0pSx7lkYWI9B7C//Fsk9Wpxnw+Vc=",
-    "last_login": "2025-10-17T17:39:16.968Z",
+    "last_login": "2025-11-06T19:56:37.616Z",
     "is_superuser": true,
     "display_name": "admin",
     "email": "admin@example.com",
-    "first_name": "",
-    "last_name": "",
+    "first_name": "Admin",
+    "last_name": "of Eventurer",
     "avatar": "",
     "role": "A",
-    "email_verified": false,
+    "email_verified": true,
     "is_staff": true,
     "is_active": true,
-    "date_joined": "2025-09-24T14:30:25.634Z",
+    "date_joined": "2025-09-24T14:30:25Z",
     "groups": [],
     "user_permissions": []
   }
@@ -25,20 +25,48 @@
   "pk": 2,
   "fields": {
     "password": "pbkdf2_sha256$1000000$KfOowIU6NT3AJ4JVFFPmXs$vWEzAi2sM8uKo55/SjgnQrFZN8o2HaFHS85udLPH+A4=",
-    "last_login": "2025-09-24T14:47:20.135Z",
+    "last_login": "2025-10-22T16:53:21Z",
     "is_superuser": false,
     "display_name": "org1",
     "email": "org1@example.com",
-    "first_name": "",
-    "last_name": "",
+    "first_name": "Local",
+    "last_name": "Organiser",
     "avatar": "",
     "role": "O",
-    "email_verified": false,
+    "email_verified": true,
     "is_staff": false,
     "is_active": true,
-    "date_joined": "2025-09-24T14:46:55.949Z",
+    "date_joined": "2025-09-24T14:46:55Z",
     "groups": [],
     "user_permissions": []
+  }
+},
+{
+  "model": "accounts.account",
+  "pk": 3,
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$GgKwpi4OXKTtvdWoQ8TXF6$+oPY2bCM73rb1YnviYx6bz9eabnzbGwOD8NziJTgtxk=",
+    "last_login": null,
+    "is_superuser": false,
+    "display_name": "user1",
+    "email": "user1@example.com",
+    "first_name": "John",
+    "last_name": "Eventurer",
+    "avatar": "",
+    "role": "U",
+    "email_verified": true,
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2025-10-25T11:31:36Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.userprofile",
+  "pk": 1,
+  "fields": {
+    "account": 3
   }
 },
 {
@@ -46,7 +74,7 @@
   "pk": 1,
   "fields": {
     "account": 2,
-    "organisation_name": "TicketMaster"
+    "organisation_name": "LocalOrganiser"
   }
 },
 {
@@ -54,7 +82,9 @@
   "pk": 1,
   "fields": {
     "slug": "entertainment",
-    "display_name": "entertainment"
+    "display_name": "entertainment",
+    "imported": false,
+    "import_source": null
   }
 },
 {
@@ -62,7 +92,9 @@
   "pk": 2,
   "fields": {
     "slug": "seasonal",
-    "display_name": "seasonal"
+    "display_name": "seasonal",
+    "imported": false,
+    "import_source": null
   }
 },
 {
@@ -70,7 +102,9 @@
   "pk": 3,
   "fields": {
     "slug": "halloween",
-    "display_name": "halloween"
+    "display_name": "halloween",
+    "imported": false,
+    "import_source": null
   }
 },
 {
@@ -78,7 +112,9 @@
   "pk": 4,
   "fields": {
     "slug": "social",
-    "display_name": "social"
+    "display_name": "social",
+    "imported": false,
+    "import_source": null
   }
 },
 {
@@ -86,7 +122,9 @@
   "pk": 5,
   "fields": {
     "slug": "horror",
-    "display_name": "horror"
+    "display_name": "horror",
+    "imported": false,
+    "import_source": null
   }
 },
 {
@@ -94,7 +132,9 @@
   "pk": 6,
   "fields": {
     "slug": "in_person",
-    "display_name": "in_person"
+    "display_name": "in_person",
+    "imported": false,
+    "import_source": null
   }
 },
 {
@@ -102,7 +142,9 @@
   "pk": 7,
   "fields": {
     "slug": "outdoor",
-    "display_name": "outdoor"
+    "display_name": "outdoor",
+    "imported": false,
+    "import_source": null
   }
 },
 {
@@ -110,7 +152,9 @@
   "pk": 8,
   "fields": {
     "slug": "concert",
-    "display_name": "concert"
+    "display_name": "concert",
+    "imported": false,
+    "import_source": null
   }
 },
 {
@@ -118,7 +162,9 @@
   "pk": 9,
   "fields": {
     "slug": "indoor",
-    "display_name": "indoor"
+    "display_name": "indoor",
+    "imported": false,
+    "import_source": null
   }
 },
 {
@@ -126,7 +172,9 @@
   "pk": 10,
   "fields": {
     "slug": "market",
-    "display_name": "market"
+    "display_name": "market",
+    "imported": false,
+    "import_source": null
   }
 },
 {
@@ -134,7 +182,9 @@
   "pk": 11,
   "fields": {
     "slug": "festive",
-    "display_name": "festive"
+    "display_name": "festive",
+    "imported": false,
+    "import_source": null
   }
 },
 {
@@ -142,7 +192,59 @@
   "pk": 12,
   "fields": {
     "slug": "christmas",
-    "display_name": "christmas"
+    "display_name": "christmas",
+    "imported": false,
+    "import_source": null
+  }
+},
+{
+  "model": "event.tag",
+  "pk": 13,
+  "fields": {
+    "slug": "music",
+    "display_name": "Music",
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.tag",
+  "pk": 14,
+  "fields": {
+    "slug": "pop",
+    "display_name": "Pop",
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.tag",
+  "pk": 15,
+  "fields": {
+    "slug": "sports",
+    "display_name": "Sports",
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.tag",
+  "pk": 16,
+  "fields": {
+    "slug": "netball",
+    "display_name": "Netball",
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.tag",
+  "pk": 17,
+  "fields": {
+    "slug": "esports",
+    "display_name": "eSports",
+    "imported": true,
+    "import_source": "TicketMaster"
   }
 },
 {
@@ -153,7 +255,9 @@
     "address": "8 Sentosa Gateway, 098269",
     "lat": "1.254020",
     "lng": "103.823810",
-    "type": "OUTDOOR"
+    "type": "OUTDOOR",
+    "imported": false,
+    "import_source": null
   }
 },
 {
@@ -161,10 +265,12 @@
   "pk": 2,
   "fields": {
     "name": "National Stadium",
-    "address": "1 Stadium Drive Singapore, 397629",
-    "lat": "1.304010",
-    "lng": "103.874840",
-    "type": "INDOOR"
+    "address": "1 Stadium Drive",
+    "lat": "1.304179",
+    "lng": "103.875197",
+    "type": "OUTDOOR",
+    "imported": false,
+    "import_source": null
   }
 },
 {
@@ -175,7 +281,87 @@
     "address": "12 Marina View, Singapore 018961",
     "lat": "1.278500",
     "lng": "103.850800",
-    "type": "INDOOR"
+    "type": "INDOOR",
+    "imported": false,
+    "import_source": null
+  }
+},
+{
+  "model": "event.venue",
+  "pk": 4,
+  "fields": {
+    "name": "The Theatre at Mediacorp",
+    "address": "",
+    "lat": null,
+    "lng": null,
+    "type": "INDOOR",
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.venue",
+  "pk": 5,
+  "fields": {
+    "name": "OCBC Arena",
+    "address": "",
+    "lat": null,
+    "lng": null,
+    "type": "INDOOR",
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.venue",
+  "pk": 6,
+  "fields": {
+    "name": "Suntec Singapore Convention & Exhibition Centre",
+    "address": "",
+    "lat": null,
+    "lng": null,
+    "type": "INDOOR",
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.venue",
+  "pk": 7,
+  "fields": {
+    "name": "Arena @ EXPO",
+    "address": "",
+    "lat": null,
+    "lng": null,
+    "type": "INDOOR",
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.venue",
+  "pk": 8,
+  "fields": {
+    "name": "Capitol Theatre",
+    "address": "",
+    "lat": null,
+    "lng": null,
+    "type": "INDOOR",
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.venue",
+  "pk": 9,
+  "fields": {
+    "name": "Singapore Indoor Stadium",
+    "address": "",
+    "lat": null,
+    "lng": null,
+    "type": "INDOOR",
+    "imported": true,
+    "import_source": "TicketMaster"
   }
 },
 {
@@ -185,14 +371,17 @@
     "title": "Halloween Horror Nights 13",
     "description": "This year’s Halloween special unfolds in three thrilling chapters, each more terrifying and unforgettable than the last. Dare to see if you survive the night!",
     "venue": "Universal Studios Singapore, Sentosa Gateway",
-    "dates": "2025-10-09,2025-10-10,2025-10-11,2025-10-16,2025-10-17,, 2025-10-18,2025-10-19,2025-10-23,2025-10-24,2025-10-25,2025-10-26,2025-10-30,2025-10-31,2025-11-01",
+    "dates": "2025-10-09,2025-10-10,2025-10-11,2025-10-16,2025-10-17,2025-10-18,2025-10-19,2025-10-23,2025-10-24,2025-10-25,2025-10-26,2025-10-30,2025-10-31,2025-11-01",
+    "times": "16:00:00,18:00:00,16:00:00,18:00:00,16:00:00,18:00:00,16:00:00,18:00:00,16:00:00,18:00:00,16:00:00,18:00:00,16:00:00,18:00:00",
     "price_type": "P",
     "status": "ONGOING",
     "ticket_url": "https://www.klook.com/en-SG/activity/5877-universal-studios-singapore-halloween-horror-nights-ticket/?clickId=cc45db8562",
     "organiser": 2,
     "created_at": "2025-10-17T16:06:18.981Z",
-    "updated_at": "2025-10-17T16:11:42.855Z",
+    "updated_at": "2025-10-31T09:25:01.082Z",
     "published_at": "2025-10-01T00:00:00Z",
+    "imported": false,
+    "import_source": null,
     "tags": [
       1,
       3,
@@ -212,13 +401,16 @@
     "description": "Global icons BLACKPINK announced the highly anticipated Asia leg of their WORLD TOUR <DEADLINE>, set to launch this fall. Promoted by Live Nation, the newly added dates kick off Saturday, October 18 in Kaohsiung at Kaohsiung National Stadium and include multi-night runs in Bangkok, Jakarta, Manila, and Singapore, before concluding with back-to-back shows at Kai Tak Stadium in Hong Kong in January 2026.\\n\\nThe Asia leg follows BLACKPINK’s stadium tour across North America, Europe, and the UK this summer. The WORLD TOUR <DEADLINE> marks the group’s first headline trek since their historic Born Pink World Tour (2022–2023), which became the highest-grossing tour by a girl group and drew over 1.8 million fans worldwide. With their powerful live shows and record-breaking milestones, BLACKPINK continues to redefine what global success looks like in pop. The group also remains the most-subscribed artist on YouTube, with over 98.8 million subscribers.",
     "venue": "National Stadium",
     "dates": "2025-11-29,2025-11-30",
+    "times": "19:00:00,19:00:00",
     "price_type": "P",
     "status": "UPCOMING",
-    "ticket_url": "https://ticketmaster.sg/activity/detail/25sg_blackpink",
+    "ticket_url": "https://ticketmaster.sg/ticket/area/25sg_blackpink/2848",
     "organiser": null,
     "created_at": "2025-10-17T16:11:31.510Z",
-    "updated_at": "2025-10-17T16:11:31.511Z",
+    "updated_at": "2025-10-31T09:26:00.573Z",
     "published_at": "2025-10-17T00:00:00Z",
+    "imported": false,
+    "import_source": null,
     "tags": [
       8,
       1,
@@ -236,13 +428,16 @@
     "description": "Step into Singapore’s favourite holiday market - The Christmas Atelier, curated by The Atelier & Co. This highly anticipated annual event brings together over 100 artisanal brands, offering the finest in fashion, beauty, lifestyle, home, and gourmet delights. Prepare for a day of exquisite shopping, immersive experiences, and festive photo opportunities, all set within a magical Christmas wonderland brought to life by The Floral Atelier’s signature large-scale styling artistry.\\n\\nThis year’s decorative theme for The Christmas Atelier is Candy Emporium. Asia Square will be transformed into a whimsical wonderland filled with vibrant colours, decadent treats, and irresistible holiday charm. The Christmas Atelier is more than a fair - it’s the ultimate celebration of the art of giving. Whether you’re looking for the perfect gift, an afternoon of festive indulgence, or simply to immerse yourself in the season’s magic, this is the event to mark on your calendar.\\n\\nDon’t miss the chance to experience Singapore’s most anticipated holiday market. Join us at The Christmas Atelier and make this festive season truly unforgettable. 🎄🛍️🎁✨",
     "venue": "The Cube, Asia Square",
     "dates": "2025-11-27,2025-11-28,2025-11-29,2025-11-30",
+    "times": "11:00:00,11:00:00,11:00:00,11:00:00,",
     "price_type": "F",
     "status": "UPCOMING",
     "ticket_url": "https://www.klook.com/en-SG/activity/175740-the-christmas-atelier-2025/?clickId=26a3816738",
     "organiser": 2,
     "created_at": "2025-10-17T16:15:17.028Z",
-    "updated_at": "2025-10-17T16:16:09.816Z",
+    "updated_at": "2025-10-31T09:26:24.310Z",
     "published_at": "2025-10-17T00:00:00Z",
+    "imported": false,
+    "import_source": null,
     "tags": [
       12,
       11,
@@ -254,13 +449,231 @@
   }
 },
 {
+  "model": "event.event",
+  "pk": 4,
+  "fields": {
+    "title": "Rich Brian – “Where Is My Head?” 2025 Asia Tour in Singapore",
+    "description": "Rich Brian is bringing his WHERE IS MY HEAD? Tour to stages across Asia and beyond this November and December! The six-date run will kick off in Jakarta before heading to Taipei, Singapore, Hong Kong, Manila and Honolulu.\\n\\nThe tour follows the release of Rich Brian’s latest album WHERE IS MY HEAD? on August 15th - his first full-length album since 2019 - promising an unforgettable experience of fresh music, fan favourites and connection with audiences worldwide.\\n\\nAs part of the highly anticipated tour, Rich Brian will perform live in Singapore on 3 December 2025 at The Theatre at Mediacorp.\\n\\nWritten and largely self-produced, WHERE IS MY HEAD? showcases Brian’s pursuit of greater artistic control and authenticity. Across 15 tracks, the album explores themes of heartbreak and healing, ambition and alienation, memory and self-reinvention. Featuring collaborations with Toro y Moi, Charlotte Day Wilson, DAISY WORLD, Ski Mask The Slump God, Kurtis Wells and redveil, Brian reflects on the fallout of a long-term relationship, the guilt of missing key family milestones and his ongoing search for identity while navigating life between cultures and expectations.\\n\\nConceptually, the album presents two versions of Brian: Maestro, a conductor composing music for the dreams of Movie Brian, who unknowingly exists within the world Maestro creates. This surreal narrative unfolds through a series of music videos and visualisers directed by Jared Hogan, offering fans an immersive and emotionally charged experience.\\n\\nLive Nation members can secure tickets during Live Nation presale on Wednesday, 27 August from 10am until Thursday, 28 August, 11:59pm. Visit livenation.sg for free membership sign up and pre-sale access. General on-sale will begin on Friday, 29 August from 10am local time via www.ticketmaster.sg.\\n\\nThe tour will also offer a variety of VIP packages and experiences. VIP package contents vary based on offer selected. For additional information, visit https://vip.livenation.asia/",
+    "venue": "The Theatre at Mediacorp",
+    "dates": "2025-12-03",
+    "times": "20:00:00",
+    "price_type": "P",
+    "status": "DRAFT",
+    "ticket_url": "https://ticketmaster.sg/ticket/area/25sg_richbrian/2684",
+    "organiser": null,
+    "created_at": "2025-10-31T09:40:04.727Z",
+    "updated_at": "2025-10-31T09:40:04.727Z",
+    "published_at": null,
+    "imported": true,
+    "import_source": "TicketMaster",
+    "tags": [
+      13,
+      14
+    ]
+  }
+},
+{
+  "model": "event.event",
+  "pk": 5,
+  "fields": {
+    "title": "Singlife Nations Cup 2025",
+    "description": "The Singlife Nations Cup returns in 2025, continuing its legacy since 2006 of showcasing premier international netball in Singapore.\\n\\nPrepare for an exciting week of netball at the OCBC Arena from 2 to 8 November 2025, where six teams will compete in a round-robin format. This year’s line-up features defending champions Kenya, Malaysia, the Isle of Man, Papua New Guinea, Singapore Vandas, and Singapore A.\\n\\nAll eyes will be on the rematch between Kenya and the Singapore Vandas. Kenya beat Singapore in last year’s Nations Cup final, but the Vandas responded with a statement win over the African side in the group stage at the UAE Netball Cup in June.\\n\\nThe Singapore Vandas enter the tournament in good form, having reached the final of the UAE Netball Cup, and will aim to use the Nations Cup as a springboard to December’s Southeast Asian Games in Thailand.\\n\\nJoin us at the OCBC Arena to witness spectacular international netball action and cheer Singapore on!",
+    "venue": "OCBC Arena",
+    "dates": "2025-11-02,2025-11-03,2025-11-04,2025-11-05,2025-11-07,2025-11-08",
+    "times": "14:00:00,15:00:00,15:00:00,15:00:00,15:00:00,10:00:00",
+    "price_type": "P",
+    "status": "DRAFT",
+    "ticket_url": "https://ticketmaster.sg/ticket/area/25sg_nationscup/2837",
+    "organiser": null,
+    "created_at": "2025-10-31T09:42:33.829Z",
+    "updated_at": "2025-10-31T09:42:33.867Z",
+    "published_at": null,
+    "imported": true,
+    "import_source": "TicketMaster",
+    "tags": [
+      16,
+      15
+    ]
+  }
+},
+{
+  "model": "event.event",
+  "pk": 6,
+  "fields": {
+    "title": "Anime Festival Asia Singapore 2025 (AFA)",
+    "description": "Anime Festival Asia Singapore 2025 (#AFASG25), the ultimate celebration of anime, cosplay, and gaming in the region, returns from 28th to 30th November at the Suntec Singapore Convention & Exhibition Centre.\\n\\nDon’t miss an epic experience where you can celebrate the latest in Japanese pop culture – with exclusive content, amazing concerts, and even the chance to meet your favourite artists!\\n\\nTreat yourself to three thrilling nights of themed concerts at I LOVE ANISONG, Sponsored by Crunchyroll!\\n\\nDon’t miss the biggest event for the region’s J-Pop and anisong fans, as two more amazing acts join the line-up! \\n\\nFan-favourite ClariS returns, performing on BLAZE Stage on Sunday, 30th November 2025. Meanwhile, Sally Amaki (22/7) joins GLOW stage, performing on Saturday, 29th November 2025.\\n\\n- SPARKLE (Fri): asmi, NOMELON NOLEMON, Sakurazaka46, SPYAIR\\n- GLOW (Sat): fhána, HIMEHINA, nonoc, Sally Amaki (22/7), Shouta Aoi, Yoko Takahashi\\n- BLAZE (Sun): ALI, ClariS, Hachioji-P, Isekaijoucho, May'n, Wednesday Campanella\\n\\n3-Day VIP Cat 1, 1-Day Cat 1, and 1-Day Cat 2 ticketholders stand the chance to win autographed posters from ILA artistes!\\n\\nTop Titles Await on Day Stage!\\nOur Day Stage is a dedicated hall that hosts a variety of special events throughout the entire AFA weekend. This includes guest talk shows with Japanese voice actors, producers, and artists, premiere screenings of new anime titles, and exclusive content direct from Japan!\\n\\nChoose Your Adventure! Multiple Ticket Tiers Available!\\nMultiple ticketing tiers are available for fans to make the most of their Anime Festival Asia experience!",
+    "venue": "Suntec Singapore Convention & Exhibition Centre",
+    "dates": "2025-11-28,2025-11-29,2025-11-30",
+    "times": "10:00:00,10:00:00,10:00:00",
+    "price_type": "P",
+    "status": "DRAFT",
+    "ticket_url": "https://ticketmaster.sg/ticket/area/25sg_afasingapore/2789",
+    "organiser": null,
+    "created_at": "2025-10-31T09:45:21.168Z",
+    "updated_at": "2025-10-31T09:45:21.260Z",
+    "published_at": null,
+    "imported": true,
+    "import_source": "TicketMaster",
+    "tags": [
+      13,
+      14
+    ]
+  }
+},
+{
+  "model": "event.event",
+  "pk": 7,
+  "fields": {
+    "title": "Tyla: We Wanna Party Asia in Singapore",
+    "description": "Grammy ® Award Winning global music sensation Tyla is set to bring her electrifying “We Wanna Party Asia” tour to Singapore this December. The much-anticipated performance will take place on Friday, 5 December 2025, at the vibrant Arena @ EXPO, promising fans an unforgettable night of Afro-fusion beats, dance-floor anthems and unmatched energy.\\n\\nTyla, the South African superstar behind the global hit “Water”, has taken the world by storm with her unique blend of Amapiano, pop, and R&B. Her bold stage presence and genre-defying sound have earned her critical acclaim and a growing international fanbase.\\n\\nThe “We Wanna Party Asia” tour marks Tyla’s first major headlining run across Asia, with Singapore being one of the flagship stops. Fans can expect a high-octane set featuring chart-topping tracks from her debut album, viral dance moments, and exclusive live renditions.\\n\\nLive Nation members can secure tickets during the Live Nation presale starting on 7 August from 12pm until 11:59pm local time. Visit www.livenation.sg for free membership sign up and pre-sale access. General on-sale will begin on Friday, 8 August from 10am local time via www.ticketmaster.sg.",
+    "venue": "Arena @ EXPO",
+    "dates": "2025-12-05",
+    "times": "20:00:00",
+    "price_type": "P",
+    "status": "DRAFT",
+    "ticket_url": "https://ticketmaster.sg/ticket/area/25sg_tyla/2651",
+    "organiser": null,
+    "created_at": "2025-10-31T09:46:42.997Z",
+    "updated_at": "2025-10-31T09:46:42.997Z",
+    "published_at": null,
+    "imported": true,
+    "import_source": "TicketMaster",
+    "tags": [
+      13,
+      14
+    ]
+  }
+},
+{
+  "model": "event.event",
+  "pk": 8,
+  "fields": {
+    "title": "Passenger Asia 2025 in Singapore",
+    "description": "British singer-songwriter Passenger has announced his headline tour in Asia. Passenger will kick off his highly anticipated Asia tour this November in Singapore, followed by Shanghai and Beijing.\\n\\nPassenger is set to perform in Singapore on 26 November at Capitol Theatre. Live Nation members can secure tickets first during Live Nation presale on Monday, 16 June from 10am until 11:59pm. Visit www.livenation.sg for free membership sign up and pre-sale access. General on-sale will begin on Tuesday, 17 June from 10am local time via www.ticketmaster.sg.",
+    "venue": "Capitol Theatre",
+    "dates": "2025-11-26",
+    "times": "20:00:00",
+    "price_type": "P",
+    "status": "DRAFT",
+    "ticket_url": "https://ticketmaster.sg/ticket/area/25sg_passenger/2580",
+    "organiser": null,
+    "created_at": "2025-10-31T09:48:38.611Z",
+    "updated_at": "2025-10-31T09:48:38.611Z",
+    "published_at": null,
+    "imported": true,
+    "import_source": "TicketMaster",
+    "tags": [
+      13,
+      14
+    ]
+  }
+},
+{
+  "model": "event.event",
+  "pk": 9,
+  "fields": {
+    "title": "SUPER JUNIOR 20th Anniversary TOUR < SUPER SHOW 10 > in Singapore",
+    "description": "SUPER JUNIOR, the legendary K-pop group celebrating 20 iconic years in the industry, is finally bringing their milestone <SUPER SHOW 10> to Singapore!\\n\\nJoin us for a spectacular night filled with unforgettable hits, powerful performances, and the signature charisma that has made SUPER JUNIOR a global sensation.\\n\\nSUPER JUNIOR 20th Anniversary TOUR <SUPER SHOW 10> in Singapore\\n\\n📅 Date: 2 & 3 January 2026 (Friday & Saturday)\\n🕗 Time: 8PM & 6PM respectively\\n📍Venue: Singapore Indoor Stadium\\n🎟️ Tickets for Added show on 2 January are Available From:\\n- E.L.F. Member Presale: 07 Oct 2025, 10:00AM - 11:59PM (SGT)\\n- General Sale: 08 Oct 2025, 10:00AM",
+    "venue": "Singapore Indoor Stadium",
+    "dates": "2026-01-02",
+    "times": "20:00:00",
+    "price_type": "P",
+    "status": "DRAFT",
+    "ticket_url": "https://ticketmaster.sg/ticket/area/26sg_superjunior/2892",
+    "organiser": null,
+    "created_at": "2025-10-31T09:50:32.799Z",
+    "updated_at": "2025-10-31T09:50:32.799Z",
+    "published_at": null,
+    "imported": true,
+    "import_source": "TicketMaster",
+    "tags": [
+      13,
+      14
+    ]
+  }
+},
+{
+  "model": "event.event",
+  "pk": 10,
+  "fields": {
+    "title": "Jeremy Zucker – World Tour 2025 in Singapore",
+    "description": "Multi-platinum singer, songwriter and producer Jeremy Zucker is set to return to Asia this year with his highly anticipated 2025 World Tour. Kicking off this November, the tour will bring Jeremy Zucker’s intimate yet electrifying live experience to fans across the region, with stops in Singapore, Kuala Lumpur, Manila, Taipei, and Tokyo.\\n\\nPromoted by AEG Presents Asia, Jeremy Zucker – World Tour 2025 in Singapore will take place on 25 November 2025, Tuesday, at the Capitol Theatre. \\n\\nAudiences can expect an emotive and powerful set, featuring a blend of brand-new songs from his upcoming third full-length album, Garden State (out 22 August), alongside fan favourites including comethru, you were good to me, talk is overrated and always, i’ll care. Known for his raw, honest storytelling and genre-blending sound, Jeremy Zucker’s live performance capture the essence of connection, nostalgia, and vulnerability that have defined his music.\\n\\nSince his emergence in 2015, Jeremy Zucker has amassed over 10 billion global streams and nearly 5 million albums sold worldwide, solidifying his place as one of the most impactful voices of his generation.\\n\\nDon’t miss the chance to experience Jeremy Zucker live in Singapore!",
+    "venue": "Capitol Theatre",
+    "dates": "2025-11-25",
+    "times": "20:00:00",
+    "price_type": "P",
+    "status": "DRAFT",
+    "ticket_url": "https://ticketmaster.sg/ticket/area/25sg_jeremyzucker/2675",
+    "organiser": null,
+    "created_at": "2025-10-31T09:55:28.678Z",
+    "updated_at": "2025-10-31T09:55:28.678Z",
+    "published_at": null,
+    "imported": true,
+    "import_source": "TicketMaster",
+    "tags": [
+      13,
+      14
+    ]
+  }
+},
+{
+  "model": "event.event",
+  "pk": 11,
+  "fields": {
+    "title": "BLAST Slam IV: Singapore",
+    "description": "This is BLAST Slam IV: Singapore.The top teams in the world will descend on Singapore with a chance of winning the lion's share of a $1,000,000 prize pool at first ever BLAST Slam arena show. Expect unparralled production, iconic moments and the best DOTA action this November at the Singapore Indoor Stadium.\\n\\nSeven of the teams have been officially announced - Team Liquid, Team Falcons, PARIVISION, Tundra Esports, Team Spirit, HEROIC and Talon! One additional invite will be announced soon, and four more teams are yet to qualify.\\n\\nHappening on 7 to 9 November at the Singapore Indoor Stadium, tickets are on sale now! Tickets are priced from $11 (single day) or $68 (3-day package).",
+    "venue": "Singapore Indoor Stadium",
+    "dates": "2025-11-07,2025-11-08,2025-11-09",
+    "times": "14:00:00,14:00:00,14:00:00",
+    "price_type": "P",
+    "status": "ONSALE",
+    "ticket_url": "https://ticketmaster.sg/ticket/area/25sg_dotaslam/2671",
+    "organiser": null,
+    "created_at": "2025-10-31T09:57:06.307Z",
+    "updated_at": "2025-11-01T12:52:54.198Z",
+    "published_at": null,
+    "imported": true,
+    "import_source": "TicketMaster",
+    "tags": [
+      17,
+      15
+    ]
+  }
+},
+{
+  "model": "event.event",
+  "pk": 12,
+  "fields": {
+    "title": "SEVENTEEN WORLD TOUR [NEW_] IN SINGAPORE",
+    "description": "SEVENTEEN WORLD TOUR [NEW_] IN SINGAPORE\\n\\nAcclaimed as one of the world’s top three touring acts on Billboard’s 2025 Midyear Boxscore Chart, global K-pop icon SEVENTEEN is set to embark on the Asia leg of their highly anticipated SEVENTEEN WORLD TOUR [NEW_], making its way to Singapore on Saturday, 7th March 2026.\\n\\nCelebrating a monumental milestone in their 10th anniversary year, the [NEW_] world tour embodies SEVENTEEN’s spirit of renewal, evolution, and creative reinvention. The tour’s concept — portrayed through its official poster showing the members walking toward an endless horizon — symbolizes new beginnings and limitless possibilities.\\n\\nRenowned for their explosive performances, intricate choreography, and top-tier production, SEVENTEEN has rightfully earned their title as a “performance powerhouse.” Their Incheon concerts sold out instantly, followed by two consecutive sold-out nights at Hong Kong’s Kai Tak Stadium on September 27–28 — the city’s largest venue — with tickets snapped up within minutes. The group then brought their career-spanning show to a nine-date run in the U.S., delivering their first-ever solo stages in America.\\n\\nThe upcoming Singapore stop promises to deliver the same electrifying spectacle — a night filled with powerful performances, stunning visuals, and heartfelt moments, as SEVENTEEN invites fans to step into a bold new chapter with [NEW_].",
+    "venue": "National Stadium",
+    "dates": "2026-03-07",
+    "times": "18:30:00",
+    "price_type": "F",
+    "status": "OFFSALE",
+    "ticket_url": "https://ticketmaster.sg/ticket/area/26sg_seventeen/2966",
+    "organiser": null,
+    "created_at": "2025-11-06T19:56:44.047Z",
+    "updated_at": "2025-11-06T19:56:44.047Z",
+    "published_at": null,
+    "imported": true,
+    "import_source": "TicketMaster",
+    "tags": [
+      13,
+      14
+    ]
+  }
+},
+{
   "model": "event.eventmedia",
   "pk": 1,
   "fields": {
     "event": 1,
     "url": "https://media.universalparksusa.com/wp-content/uploads/2025/08/Chainsaw-Man-The-Chaos-key-art-HHN-at-USH-2025.jpg",
     "alt_text": "Chainsaw Man at Halloween Horror Nights 2025",
-    "sort_order": 0
+    "sort_order": 0,
+    "imported": false,
+    "import_source": null
   }
 },
 {
@@ -270,7 +683,9 @@
     "event": 2,
     "url": "https://res.klook.com/image/upload/v1749625194/dbdfb6buwsnxhvernffx.jpg",
     "alt_text": "BLACKPINK World Tour Singapore",
-    "sort_order": 0
+    "sort_order": 0,
+    "imported": false,
+    "import_source": null
   }
 },
 {
@@ -280,7 +695,1396 @@
     "event": 3,
     "url": "https://res.klook.com/image/upload/TCA_KV_for_Klook_Splash_Ad_-_800x1066_jsusdw.webp",
     "alt_text": "The Christmas Atelier 2025 on Klook",
-    "sort_order": 0
+    "sort_order": 0,
+    "imported": false,
+    "import_source": null
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 4,
+  "fields": {
+    "event": 4,
+    "url": "https://s1.ticketm.net/dam/a/365/3731f7e2-9e4e-4d2d-9b9b-6c89ebd20365_SOURCE",
+    "alt_text": "16_9",
+    "sort_order": 0,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 5,
+  "fields": {
+    "event": 4,
+    "url": "https://s1.ticketm.net/dam/a/365/3731f7e2-9e4e-4d2d-9b9b-6c89ebd20365_TABLET_LANDSCAPE_3_2.jpg",
+    "alt_text": "3_2",
+    "sort_order": 1,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 6,
+  "fields": {
+    "event": 4,
+    "url": "https://s1.ticketm.net/dam/a/365/3731f7e2-9e4e-4d2d-9b9b-6c89ebd20365_RETINA_LANDSCAPE_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 2,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 7,
+  "fields": {
+    "event": 4,
+    "url": "https://s1.ticketm.net/dam/a/365/3731f7e2-9e4e-4d2d-9b9b-6c89ebd20365_TABLET_LANDSCAPE_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 3,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 8,
+  "fields": {
+    "event": 4,
+    "url": "https://s1.ticketm.net/dam/a/365/3731f7e2-9e4e-4d2d-9b9b-6c89ebd20365_RETINA_PORTRAIT_3_2.jpg",
+    "alt_text": "3_2",
+    "sort_order": 4,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 9,
+  "fields": {
+    "event": 4,
+    "url": "https://s1.ticketm.net/dam/a/365/3731f7e2-9e4e-4d2d-9b9b-6c89ebd20365_RETINA_PORTRAIT_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 5,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 10,
+  "fields": {
+    "event": 4,
+    "url": "https://s1.ticketm.net/dam/a/365/3731f7e2-9e4e-4d2d-9b9b-6c89ebd20365_CUSTOM.jpg",
+    "alt_text": "4_3",
+    "sort_order": 6,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 11,
+  "fields": {
+    "event": 4,
+    "url": "https://s1.ticketm.net/dam/a/365/3731f7e2-9e4e-4d2d-9b9b-6c89ebd20365_ARTIST_PAGE_3_2.jpg",
+    "alt_text": "3_2",
+    "sort_order": 7,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 12,
+  "fields": {
+    "event": 4,
+    "url": "https://s1.ticketm.net/dam/a/365/3731f7e2-9e4e-4d2d-9b9b-6c89ebd20365_EVENT_DETAIL_PAGE_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 8,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 13,
+  "fields": {
+    "event": 4,
+    "url": "https://s1.ticketm.net/dam/a/365/3731f7e2-9e4e-4d2d-9b9b-6c89ebd20365_RECOMENDATION_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 9,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 74,
+  "fields": {
+    "event": 5,
+    "url": "https://s1.ticketm.net/dam/c/8f3/a3a439c5-a78c-497c-846c-564fa8cb88f3_106121_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 0,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 75,
+  "fields": {
+    "event": 5,
+    "url": "https://s1.ticketm.net/dam/c/8f3/a3a439c5-a78c-497c-846c-564fa8cb88f3_106121_TABLET_LANDSCAPE_3_2.jpg",
+    "alt_text": "3_2",
+    "sort_order": 1,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 76,
+  "fields": {
+    "event": 5,
+    "url": "https://s1.ticketm.net/dam/c/8f3/a3a439c5-a78c-497c-846c-564fa8cb88f3_106121_RETINA_LANDSCAPE_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 2,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 77,
+  "fields": {
+    "event": 5,
+    "url": "https://s1.ticketm.net/dam/c/8f3/a3a439c5-a78c-497c-846c-564fa8cb88f3_106121_TABLET_LANDSCAPE_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 3,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 78,
+  "fields": {
+    "event": 5,
+    "url": "https://s1.ticketm.net/dam/c/8f3/a3a439c5-a78c-497c-846c-564fa8cb88f3_106121_RETINA_PORTRAIT_3_2.jpg",
+    "alt_text": "3_2",
+    "sort_order": 4,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 79,
+  "fields": {
+    "event": 5,
+    "url": "https://s1.ticketm.net/dam/c/8f3/a3a439c5-a78c-497c-846c-564fa8cb88f3_106121_RETINA_PORTRAIT_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 5,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 80,
+  "fields": {
+    "event": 5,
+    "url": "https://s1.ticketm.net/dam/c/8f3/a3a439c5-a78c-497c-846c-564fa8cb88f3_106121_CUSTOM.jpg",
+    "alt_text": "4_3",
+    "sort_order": 6,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 81,
+  "fields": {
+    "event": 5,
+    "url": "https://s1.ticketm.net/dam/c/8f3/a3a439c5-a78c-497c-846c-564fa8cb88f3_106121_ARTIST_PAGE_3_2.jpg",
+    "alt_text": "3_2",
+    "sort_order": 7,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 82,
+  "fields": {
+    "event": 5,
+    "url": "https://s1.ticketm.net/dam/c/8f3/a3a439c5-a78c-497c-846c-564fa8cb88f3_106121_EVENT_DETAIL_PAGE_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 8,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 83,
+  "fields": {
+    "event": 5,
+    "url": "https://s1.ticketm.net/dam/c/8f3/a3a439c5-a78c-497c-846c-564fa8cb88f3_106121_RECOMENDATION_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 9,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 194,
+  "fields": {
+    "event": 6,
+    "url": "https://s1.ticketm.net/dam/c/b89/718f87fe-8471-4d9c-a8c4-910da3eb2b89_105871_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 0,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 195,
+  "fields": {
+    "event": 6,
+    "url": "https://s1.ticketm.net/dam/c/b89/718f87fe-8471-4d9c-a8c4-910da3eb2b89_105871_TABLET_LANDSCAPE_3_2.jpg",
+    "alt_text": "3_2",
+    "sort_order": 1,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 196,
+  "fields": {
+    "event": 6,
+    "url": "https://s1.ticketm.net/dam/c/b89/718f87fe-8471-4d9c-a8c4-910da3eb2b89_105871_RETINA_LANDSCAPE_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 2,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 197,
+  "fields": {
+    "event": 6,
+    "url": "https://s1.ticketm.net/dam/c/b89/718f87fe-8471-4d9c-a8c4-910da3eb2b89_105871_TABLET_LANDSCAPE_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 3,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 198,
+  "fields": {
+    "event": 6,
+    "url": "https://s1.ticketm.net/dam/c/b89/718f87fe-8471-4d9c-a8c4-910da3eb2b89_105871_RETINA_PORTRAIT_3_2.jpg",
+    "alt_text": "3_2",
+    "sort_order": 4,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 199,
+  "fields": {
+    "event": 6,
+    "url": "https://s1.ticketm.net/dam/c/b89/718f87fe-8471-4d9c-a8c4-910da3eb2b89_105871_RETINA_PORTRAIT_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 5,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 200,
+  "fields": {
+    "event": 6,
+    "url": "https://s1.ticketm.net/dam/c/b89/718f87fe-8471-4d9c-a8c4-910da3eb2b89_105871_CUSTOM.jpg",
+    "alt_text": "4_3",
+    "sort_order": 6,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 201,
+  "fields": {
+    "event": 6,
+    "url": "https://s1.ticketm.net/dam/c/b89/718f87fe-8471-4d9c-a8c4-910da3eb2b89_105871_ARTIST_PAGE_3_2.jpg",
+    "alt_text": "3_2",
+    "sort_order": 7,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 202,
+  "fields": {
+    "event": 6,
+    "url": "https://s1.ticketm.net/dam/c/b89/718f87fe-8471-4d9c-a8c4-910da3eb2b89_105871_EVENT_DETAIL_PAGE_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 8,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 203,
+  "fields": {
+    "event": 6,
+    "url": "https://s1.ticketm.net/dam/c/b89/718f87fe-8471-4d9c-a8c4-910da3eb2b89_105871_RECOMENDATION_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 9,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 204,
+  "fields": {
+    "event": 7,
+    "url": "https://s1.ticketm.net/dam/a/ba3/af503cf3-3809-4bf0-b414-e477524abba3_SOURCE",
+    "alt_text": "4_3",
+    "sort_order": 0,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 205,
+  "fields": {
+    "event": 7,
+    "url": "https://s1.ticketm.net/dam/a/ba3/af503cf3-3809-4bf0-b414-e477524abba3_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 1,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 206,
+  "fields": {
+    "event": 7,
+    "url": "https://s1.ticketm.net/dam/a/ba3/af503cf3-3809-4bf0-b414-e477524abba3_TABLET_LANDSCAPE_3_2.jpg",
+    "alt_text": "3_2",
+    "sort_order": 2,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 207,
+  "fields": {
+    "event": 7,
+    "url": "https://s1.ticketm.net/dam/a/ba3/af503cf3-3809-4bf0-b414-e477524abba3_RETINA_LANDSCAPE_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 3,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 208,
+  "fields": {
+    "event": 7,
+    "url": "https://s1.ticketm.net/dam/a/ba3/af503cf3-3809-4bf0-b414-e477524abba3_TABLET_LANDSCAPE_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 4,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 209,
+  "fields": {
+    "event": 7,
+    "url": "https://s1.ticketm.net/dam/a/ba3/af503cf3-3809-4bf0-b414-e477524abba3_RETINA_PORTRAIT_3_2.jpg",
+    "alt_text": "3_2",
+    "sort_order": 5,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 210,
+  "fields": {
+    "event": 7,
+    "url": "https://s1.ticketm.net/dam/a/ba3/af503cf3-3809-4bf0-b414-e477524abba3_RETINA_PORTRAIT_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 6,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 211,
+  "fields": {
+    "event": 7,
+    "url": "https://s1.ticketm.net/dam/a/ba3/af503cf3-3809-4bf0-b414-e477524abba3_CUSTOM.jpg",
+    "alt_text": "4_3",
+    "sort_order": 7,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 212,
+  "fields": {
+    "event": 7,
+    "url": "https://s1.ticketm.net/dam/a/ba3/af503cf3-3809-4bf0-b414-e477524abba3_ARTIST_PAGE_3_2.jpg",
+    "alt_text": "3_2",
+    "sort_order": 8,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 213,
+  "fields": {
+    "event": 7,
+    "url": "https://s1.ticketm.net/dam/a/ba3/af503cf3-3809-4bf0-b414-e477524abba3_EVENT_DETAIL_PAGE_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 9,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 214,
+  "fields": {
+    "event": 7,
+    "url": "https://s1.ticketm.net/dam/a/ba3/af503cf3-3809-4bf0-b414-e477524abba3_RECOMENDATION_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 10,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 215,
+  "fields": {
+    "event": 8,
+    "url": "https://s1.ticketm.net/dam/a/7eb/e52bc59d-11b9-4926-9bb0-9d4944cc07eb_SOURCE",
+    "alt_text": "3_2",
+    "sort_order": 0,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 216,
+  "fields": {
+    "event": 8,
+    "url": "https://s1.ticketm.net/dam/a/7eb/e52bc59d-11b9-4926-9bb0-9d4944cc07eb_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 1,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 217,
+  "fields": {
+    "event": 8,
+    "url": "https://s1.ticketm.net/dam/a/7eb/e52bc59d-11b9-4926-9bb0-9d4944cc07eb_TABLET_LANDSCAPE_3_2.jpg",
+    "alt_text": "3_2",
+    "sort_order": 2,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 218,
+  "fields": {
+    "event": 8,
+    "url": "https://s1.ticketm.net/dam/a/7eb/e52bc59d-11b9-4926-9bb0-9d4944cc07eb_RETINA_LANDSCAPE_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 3,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 219,
+  "fields": {
+    "event": 8,
+    "url": "https://s1.ticketm.net/dam/a/7eb/e52bc59d-11b9-4926-9bb0-9d4944cc07eb_TABLET_LANDSCAPE_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 4,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 220,
+  "fields": {
+    "event": 8,
+    "url": "https://s1.ticketm.net/dam/a/7eb/e52bc59d-11b9-4926-9bb0-9d4944cc07eb_RETINA_PORTRAIT_3_2.jpg",
+    "alt_text": "3_2",
+    "sort_order": 5,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 221,
+  "fields": {
+    "event": 8,
+    "url": "https://s1.ticketm.net/dam/a/7eb/e52bc59d-11b9-4926-9bb0-9d4944cc07eb_RETINA_PORTRAIT_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 6,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 222,
+  "fields": {
+    "event": 8,
+    "url": "https://s1.ticketm.net/dam/a/7eb/e52bc59d-11b9-4926-9bb0-9d4944cc07eb_CUSTOM.jpg",
+    "alt_text": "4_3",
+    "sort_order": 7,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 223,
+  "fields": {
+    "event": 8,
+    "url": "https://s1.ticketm.net/dam/a/7eb/e52bc59d-11b9-4926-9bb0-9d4944cc07eb_ARTIST_PAGE_3_2.jpg",
+    "alt_text": "3_2",
+    "sort_order": 8,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 224,
+  "fields": {
+    "event": 8,
+    "url": "https://s1.ticketm.net/dam/a/7eb/e52bc59d-11b9-4926-9bb0-9d4944cc07eb_EVENT_DETAIL_PAGE_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 9,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 225,
+  "fields": {
+    "event": 8,
+    "url": "https://s1.ticketm.net/dam/a/7eb/e52bc59d-11b9-4926-9bb0-9d4944cc07eb_RECOMENDATION_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 10,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 226,
+  "fields": {
+    "event": 9,
+    "url": "https://s1.ticketm.net/dam/a/75e/24f7799d-2f7b-440e-bcf8-aade5157275e_SOURCE",
+    "alt_text": "16_9",
+    "sort_order": 0,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 227,
+  "fields": {
+    "event": 9,
+    "url": "https://s1.ticketm.net/dam/a/75e/24f7799d-2f7b-440e-bcf8-aade5157275e_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 1,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 228,
+  "fields": {
+    "event": 9,
+    "url": "https://s1.ticketm.net/dam/a/75e/24f7799d-2f7b-440e-bcf8-aade5157275e_TABLET_LANDSCAPE_3_2.jpg",
+    "alt_text": "3_2",
+    "sort_order": 2,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 229,
+  "fields": {
+    "event": 9,
+    "url": "https://s1.ticketm.net/dam/a/75e/24f7799d-2f7b-440e-bcf8-aade5157275e_RETINA_LANDSCAPE_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 3,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 230,
+  "fields": {
+    "event": 9,
+    "url": "https://s1.ticketm.net/dam/a/75e/24f7799d-2f7b-440e-bcf8-aade5157275e_TABLET_LANDSCAPE_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 4,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 231,
+  "fields": {
+    "event": 9,
+    "url": "https://s1.ticketm.net/dam/a/75e/24f7799d-2f7b-440e-bcf8-aade5157275e_RETINA_PORTRAIT_3_2.jpg",
+    "alt_text": "3_2",
+    "sort_order": 5,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 232,
+  "fields": {
+    "event": 9,
+    "url": "https://s1.ticketm.net/dam/a/75e/24f7799d-2f7b-440e-bcf8-aade5157275e_RETINA_PORTRAIT_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 6,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 233,
+  "fields": {
+    "event": 9,
+    "url": "https://s1.ticketm.net/dam/a/75e/24f7799d-2f7b-440e-bcf8-aade5157275e_CUSTOM.jpg",
+    "alt_text": "4_3",
+    "sort_order": 7,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 234,
+  "fields": {
+    "event": 9,
+    "url": "https://s1.ticketm.net/dam/a/75e/24f7799d-2f7b-440e-bcf8-aade5157275e_ARTIST_PAGE_3_2.jpg",
+    "alt_text": "3_2",
+    "sort_order": 8,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 235,
+  "fields": {
+    "event": 9,
+    "url": "https://s1.ticketm.net/dam/a/75e/24f7799d-2f7b-440e-bcf8-aade5157275e_EVENT_DETAIL_PAGE_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 9,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 236,
+  "fields": {
+    "event": 9,
+    "url": "https://s1.ticketm.net/dam/a/75e/24f7799d-2f7b-440e-bcf8-aade5157275e_RECOMENDATION_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 10,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 237,
+  "fields": {
+    "event": 10,
+    "url": "https://s1.ticketm.net/dam/a/e6e/cd22cc15-21df-46cd-b17f-85940d3d5e6e_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 0,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 238,
+  "fields": {
+    "event": 10,
+    "url": "https://s1.ticketm.net/dam/a/e6e/cd22cc15-21df-46cd-b17f-85940d3d5e6e_TABLET_LANDSCAPE_3_2.jpg",
+    "alt_text": "3_2",
+    "sort_order": 1,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 239,
+  "fields": {
+    "event": 10,
+    "url": "https://s1.ticketm.net/dam/a/e6e/cd22cc15-21df-46cd-b17f-85940d3d5e6e_RETINA_LANDSCAPE_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 2,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 240,
+  "fields": {
+    "event": 10,
+    "url": "https://s1.ticketm.net/dam/a/e6e/cd22cc15-21df-46cd-b17f-85940d3d5e6e_TABLET_LANDSCAPE_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 3,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 241,
+  "fields": {
+    "event": 10,
+    "url": "https://s1.ticketm.net/dam/a/e6e/cd22cc15-21df-46cd-b17f-85940d3d5e6e_RETINA_PORTRAIT_3_2.jpg",
+    "alt_text": "3_2",
+    "sort_order": 4,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 242,
+  "fields": {
+    "event": 10,
+    "url": "https://s1.ticketm.net/dam/a/e6e/cd22cc15-21df-46cd-b17f-85940d3d5e6e_RETINA_PORTRAIT_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 5,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 243,
+  "fields": {
+    "event": 10,
+    "url": "https://s1.ticketm.net/dam/a/e6e/cd22cc15-21df-46cd-b17f-85940d3d5e6e_CUSTOM.jpg",
+    "alt_text": "4_3",
+    "sort_order": 6,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 244,
+  "fields": {
+    "event": 10,
+    "url": "https://s1.ticketm.net/dam/a/e6e/cd22cc15-21df-46cd-b17f-85940d3d5e6e_ARTIST_PAGE_3_2.jpg",
+    "alt_text": "3_2",
+    "sort_order": 7,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 245,
+  "fields": {
+    "event": 10,
+    "url": "https://s1.ticketm.net/dam/a/e6e/cd22cc15-21df-46cd-b17f-85940d3d5e6e_EVENT_DETAIL_PAGE_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 8,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 246,
+  "fields": {
+    "event": 10,
+    "url": "https://s1.ticketm.net/dam/a/e6e/cd22cc15-21df-46cd-b17f-85940d3d5e6e_RECOMENDATION_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 9,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 277,
+  "fields": {
+    "event": 11,
+    "url": "https://s1.ticketm.net/dam/c/25d/09139288-a226-487d-a98d-6136663e325d_106551_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 0,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 278,
+  "fields": {
+    "event": 11,
+    "url": "https://s1.ticketm.net/dam/c/25d/09139288-a226-487d-a98d-6136663e325d_106551_TABLET_LANDSCAPE_3_2.jpg",
+    "alt_text": "3_2",
+    "sort_order": 1,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 279,
+  "fields": {
+    "event": 11,
+    "url": "https://s1.ticketm.net/dam/c/25d/09139288-a226-487d-a98d-6136663e325d_106551_RETINA_LANDSCAPE_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 2,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 280,
+  "fields": {
+    "event": 11,
+    "url": "https://s1.ticketm.net/dam/c/25d/09139288-a226-487d-a98d-6136663e325d_106551_TABLET_LANDSCAPE_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 3,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 281,
+  "fields": {
+    "event": 11,
+    "url": "https://s1.ticketm.net/dam/c/25d/09139288-a226-487d-a98d-6136663e325d_106551_RETINA_PORTRAIT_3_2.jpg",
+    "alt_text": "3_2",
+    "sort_order": 4,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 282,
+  "fields": {
+    "event": 11,
+    "url": "https://s1.ticketm.net/dam/c/25d/09139288-a226-487d-a98d-6136663e325d_106551_RETINA_PORTRAIT_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 5,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 283,
+  "fields": {
+    "event": 11,
+    "url": "https://s1.ticketm.net/dam/c/25d/09139288-a226-487d-a98d-6136663e325d_106551_CUSTOM.jpg",
+    "alt_text": "4_3",
+    "sort_order": 6,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 284,
+  "fields": {
+    "event": 11,
+    "url": "https://s1.ticketm.net/dam/c/25d/09139288-a226-487d-a98d-6136663e325d_106551_ARTIST_PAGE_3_2.jpg",
+    "alt_text": "3_2",
+    "sort_order": 7,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 285,
+  "fields": {
+    "event": 11,
+    "url": "https://s1.ticketm.net/dam/c/25d/09139288-a226-487d-a98d-6136663e325d_106551_EVENT_DETAIL_PAGE_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 8,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 286,
+  "fields": {
+    "event": 11,
+    "url": "https://s1.ticketm.net/dam/c/25d/09139288-a226-487d-a98d-6136663e325d_106551_RECOMENDATION_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 9,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 287,
+  "fields": {
+    "event": 12,
+    "url": "https://s1.ticketm.net/dam/a/0ca/ea06dd83-d2f8-454f-8e6a-6a4f06b800ca_SOURCE",
+    "alt_text": "16_9",
+    "sort_order": 0,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 288,
+  "fields": {
+    "event": 12,
+    "url": "https://s1.ticketm.net/dam/a/0ca/ea06dd83-d2f8-454f-8e6a-6a4f06b800ca_TABLET_LANDSCAPE_LARGE_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 1,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 289,
+  "fields": {
+    "event": 12,
+    "url": "https://s1.ticketm.net/dam/a/0ca/ea06dd83-d2f8-454f-8e6a-6a4f06b800ca_TABLET_LANDSCAPE_3_2.jpg",
+    "alt_text": "3_2",
+    "sort_order": 2,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 290,
+  "fields": {
+    "event": 12,
+    "url": "https://s1.ticketm.net/dam/a/0ca/ea06dd83-d2f8-454f-8e6a-6a4f06b800ca_RETINA_LANDSCAPE_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 3,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 291,
+  "fields": {
+    "event": 12,
+    "url": "https://s1.ticketm.net/dam/a/0ca/ea06dd83-d2f8-454f-8e6a-6a4f06b800ca_TABLET_LANDSCAPE_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 4,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 292,
+  "fields": {
+    "event": 12,
+    "url": "https://s1.ticketm.net/dam/a/0ca/ea06dd83-d2f8-454f-8e6a-6a4f06b800ca_RETINA_PORTRAIT_3_2.jpg",
+    "alt_text": "3_2",
+    "sort_order": 5,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 293,
+  "fields": {
+    "event": 12,
+    "url": "https://s1.ticketm.net/dam/a/0ca/ea06dd83-d2f8-454f-8e6a-6a4f06b800ca_RETINA_PORTRAIT_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 6,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 294,
+  "fields": {
+    "event": 12,
+    "url": "https://s1.ticketm.net/dam/a/0ca/ea06dd83-d2f8-454f-8e6a-6a4f06b800ca_CUSTOM.jpg",
+    "alt_text": "4_3",
+    "sort_order": 7,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 295,
+  "fields": {
+    "event": 12,
+    "url": "https://s1.ticketm.net/dam/a/0ca/ea06dd83-d2f8-454f-8e6a-6a4f06b800ca_ARTIST_PAGE_3_2.jpg",
+    "alt_text": "3_2",
+    "sort_order": 8,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 296,
+  "fields": {
+    "event": 12,
+    "url": "https://s1.ticketm.net/dam/a/0ca/ea06dd83-d2f8-454f-8e6a-6a4f06b800ca_EVENT_DETAIL_PAGE_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 9,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.eventmedia",
+  "pk": 297,
+  "fields": {
+    "event": 12,
+    "url": "https://s1.ticketm.net/dam/a/0ca/ea06dd83-d2f8-454f-8e6a-6a4f06b800ca_RECOMENDATION_16_9.jpg",
+    "alt_text": "16_9",
+    "sort_order": 10,
+    "imported": true,
+    "import_source": "TicketMaster"
+  }
+},
+{
+  "model": "event.savedevent",
+  "pk": 1,
+  "fields": {
+    "user": 1,
+    "event": 11,
+    "saved_at": "2025-11-01T12:28:48.788Z",
+    "updated_at": "2025-11-03T13:58:30.947Z",
+    "reminder_at": "2025-11-07 14:00:00,2025-11-09 14:00:00",
+    "is_removed": false,
+    "removed_at": null
+  }
+},
+{
+  "model": "event.savedevent",
+  "pk": 2,
+  "fields": {
+    "user": 1,
+    "event": 5,
+    "saved_at": "2025-11-03T19:37:13.352Z",
+    "updated_at": "2025-11-03T19:42:14.835Z",
+    "reminder_at": "2025-11-04 15:00:00,2025-11-05 15:00:00,2025-11-07 15:00:00",
+    "is_removed": false,
+    "removed_at": null
+  }
+},
+{
+  "model": "event.dismissedevent",
+  "pk": 1,
+  "fields": {
+    "user": 1,
+    "event": 9,
+    "dismissed_at": "2025-11-01T12:32:45.281Z"
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 1,
+  "fields": {
+    "type": "REMINDER",
+    "account": 3,
+    "event": 2,
+    "message": "🎉 BLACKPINK World Tour, Singapore is happening TODAY @19:00!",
+    "link_url": null,
+    "created_at": "2025-10-01T11:32:18.283Z",
+    "deliver_at": "2025-10-01T11:32:18.283Z",
+    "read": false
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 2,
+  "fields": {
+    "type": "SYSTEM",
+    "account": 1,
+    "event": null,
+    "message": "Welcome to Eventure!",
+    "link_url": null,
+    "created_at": "2024-10-01T11:39:26.109Z",
+    "deliver_at": null,
+    "read": false
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 3,
+  "fields": {
+    "type": "EVENT_CANCELLED",
+    "account": 1,
+    "event": 11,
+    "message": "BLAST Slam IV: Singapore has been CANCELLED!",
+    "link_url": null,
+    "created_at": "2025-10-26T12:47:05.773Z",
+    "deliver_at": "2025-10-26T12:47:05.773Z",
+    "read": false
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 4,
+  "fields": {
+    "type": "EVENT_UPDATED",
+    "account": 1,
+    "event": 11,
+    "message": "BLAST Slam IV: Singapore has updated its status to ONSALE!",
+    "link_url": null,
+    "created_at": "2025-10-28T00:00:00Z",
+    "deliver_at": "2025-10-28T00:00:00Z",
+    "read": false
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 5,
+  "fields": {
+    "type": "EVENT_POSTPONED",
+    "account": 1,
+    "event": 11,
+    "message": "BLAST Slam IV: Singapore has been POSTPONED!",
+    "link_url": null,
+    "created_at": "2025-11-01T14:10:22.156Z",
+    "deliver_at": "2025-11-01T14:10:22.156Z",
+    "read": false
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 6,
+  "fields": {
+    "type": "SYSTEM",
+    "account": 1,
+    "event": null,
+    "message": "System Update!",
+    "link_url": null,
+    "created_at": "2025-11-01T15:30:04.731Z",
+    "deliver_at": "2025-11-01T15:30:04.731Z",
+    "read": false
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 7,
+  "fields": {
+    "type": "REMINDER",
+    "account": 1,
+    "event": 1,
+    "message": "Today is the last day of Halloween Horror Nights 13! Don't miss it, get your tickets NOW!",
+    "link_url": "https://www.klook.com/en-SG/activity/5877-universal-studios-singapore-halloween-horror-nights-ticket/?clickId=cc45db8562",
+    "created_at": "2025-11-01T15:31:43.133Z",
+    "deliver_at": null,
+    "read": false
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 8,
+  "fields": {
+    "type": "SYSTEM",
+    "account": 1,
+    "event": null,
+    "message": "NEW FEATURE: Notifications!",
+    "link_url": null,
+    "created_at": "2025-11-01T15:35:23.904Z",
+    "deliver_at": "2025-11-01T15:35:23.904Z",
+    "read": false
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 9,
+  "fields": {
+    "type": "SYSTEM",
+    "account": 1,
+    "event": null,
+    "message": "TIP: You can set up event reminders by clicking on the 🔔 icon in your saved events page!",
+    "link_url": "http://localhost:3000/saved",
+    "created_at": "2025-11-01T15:35:59.782Z",
+    "deliver_at": null,
+    "read": false
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 10,
+  "fields": {
+    "type": "EVENT_UPDATED",
+    "account": 1,
+    "event": 3,
+    "message": "The Christmas Atelier 2025 has updated its status to ONSALE!",
+    "link_url": null,
+    "created_at": "2025-11-01T15:40:20.225Z",
+    "deliver_at": "2025-11-01T15:40:20.225Z",
+    "read": false
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 11,
+  "fields": {
+    "type": "REMINDER",
+    "account": 1,
+    "event": 11,
+    "message": "📅 Don’t forget: BLAST Slam IV: Singapore is TODAY @ 14:00. See you there!",
+    "link_url": "",
+    "created_at": "2025-11-03T13:58:28.384Z",
+    "deliver_at": "2025-11-07T00:00:00Z",
+    "read": false
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 12,
+  "fields": {
+    "type": "REMINDER",
+    "account": 1,
+    "event": 11,
+    "message": "🔔 Heads up: BLAST Slam IV: Singapore takes place TODAY @ 14:00!",
+    "link_url": "",
+    "created_at": "2025-11-03T13:58:30.945Z",
+    "deliver_at": "2025-11-09T00:00:00Z",
+    "read": false
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 13,
+  "fields": {
+    "type": "REMINDER",
+    "account": 1,
+    "event": 5,
+    "message": "✨ TODAY's the day for Singlife Nations Cup 2025 @ 15:00 — have fun!",
+    "link_url": "",
+    "created_at": "2025-11-03T19:37:25.084Z",
+    "deliver_at": "2025-11-03T16:00:00Z",
+    "read": false
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 14,
+  "fields": {
+    "type": "REMINDER",
+    "account": 1,
+    "event": 5,
+    "message": "🎉 Singlife Nations Cup 2025 is happening TODAY @ 15:00!",
+    "link_url": "",
+    "created_at": "2025-11-03T19:37:53.220Z",
+    "deliver_at": "2025-11-04T16:00:00Z",
+    "read": false
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 15,
+  "fields": {
+    "type": "SYSTEM",
+    "account": 1,
+    "event": null,
+    "message": "System Update!",
+    "link_url": null,
+    "created_at": "2025-11-03T19:40:27.759Z",
+    "deliver_at": "2025-11-03T19:40:27.759Z",
+    "read": false
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 16,
+  "fields": {
+    "type": "REMINDER",
+    "account": 1,
+    "event": 5,
+    "message": "🚀 Singlife Nations Cup 2025 kicks off TODAY @ 15:00 — ready?",
+    "link_url": "",
+    "created_at": "2025-11-03T19:42:14.832Z",
+    "deliver_at": "2025-11-06T16:00:00Z",
+    "read": false
   }
 }
 ]

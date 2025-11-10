@@ -15,3 +15,17 @@ venv.bak/
 
 # PyCharm
 .idea/
+
+# Django
+*.log
+*.pot
+*.pyc
+__pycache__/
+db.sqlite3
+db.sqlite3-journal
+media/
+
+# Python
+*.py[cod]
+*$py.class
+*.so

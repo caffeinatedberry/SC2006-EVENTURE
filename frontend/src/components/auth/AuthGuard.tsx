@@ -12,7 +12,8 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     // Handle refresh token failure
     if (session?.error === "RefreshAccessTokenError") {
-      signOut({ callbackUrl: "/login" });
+      signOut({ callbackUrl: "/", redirect: false });
+      router.push('/login');
     }
   }, [session]);
 
