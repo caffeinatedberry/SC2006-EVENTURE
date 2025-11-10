@@ -1,8 +1,8 @@
 // app/(other)/O_dashboard/layout.tsx
 import "@/styles/globals.css";
 import Image from "next/image";
-import Footer from "@/components/OrgFooter";
-import Header from "@/components/OrgHeader";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
 
 export const metadata = {
   title: "Organiser Dashboard",

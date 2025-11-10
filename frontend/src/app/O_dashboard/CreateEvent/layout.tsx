@@ -2,7 +2,7 @@ import { Metadata } from "next";
 import AuthGuard from "@/components/auth/AuthGuard";
 
 export const metadata: Metadata = {
-  title: "Profile - Eventure",
+  title: "Create Event - Eventure",
 };
 
 export default function ODashboardLayout({

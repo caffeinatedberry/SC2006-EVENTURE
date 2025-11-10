@@ -11,22 +11,6 @@ import { useQuery } from "@tanstack/react-query";
 import { signOut, useSession } from "next-auth/react";
 import { AccountResponse } from "@/types/account.type";
 import { ProfileUpdateForm } from "@/components/ProfileUpdateForm";
-import { useRouter } from "next/navigation";  // Import useRouter from 'next/navigation'
-import { useEffect } from "react";  // Import useEffect to handle client-side logic
-
-export default function Profile() {
-  const { data: session } = useSession();
-  const router = useRouter();
-
-  // useEffect to handle redirection after the component has mounted
-  useEffect(() => {
-    if (session?.user?.role === "O") {
-      router.push("/O_dashboard/MyRequests");  // Redirect to the organizer dashboard
-    }
-    else if (session?.user?.role === "A") {
-      router.push("/A_dashboard/EventRequests");  // Redirect to the admin dashboard
-    }
-  }, [session, router]); // Dependency array to make sure it runs when session or router changes
 
 
 async function fetchProfile(

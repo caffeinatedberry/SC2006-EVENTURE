@@ -1,8 +1,8 @@
 // app/(other)/O_dashboard/layout.tsx
 import "@/styles/globals.css";
 import Image from "next/image";
-import Footer from "@/components/AdminFooter";
-import Header from "@/components/AdminHeader";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
 
 export const metadata = {
   title: "Admin Dashboard",
