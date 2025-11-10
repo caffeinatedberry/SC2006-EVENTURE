@@ -178,6 +178,23 @@ export function ProfileUpdateForm({
             className="opacity-50 cursor-not-allowed"
           />
         </div>
+
+        {/* Read-only Role Field */}
+        <div>
+          <Label htmlFor="role">Role (Cannot be changed)</Label>
+          <Input
+            id="role"
+            name="role"
+            value={
+              profile.role === "U" ? "User" : 
+              profile.role === "O" ? "Organiser" : 
+              profile.role === "A" ? "Admin" : 
+              profile.role
+            }
+            disabled
+            className="opacity-50 cursor-not-allowed"
+          />
+        </div>
       </div>
 
       <p className="text-sm">* mandatory fields</p>

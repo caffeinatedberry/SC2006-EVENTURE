@@ -210,6 +210,12 @@ const AccountProfile = ({ profile }: { profile: AccountResponse | null }) => {
               <Label className="opacity-50">Email Address</Label>
               <p className="font-medium">{profile.email}</p>
             </div>
+            <div>
+              <Label className="opacity-50">Role</Label>
+              <p className="font-medium">
+                {profile.role === "U" ? "User" : profile.role === "O" ? "Organiser" : profile.role === "A" ? "Admin" : profile.role}
+              </p>
+            </div>
             {profile.organiser_profile?.organisation_name && (
               <div>
                 <p className="text-sm opacity-70">Organisation Name</p>
