@@ -192,12 +192,9 @@ class EventSerializer(serializers.ModelSerializer):
             tag_objs = getattr(instance, 'tags', None)
             if tag_objs is not None:
                 data['tags'] = [tag.slug for tag in tag_objs.all()]
-        if 'organiser' in data:
-            organiser_objs = getattr(instance, 'organiser', None)
-            organiser_profile_objs = getattr(organiser_objs, 'organiser_profile', None)
-            if organiser_profile_objs:
-                data['organiser'] = getattr(
-                    organiser_profile_objs, 'organisation_name', None)
+        organiser_objs = getattr(instance, 'organiser', None)
+        if organiser_objs and hasattr(organiser_objs, 'organiser_profile'):
+            data['organiser_name'] = organiser_objs.organiser_profile.organisation_name
         return data
 
 class SavedEventSerializer(serializers.ModelSerializer):
