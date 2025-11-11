@@ -34,6 +34,7 @@ async function fetchEventsPage({
     price_type: event.price_type,
     ticket_url: event.ticket_url ?? null,
     organiser: event.organiser ?? null,
+    status: event.status,
   }));
 
   // Extract next page number from the 'next' URL, if it exists
@@ -43,7 +44,7 @@ async function fetchEventsPage({
     const page = url.searchParams.get("page");
     nextPage = page ? parseInt(page, 10) : pageParam + 1;
   }
-  return { events, nextPage, raw: res.data };
+  return {events, nextPage, raw: res.data };
 }
 
 export default function ThisWeekendEventFeed() {
@@ -70,7 +71,12 @@ export default function ThisWeekendEventFeed() {
   });
 
   // flatten the pages into one array
-  const cards = data?.pages.flatMap((p) => p.events) ?? [];
+    const cards = (data?.pages.flatMap((p) => p.events) ?? []).filter(
+      (e) => 
+        e.status !== "PENDING" &&
+        e.status !== "DRAFT" &&
+        e.status !== "REJECTED"
+    );
 
   return (
     <>

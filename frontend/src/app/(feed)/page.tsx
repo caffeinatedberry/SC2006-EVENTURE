@@ -37,6 +37,7 @@ async function fetchEventsPage({
     price_type: event.price_type,
     ticket_url: event.ticket_url ?? null,
     organiser: event.organiser ?? null,
+    status: event.status,
   }));
 
   // Extract next page number from the 'next' URL, if it exists
@@ -66,8 +67,15 @@ export default function Home() {
       enabled: status !== "loading",
     });
 
-  // flatten the pages into one array
-  const cards = data?.pages.flatMap((p) => p.events) ?? [];
+
+  // flatten the pages into one array + exclude pending events and drafts
+  const cards = (data?.pages.flatMap((p) => p.events) ?? []).filter(
+      (e) => 
+        e.status !== "PENDING" &&
+        e.status !== "DRAFT" &&
+        e.status !== "REJECTED"
+    );
+
   return (
     <>
       {isLoading || status === "loading" ? (
