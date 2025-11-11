@@ -189,11 +189,11 @@ export default function EventRequestPage() {
   /* ---------- Approve / Reject ---------- */
   const approveMutation = useMutation({
     mutationFn: async (ev: EventCardData) => {
-      const body = toPutPayload(ev, "APPROVED");
-      await http(`/events/${ev.id}/`, {
-        method: "PUT",
-        body: JSON.stringify(body),
-      }).catch(() => null);
+      const res = await api(`/events/${ev.id}/`, {
+        method: "PATCH",
+        body: { status: "APPROVED" },
+      });
+      if (!res.ok) throw new Error(res.error?.detail || `HTTP ${res.status}`);
       return true;
     },
     onMutate: async (ev) => {
@@ -217,11 +217,11 @@ export default function EventRequestPage() {
 
   const rejectMutation = useMutation({
     mutationFn: async (ev: EventCardData) => {
-      const body = toPutPayload(ev, "REJECTED");
-      await http(`/events/${ev.id}/`, {
-        method: "PUT",
-        body: JSON.stringify(body),
-      }).catch(() => null);
+      const res = await api(`/events/${ev.id}/`, {
+        method: "PATCH",
+        body: { status: "REJECTED" },
+      });
+      if (!res.ok) throw new Error(res.error?.detail || `HTTP ${res.status}`);
       return true;
     },
     onMutate: async (ev) => {
