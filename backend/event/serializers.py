@@ -71,7 +71,7 @@ class EventSerializer(serializers.ModelSerializer):
         fields = [
             'id', 'title', 'description',
             'tags', 'media', 'venue',
-            'dates', 'price_type', 'status', 'ticket_url', 'organiser',
+            'dates', 'times', 'price_type', 'status', 'ticket_url', 'organiser',
             'created_at', 'updated_at', 'published_at',
             # write-only helpers:
             'tag_slugs', 'venue_name', 'venue_type',
