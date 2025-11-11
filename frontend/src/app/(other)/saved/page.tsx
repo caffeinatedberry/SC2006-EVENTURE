@@ -10,6 +10,7 @@ import { convertDates } from "@/lib/dateRange";
 import { Loader } from "@/components/ui/Loader";
 import { memo, useMemo, useState } from "react";
 import { BackToTopButton } from "@/components/ui/BackToTop";
+import { ExportToCalendarButton } from "@/components/ExportToCalendarButton";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   SavedEventDetailsApiResponse,
@@ -605,7 +606,10 @@ const Card = memo(
           ) : null}
 
           {status === "past" ? null : (
-            <div className={`flex gap-2`}>
+            <div
+              className={`grid lg:gap-2 lg:grid-cols-[repeat(auto-fit,_minmax(0,_1fr))]`}
+            >
+              {/* Ticket URL button */}
               {occurrence.ticket_url ? (
                 <a
                   href={occurrence.ticket_url}
@@ -622,17 +626,34 @@ const Card = memo(
                   </div>
                 </a>
               ) : null}
+
+              {/* Export to Calendar (ICS format) button */}
+              <ExportToCalendarButton
+                occurrence={{
+                  id: occurrence.saved_event_id,
+                  title: occurrence.title,
+                  description: occurrence.description,
+                  venue: occurrence.venue,
+                  ticket_url: occurrence.ticket_url,
+                  occurrenceDate: occurrence.occurrenceDate,
+                  occurrenceTime: occurrence.occurrenceTime ?? undefined,
+                }}
+              />
+
+              {/* Set/Cancel Reminder button */}
               <button
                 onClick={setReminder}
                 disabled={is_removed}
-                className="block text-center border border-neutral-200 dark:border-neutral-700 bg:transparent hover:bg-neutral-200 active:bg-neutral-200 
-                dark:hover:bg-neutral-700 dark:active:bg-neutral-700 disabled:opacity-50 disabled:hover:bg-transparent disabled:active:bg-transparent transition-all rounded-lg px-4 py-3 mt-4 font-light"
+                className="block text-center border border-neutral-200 dark:border-neutral-700 bg:transparent hover:bg-neutral-200 active:bg-neutral-200 dark:hover:bg-neutral-700 dark:active:bg-neutral-700 disabled:opacity-50 disabled:hover:bg-transparent disabled:active:bg-transparent transition-all rounded-lg px-4 py-3 mt-4 font-light"
               >
                 <div className="flex items-center justify-center gap-2">
                   <SVG
                     icon={reminder ? "bell-off" : "bell-ring"}
                     className="h-4 w-4 stroke-foreground stroke-[1.5]"
                   />
+                  <span className="leading-none">
+                    {reminder ? "Cancel Reminder" : "Set Reminder"}
+                  </span>
                 </div>
               </button>
             </div>
