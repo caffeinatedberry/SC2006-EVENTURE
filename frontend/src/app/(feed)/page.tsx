@@ -37,6 +37,7 @@ async function fetchEventsPage({
     price_type: event.price_type,
     ticket_url: event.ticket_url ?? null,
     organiser: event.organiser ?? null,
+    organiser_name: event.organiser_name ?? null,
     status: event.status,
   }));
 
@@ -68,13 +69,8 @@ export default function Home() {
     });
 
 
-  // flatten the pages into one array + exclude pending events and drafts
-  const cards = (data?.pages.flatMap((p) => p.events) ?? []).filter(
-      (e) => 
-        e.status !== "PENDING" &&
-        e.status !== "DRAFT" &&
-        e.status !== "REJECTED"
-    );
+  // flatten the pages into one array
+  const cards = (data?.pages.flatMap((p) => p.events) ?? []);
 
   return (
     <>

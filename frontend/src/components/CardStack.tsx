@@ -260,6 +260,7 @@ const Card = memo(
     price_type,
     ticket_url,
     organiser,
+    organiser_name,
     cards,
     setCards,
     markRemoved,
@@ -278,6 +279,7 @@ const Card = memo(
     price_type: string;
     ticket_url: string | null;
     organiser: string | null;
+    organiser_name: string | null;
     setCards:
       | Dispatch<SetStateAction<Event[]>>
       | ((updater: (prev: Event[]) => Event[]) => void);
@@ -505,6 +507,7 @@ const Card = memo(
             price_type: price_type,
             ticket_url: ticket_url,
             organiser: organiser,
+            organiser_name: organiser_name,
           }}
         />
       </div>
