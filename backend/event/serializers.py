@@ -183,9 +183,6 @@ class EventSerializer(serializers.ModelSerializer):
 
         return instance
 
-        fields = ['id', 'title', 'description', 'tags', 'media', 'venue',
-                  'dates', 'times', 'price_type', 'status', 'ticket_url', 'organiser']
-
     def to_representation(self, instance):
         data = super().to_representation(instance)
         if 'tags' in data:
