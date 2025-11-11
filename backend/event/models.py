@@ -99,7 +99,7 @@ class Event(models.Model):
     status = models.CharField(
         max_length=20,
         choices=EventStatus.choices,
-        default=EventStatus.DRAFT
+        default=EventStatus.APPROVED
     )
     ticket_url = models.URLField(blank=True, null=True)
     organiser = models.ForeignKey(

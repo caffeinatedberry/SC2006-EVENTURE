@@ -19,6 +19,7 @@ export default function Header() {
   const currentPath: string = pathname + "?callback_url=" + callbackUrl;
   const { data: session } = useSession();
   const isAuthenticated = Boolean(session?.user?.id);
+  const userRole = session?.user.role ?? "U";
   // Pre-fill from current URL (?search=...)
   const search = (sp.get("search") || "").trim();
   const [term, setTerm] = useState<string>(search);
@@ -57,12 +58,14 @@ export default function Header() {
       label: "Explore",
       icon: "home",
       active: pathname === "/" || callbackUrl === "/",
+      access: ["U"],
     },
     {
       href: "/this_weekend",
       label: "This Weekend",
       icon: "speaker",
       active: currentPath.includes("/this_weekend"),
+      access: ["U"],
     },
     {
       href: "/saved",
@@ -70,6 +73,7 @@ export default function Header() {
       icon: "saved",
       active: currentPath.includes("/saved"),
       desktopOnly: true,
+      access: ["U"],
     },
     {
       href: "/notifications",
@@ -78,6 +82,33 @@ export default function Header() {
       active: currentPath.includes("/notifications"),
       desktopOnly: true,
       unread: unreadCount,
+      access: ["U"],
+    },
+    {
+      href: "/O_dashboard/MyRequests",
+      label: "My Events",
+      icon: "home",
+      active: currentPath.includes("/O_dashboard/MyRequests"),
+      desktopOnly: true,
+      access: ["O"],
+    },
+    {
+      href: "/O_dashboard/CreateEvent",
+      label: "Create Event",
+      icon: "square-pen",
+      active: currentPath.includes("/O_dashboard/CreateEvent"),
+      activeStyle: "stroke-accent fill-none",
+      desktopOnly: true,
+      access: ["O"],
+    },
+    {
+      href: "/A_dashboard/EventRequests",
+      label: "Event Requests",
+      icon: "square-pen",
+      active: currentPath.includes("/A_dashboard/EventRequests"),
+      activeStyle: "stroke-accent fill-none",
+      desktopOnly: true,
+      access: ["A"],
     },
     {
       href: "/profile",
@@ -85,6 +116,7 @@ export default function Header() {
       icon: "user",
       active: currentPath.includes("/profile"),
       desktopOnly: true,
+      access: ["A", "U", "O"],
     },
   ];
 
@@ -127,6 +159,7 @@ export default function Header() {
         </Link>
       </div>
       {navigationItems.map((item) => {
+        if (!item.access.includes(userRole)) return;
         const active = item.active;
         const activeOpacity = `${active ? "opacity-100" : "opacity-75"}`;
         const hideOnMobile = item.desktopOnly ? "not-lg:hidden" : "";
@@ -147,7 +180,7 @@ export default function Header() {
                     icon={item.icon}
                     className={`${
                       active
-                        ? "stroke-accent fill-accent"
+                        ? item.activeStyle ?? "stroke-accent fill-accent"
                         : "stroke-foreground fill-transparent"
                     } stroke-2 ${activeOpacity}`}
                   />

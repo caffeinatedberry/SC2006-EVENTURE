@@ -1,9 +1,14 @@
+// app/(other)/O_dashboard/layout.tsx
 import "@/styles/globals.css";
 import Image from "next/image";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
-export default function DashboardLayout({
+export const metadata = {
+  title: "Organiser Dashboard",
+};
+
+export default function ODashboardLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;

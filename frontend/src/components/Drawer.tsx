@@ -120,10 +120,10 @@ export default function Drawer({
                         {event.title}
                       </p>
 
-                      {event.organiser ? (
+                      {event.organiser_name ? (
                         <div className="inline-flex font-light">
                           <p className="italic">
-                            Organised by {event.organiser}
+                            Organised by {event.organiser_name}
                           </p>
                         </div>
                       ) : null}

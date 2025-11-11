@@ -29,9 +29,9 @@ export default function Login() {
     if (status === "authenticated" && session?.user?.role) {
       console.log("Role from session:", session.user.role);
       if (session.user.role === "O") {
-        router.push("/dashboard/organiser");
+        router.push("/O_dashboard/MyRequests");
       } else if (session.user.role === "A") {
-        router.push("/"); // TODO: Create admin dashboard page
+        router.push("/A_dashboard/EventRequests");
       } else {
         router.push("/");
       }
@@ -76,6 +76,16 @@ export default function Login() {
         }
         setIsSubmitting(false);
         return;
+      }
+
+      if (session?.user?.role) {
+        if (session.user.role === "O") {
+          router.push("/O_dashboard/MyRequests");  // Organizer dashboard
+        } else if (session.user.role === "U") {
+          router.push("/");  // User landing page
+        } else if (session.user.role === "A") {
+          router.push("/A_dashboard/EventRequests");  // Admin dashboard
+        }
       }
 
       // Session will be updated, and useEffect will handle redirection

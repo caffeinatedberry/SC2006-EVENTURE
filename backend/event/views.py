@@ -10,7 +10,7 @@ from rest_framework.filters import SearchFilter
 from rest_framework import permissions, viewsets
 from datetime import time, datetime, timedelta, timezone as tz
 from notifications.models import Notification, NotificationType
-from .models import Tag, Venue, Event, EventMedia, SavedEvent, DismissedEvent
+from .models import Tag, Venue, Event, EventMedia, SavedEvent, DismissedEvent, EventStatus
 from .serializers import TagSerializer, VenueSerializer, EventSerializer, EventMediaSerializer, SavedEventSerializer, SavedEventDetailSerializer, DismissedEventSerializer
 
 
@@ -110,6 +110,20 @@ class EventViewSet(viewsets.ModelViewSet):
     filter_backends = [SearchFilter]
     search_fields = ['title', 'tags__slug', 'tags__display_name']
 
+    def get_queryset(self):
+        qs = super().get_queryset()
+
+        # only exclude draft/pending/rejected when search is used
+        search = self.request.query_params.get("search")
+        if search and search.strip():
+            qs = qs.exclude(
+                status__in=(
+                    EventStatus.DRAFT,
+                    EventStatus.PENDING,
+                    EventStatus.REJECTED,
+                )
+            )
+        return qs
 
 class SavedEventViewSet(viewsets.ModelViewSet):
     """
@@ -336,7 +350,14 @@ class EventFeedViewSet(viewsets.ReadOnlyModelViewSet):
 
 
     def get_queryset(self):
-        qs = Event.objects.all()
+        qs = super().get_queryset()
+        qs = qs.exclude(
+            status__in=[
+                EventStatus.DRAFT,
+                EventStatus.PENDING,
+                EventStatus.REJECTED,
+            ]
+        )
 
         user = getattr(self.request, "user", None)
         if user and user.is_authenticated:

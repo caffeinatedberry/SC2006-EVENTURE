@@ -388,7 +388,7 @@ export default function Timeline() {
                   occurrence.occurrenceDate;
               const reminder: boolean = occurrence.reminder_at
                 ? occurrence.reminder_at.includes(
-                    `${occurrence.occurrenceDate} ${occurrence.occurrenceTime}`
+                    `${occurrence.occurrenceDate} ${occurrence.occurrenceTime??"00:00:00"}`
                   )
                 : false;
 
@@ -403,7 +403,7 @@ export default function Timeline() {
               };
 
               const handleSetReminder = (savedEventId: number) => {
-                const datetime = `${occurrence.occurrenceDate} ${occurrence.occurrenceTime}`;
+                const datetime = `${occurrence.occurrenceDate} ${occurrence.occurrenceTime??"00:00:00"}`;
                 setReminderMutation.mutate({
                   savedEventId,
                   datetime,

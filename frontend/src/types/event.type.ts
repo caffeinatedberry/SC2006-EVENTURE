@@ -12,6 +12,7 @@ export type Event = {
   price_type: string;
   ticket_url: string | null;
   organiser: string | null;
+  status: string;
 };
 
 export type EventDetailsProps = {
@@ -30,6 +31,7 @@ export type EventDetailsProps = {
     price_type?: string;
     ticket_url?: string | null;
     organiser?: string | null;
+    organiser_name?: string | null;
   };
   className?: string;
 };
@@ -46,6 +48,8 @@ export type EventApiResponse = {
   price_type: string;
   ticket_url: string | null;
   organiser: string | null;
+  organiser_name: string | null;
+  status: string;
 };
 
 export type EventFeedPage = {

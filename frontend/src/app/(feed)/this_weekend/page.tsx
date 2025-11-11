@@ -34,6 +34,8 @@ async function fetchEventsPage({
     price_type: event.price_type,
     ticket_url: event.ticket_url ?? null,
     organiser: event.organiser ?? null,
+    organiser_name: event.organiser_name ?? null,
+    status: event.status,
   }));
 
   // Extract next page number from the 'next' URL, if it exists
@@ -70,7 +72,7 @@ export default function ThisWeekendEventFeed() {
   });
 
   // flatten the pages into one array
-  const cards = data?.pages.flatMap((p) => p.events) ?? [];
+  const cards = (data?.pages.flatMap((p) => p.events) ?? []);
 
   return (
     <>
