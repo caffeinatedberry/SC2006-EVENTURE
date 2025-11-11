@@ -3,6 +3,7 @@ import Image from "next/image";
 import { toast } from "sonner";
 import SVG from "@/components/SVG";
 import { useApi } from "@/lib/apiAuth";
+import Drawer from "@/components/Drawer";
 import { Oops } from "@/components/ui/Oops";
 import { useSession } from "next-auth/react";
 import { convertDates } from "@/lib/dateRange";
@@ -86,6 +87,7 @@ async function fetchEvents(
           price_type: ev.price_type,
           ticket_url: ev.ticket_url,
           organiser: ev.organiser,
+          organiser_name: ev.organiser_name,
           occurrenceDate,
           occurrenceTime,
         } as SavedEventOccurrence);
@@ -225,7 +227,7 @@ export default function Timeline() {
     mutationFn: async ({
       savedEventId,
       datetime,
-      reminder
+      reminder,
     }: {
       savedEventId: number;
       datetime: string;
@@ -282,15 +284,15 @@ export default function Timeline() {
       }
       // display error toast
       const message = _variables.reminder
-      ? `Unable to cancel reminder`
-      : `Unable to set reminder`;
+        ? `Unable to cancel reminder`
+        : `Unable to set reminder`;
       toast.error(`${message}, ${_err.message.toLowerCase()}`);
     },
     onSuccess: (data, _variables, context: any) => {
       // display success toast
       const message = _variables.reminder
-      ? `Reminder cancelled 🔕`
-      : `Reminder set 🔔`;
+        ? `Reminder cancelled 🔕`
+        : `Reminder set 🔔`;
       toast.success(message);
     },
   });
@@ -388,7 +390,9 @@ export default function Timeline() {
                   occurrence.occurrenceDate;
               const reminder: boolean = occurrence.reminder_at
                 ? occurrence.reminder_at.includes(
-                    `${occurrence.occurrenceDate} ${occurrence.occurrenceTime??"00:00:00"}`
+                    `${occurrence.occurrenceDate} ${
+                      occurrence.occurrenceTime ?? "00:00:00"
+                    }`
                   )
                 : false;
 
@@ -403,7 +407,9 @@ export default function Timeline() {
               };
 
               const handleSetReminder = (savedEventId: number) => {
-                const datetime = `${occurrence.occurrenceDate} ${occurrence.occurrenceTime??"00:00:00"}`;
+                const datetime = `${occurrence.occurrenceDate} ${
+                  occurrence.occurrenceTime ?? "00:00:00"
+                }`;
                 setReminderMutation.mutate({
                   savedEventId,
                   datetime,
@@ -463,14 +469,20 @@ const Card = memo(
     setReminder: () => void;
     isMutating: boolean;
   }) => {
+    const [open, setOpen] = useState(false);
     const {
+      id,
       title,
+      description,
       venue,
       tags,
       media,
+      price_type,
+      ticket_url,
+      organiser,
+      organiser_name,
       occurrenceDate,
       occurrenceTime,
-      originalDates,
       is_removed,
     } = occurrence;
 
@@ -552,6 +564,23 @@ const Card = memo(
                 />
               </div>
             </button>
+            <button
+              className="absolute right-0 top-14 bg-background w-10 h-10 overflow-hidden lg:m-4 not-lg:m-3 rounded-md text-center leading-tight grid items-center justify-items-center border border-neutral-200 dark:border-neutral-700 uppercase"
+              onClick={() => setOpen(true)}
+              aria-label={
+                is_removed ? "Restore saved event" : "Remove saved event"
+              }
+              disabled={isMutating}
+            >
+              <div className="relative h-6 w-6">
+                <SVG
+                  icon={"info"}
+                  className={
+                    "fill-transparent stroke-neutral-500 transition-all duration-150"
+                  }
+                />
+              </div>
+            </button>
           </div>
 
           <h3 className="lg:text-2xl not-lg:text-lg font-semibold text-gray-900 dark:text-white mb-2 line-clamp-2">
@@ -609,6 +638,24 @@ const Card = memo(
             </div>
           )}
         </div>
+        {/* Event Details Drawer - Draggable Component */}
+        <Drawer
+          open={open}
+          setOpen={setOpen}
+          event={{
+            id: id,
+            title: title,
+            description: description,
+            tags: tags,
+            venue: venue,
+            dates: [occurrenceDate],
+            times: [occurrenceTime],
+            price_type: price_type,
+            ticket_url: ticket_url,
+            organiser: organiser,
+            organiser_name: organiser_name,
+          }}
+        />
       </li>
     );
   }

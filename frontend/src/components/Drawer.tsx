@@ -223,7 +223,7 @@ export default function Drawer({
             </div>
             <div className="sticky bottom-0 w-full grid lg:grid-cols-12 px-8 pt-4 pb-14 bg-background border-t border-border">
               <div className="lg:col-span-3 not-lg:hidden" />
-              <div className="lg:col-span-6 grid grid-cols-2 gap-2">
+              <div className="lg:col-span-6 grid grid-cols-[repeat(auto-fit,_minmax(0,_1fr))] gap-2">
                 {event.ticket_url ? (
                   <a
                     href={event.ticket_url}
@@ -239,23 +239,25 @@ export default function Drawer({
                     </div>
                   </a>
                 ) : null}
-                <button
-                  onClick={() => {
-                    setOpen(false); // close drawer
-                    if (typeof onTriggerSave === "function") {
-                      onTriggerSave();
-                    }
-                  }}
-                  className="block w-full text-center border border-border bg-accent text-white hover:opacity-75 selection:opacity-75 active:opacity-75 disabled:opacity-50 disabled:hover:bg-transparent disabled:active:bg-transparent transition-all duration-200 rounded-lg px-4 py-3 font-light"
-                >
-                  <div className="flex items-center justify-center gap-2">
-                    <SVG
-                      icon={"saved"}
-                      className="h-4 w-4 stroke-background dark:stroke-foreground stroke-[1.5]"
-                    />
-                    <span className="leading-none">Save</span>
-                  </div>
-                </button>
+                {onTriggerSave ? (
+                  <button
+                    onClick={() => {
+                      setOpen(false); // close drawer
+                      if (typeof onTriggerSave === "function") {
+                        onTriggerSave();
+                      }
+                    }}
+                    className="block w-full text-center border border-border bg-accent text-white hover:opacity-75 selection:opacity-75 active:opacity-75 disabled:opacity-50 disabled:hover:bg-transparent disabled:active:bg-transparent transition-all duration-200 rounded-lg px-4 py-3 font-light"
+                  >
+                    <div className="flex items-center justify-center gap-2">
+                      <SVG
+                        icon={"saved"}
+                        className="h-4 w-4 stroke-background dark:stroke-foreground stroke-[1.5]"
+                      />
+                      <span className="leading-none">Save</span>
+                    </div>
+                  </button>
+                ) : null}
               </div>
               <div className="lg:col-span-3 not-lg:hidden" />
             </div>

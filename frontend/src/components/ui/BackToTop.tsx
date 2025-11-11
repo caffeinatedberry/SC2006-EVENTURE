@@ -39,7 +39,7 @@ const BackToTopButton = () => {
       initial={{ opacity: 0, y: 0 }}
       animate={{ opacity: isVisible ? 1 : 0, y: isVisible ? 0 : 20 }}
       transition={{ duration: 0.3 }}
-      className="fixed lg:bottom-0 not-lg:bottom-16 lg:right-0 not-lg:right-2 z-50"
+      className="fixed lg:bottom-0 not-lg:bottom-16 lg:right-0 not-lg:right-2 z-40"
     >
       {isVisible && (
         <motion.button
