@@ -31,6 +31,8 @@ This project is developed as part of the SC2006, Software Engineering, module as
   Stores the deliverables for Lab#2 (*Use Case Model, Class Diagram, Sequence Diagrams, Initial Dialog Map*).
 - `lab3/`  
   Stores the deliverables for Lab#3 (*System Architecture Diagram, and all previous deliverables*).
+- `lab4/`  
+  Stores the deliverables for Lab#4 (*Test Case and Testing Results, and Demo Script*).
 - `backend/`  
   **Django REST API backend files.** Handles server-side logic and database management.
   - `accounts/` Handles account management, authentication APIs, and email service.
