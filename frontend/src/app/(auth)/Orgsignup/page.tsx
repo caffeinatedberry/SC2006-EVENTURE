@@ -39,6 +39,8 @@ export default function Signup() {
     // payload to send backend
     const payload = {
       display_name: email.split("@")[0],
+      first_name,
+      last_name,
       email,
       password,
       role: "O",
