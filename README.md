@@ -46,6 +46,7 @@ This project is developed as part of the SC2006, Software Engineering, module as
     - `components/` Reusable UI components (*e.g. header, footer, search input, etc*).
     - `lib/` Utility functions.
     - `styles/` Global and component-specific styling.
+    - `types/` TypeScript type definitions used across components.
   - `public/` Static assets (*e.g. images, icons, fonts, etc*).
 
 
@@ -66,7 +67,7 @@ SCSA Group 5 Members:
 ## System Overview
 
 ### System Architecture
-![System Architecture Diagram for Eventure](lab3/System_Architecture_Diagram.png "System Architecture Diagram")
+![System Architecture Diagram for Eventure](lab4/System_Architecture_Diagram.png "System Architecture Diagram")
 
 ### Tech Stack
 
@@ -96,13 +97,14 @@ cd 2006-SCSA-100
 
 ### 2. Load Environment Variables
 
-Load the required environment variables from `.env` file by copying from the example file:
+Load the required environment variables from the frontend and backend `.env` files by copying from their respective example files below:
 
 ```shell
+cp ./frontend/.env.example ./frontend/.env
 cp ./backend/.env.example ./backend/.env
 ```
 
-Then, replace the placeholders in `./backend/.env`, such as API keys and secrets, with its actual values.
+Then, replace the placeholders in `./frontend/.env` and `./backend/.env`, such as API keys and secrets, with its actual values.
 
 ### 3. Build and Run the Application
 
@@ -128,19 +130,19 @@ docker-compose exec backend python manage.py migrate
 We can then, optionally, verify that all individual functions of the backend are working correctly by running the automated test suite:
 
 ```shell
-# Run all backend unit tests
+# Run the backend unit test suite
 docker-compose exec backend python manage.py test
 ```
 
 If all tests pass, you should see something like this:
 
 ```shell
-Found 9 test(s).
+Found 18 test(s).
 Creating test database for alias 'default'...
 System check identified no issues (0 silenced).
-.........
+..................
 ----------------------------------------------------------------------
-Ran 9 tests in 1.510s
+Ran 18 tests in 3.985s
 
 OK
 Destroying test database for alias 'default'...
