@@ -1,11 +1,11 @@
 "use client";
 import SVG from "./SVG";
-import { useState } from "react";
 import { formatTime } from "@/lib/utils";
 import useMeasure from "react-use-measure";
 import { convertDates } from "@/lib/dateRange";
 import { ReadMore } from "@/components/ReadMore";
 import CloseButton from "@/components/CloseButton";
+import { useEffect, useRef, useState } from "react";
 import { getVenueUrl, Map } from "@/components/ui/Map";
 import { EventDetailsProps } from "@/types/event.type";
 import {
@@ -33,6 +33,39 @@ export default function Drawer({
   // Get height of drawer element
   const [drawerRef, { height }] = useMeasure();
 
+  const scrollYRef = useRef<number | null>(null);
+
+  // Lock background scroll while Drawer is open
+  useEffect(() => {
+    if (!open) return;
+
+    // save scroll position
+    const scrollY = window.scrollY || window.pageYOffset;
+    scrollYRef.current = scrollY;
+
+    // lock body
+    const body = document.body;
+    body.style.position = "fixed";
+    body.style.top = `-${scrollY}px`;
+    body.style.left = "0";
+    body.style.right = "0";
+    body.style.width = "100%";
+
+    return () => {
+      // restore body
+      body.style.position = "";
+      body.style.top = "";
+      body.style.left = "";
+      body.style.right = "";
+      body.style.width = "";
+
+      // restore scroll position
+      const prev = scrollYRef.current ?? 0;
+      window.scrollTo(0, prev);
+      scrollYRef.current = null;
+    };
+  }, [open]);
+
   const handleClose = async () => {
     if (!isProcessing) {
       // disable close function until handleClose completes
@@ -43,9 +76,13 @@ export default function Drawer({
 
       const yStart = typeof y.get() === "number" ? y.get() : 0;
 
-      await animate("#drawer", {
-        y: [yStart, height],
-      });
+      await animate(
+        "#drawer",
+        {
+          y: [yStart, height],
+        },
+        { duration: 0.25 }
+      );
       setOpen(false);
       setIsProcessing(false); // enable close function again
     }
