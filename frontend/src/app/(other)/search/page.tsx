@@ -1,15 +1,21 @@
 "use client";
 import Image from "next/image";
+import { toast } from "sonner";
 import SVG from "@/components/SVG";
 import { useApi } from "@/lib/apiAuth";
 import { Oops } from "@/components/ui/Oops";
+import { useSession } from "next-auth/react";
 import { Loader } from "@/components/ui/Loader";
 import { useEffect, useMemo, useState } from "react";
 import { SearchInput } from "@/components/SearchInput";
-import { useInfiniteQuery } from "@tanstack/react-query";
 import { BackToTopButton } from "@/components/ui/BackToTop";
 import type { Event, EventApiResponse } from "@/types/event.type";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQueryClient,
+} from "@tanstack/react-query";
 
 type PageResult = { events: Event[]; nextPage?: number; count: number };
 
@@ -54,6 +60,7 @@ async function fetchSearchPage({
     price_type: ev.price_type,
     ticket_url: ev.ticket_url ?? null,
     organiser: ev.organiser ?? null,
+    organiser_name: ev.organiser_name ?? null,
   }));
 
   const count = res.data?.count || 0;
@@ -74,6 +81,9 @@ async function fetchSearchPage({
 
 export default function SearchPage() {
   const api = useApi();
+  const queryClient = useQueryClient();
+  const { data: session } = useSession();
+  const userId = session?.user?.id ?? null;
   const sp = useSearchParams();
   const router = useRouter();
   const pathname: string = usePathname();
@@ -123,6 +133,35 @@ export default function SearchPage() {
 
     router.replace(`${pathname}?${params.toString()}`);
   };
+
+  // mutation to save an event
+  const saveMutation = useMutation({
+    mutationFn: async (eventId: number) => {
+      // if not authenticated
+      if (!userId) {
+        router.push("/login");
+        return;
+      }
+      const res = await api(`/saved_events/`, {
+        method: "POST",
+        body: { user: userId, event: eventId },
+      });
+      if (!res.ok) throw new Error(res.error?.detail || `HTTP ${res.status}`);
+      return res.data;
+    },
+    onMutate: async (eventId: number) => {
+      await queryClient.cancelQueries({ queryKey: ["saved_events"] });
+      return { eventId };
+    },
+    onError: (_err: any, eventId: number, _context: any) => {
+      toast.error("⚠️ Failed to save event. Please try again.");
+    },
+    onSuccess: (_data, eventId: number) => {
+      toast.success("Event added to your saved list 💫");
+      queryClient.invalidateQueries({ queryKey: ["saved_events"] });
+      queryClient.invalidateQueries({ queryKey: ["search_results", search] });
+    },
+  });
 
   return (
     <div className="px-4 text-left h-full grid grid-rows-[auto_1fr] gap-6">
@@ -229,7 +268,9 @@ export default function SearchPage() {
                       </a>
                     )}
                     <button
-                      onClick={() => {}}
+                      onClick={() => {
+                        saveMutation.mutate(ev.id);
+                      }}
                       className="block w-full text-center text-white border border-neutral-200 dark:border-neutral-700 bg-accent hover:opacity-75 selection:opacity-75 active:opacity-75 transition-all rounded-lg py-3 mt-4 font-light"
                     >
                       <div className="flex items-center justify-center gap-2">

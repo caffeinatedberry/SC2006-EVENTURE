@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Toaster } from "@/components/ui/Sonner";
 import AuthGuard from "@/components/auth/AuthGuard";
 
 export const metadata: Metadata = {
@@ -10,5 +11,10 @@ export default function SearchLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  return <AuthGuard>{children}</AuthGuard>;
+  return (
+    <>
+      <AuthGuard>{children}</AuthGuard>
+      <Toaster position="top-right" closeButton />
+    </>
+  );
 }
