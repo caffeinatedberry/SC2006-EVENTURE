@@ -20,10 +20,8 @@ function pad(n: number) {
 function escapeICS(text: string | undefined | null) {
   if (!text) return "";
   return String(text)
-    .replace(/\\/g, "\\\\")
     .replace(/;/g, "\\;")
-    .replace(/,/g, "\\,")
-    .replace(/\r\n|\r|\n/g, "\\n");
+    .replace(/,/g, "\\,");
 }
 
 function formatDateForICSDateOnly(d: Date) {
