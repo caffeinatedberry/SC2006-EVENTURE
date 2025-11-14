@@ -3,15 +3,15 @@ import { toast } from "sonner";
 import SVG from "@/components/SVG";
 import { useApi } from "@/lib/apiAuth";
 import { formatDate } from "@/lib/utils";
-import { useRef, useState } from "react";
 import { Oops } from "@/components/ui/Oops";
 import { Label } from "@/components/ui/Label";
+import { Input } from "@/components/ui/Input";
 import { Loader } from "@/components/ui/Loader";
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
 import { signOut, useSession } from "next-auth/react";
 import { AccountResponse } from "@/types/account.type";
 import { ProfileUpdateForm } from "@/components/ProfileUpdateForm";
-
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 async function fetchProfile(
   userId: number | null,
@@ -69,6 +69,9 @@ export default function Profile() {
 const AccountProfile = ({ profile }: { profile: AccountResponse | null }) => {
   if (!profile) return null;
 
+  const api = useApi();
+  const queryClient = useQueryClient();
+
   const [isEditing, setIsEditing] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [avatarClear, setAvatarClear] = useState<boolean | null>(null);
@@ -76,6 +79,9 @@ const AccountProfile = ({ profile }: { profile: AccountResponse | null }) => {
   const [avatarPreview, setAvatarPreview] = useState<string | null>(
     profile.avatar || null
   );
+  const [showDeactivateModal, setShowDeactivateModal] = useState(false);
+  const [confirmText, setConfirmText] = useState("");
+  const scrollYRef = useRef<number | null>(null);
 
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -106,7 +112,88 @@ const AccountProfile = ({ profile }: { profile: AccountResponse | null }) => {
     if (!save) setAvatarPreview(profile.avatar);
     setAvatarFile(null);
     setAvatarClear(null);
-  }
+  };
+
+  const deactivateMutation = useMutation({
+    mutationFn: async () => {
+      const res = await api(`/accounts/${profile.id}/`, { method: "DELETE" });
+      if (!res.ok) {
+        throw new Error(res.error?.detail || `HTTP ${res.status}`);
+      }
+      return res;
+    },
+    onMutate: () => {},
+    onSuccess: async () => {
+      toast.success(
+        "😿 Your account has been deactivated. You will now be signed out. See you again next time!"
+      );
+      // invalidate cached account data
+      queryClient.invalidateQueries({ queryKey: ["account", profile.id] });
+      // sign out and redirect to homepage
+      await signOut({ callbackUrl: "/", redirect: false });
+    },
+    onError: (err: any) => {
+      toast.error(
+        err?.message || "Failed to deactivate account. Please try again."
+      );
+    },
+  });
+
+  const openDeactivateModal = () => {
+    // save scroll position
+    const scrollY = window.scrollY || window.pageYOffset;
+    scrollYRef.current = scrollY;
+
+    // lock body
+    const body = document.body;
+    body.style.position = "fixed";
+    body.style.top = `-${scrollY}px`;
+    body.style.left = "0";
+    body.style.right = "0";
+    body.style.width = "100%";
+
+    setConfirmText("");
+    setShowDeactivateModal(true);
+  };
+
+  const closeDeactivateModal = () => {
+    // restore body
+    const body = document.body;
+    body.style.position = "";
+    body.style.top = "";
+    body.style.left = "";
+    body.style.right = "";
+    body.style.width = "";
+
+    // restore scroll position
+    const prev = scrollYRef.current ?? 0;
+    window.scrollTo(0, prev);
+    scrollYRef.current = null;
+
+    setShowDeactivateModal(false);
+  };
+
+  // handle actual confirm click
+  const handleConfirmDeactivate = async () => {
+    if (confirmText !== profile.display_name) {
+      toast.error("Please type your display name exactly to confirm.");
+      return;
+    }
+    try {
+      await deactivateMutation.mutateAsync();
+      closeDeactivateModal();
+    } catch (_) {}
+  };
+
+  // close on escape key for accessibility
+  useEffect(() => {
+    if (!showDeactivateModal) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeDeactivateModal();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [showDeactivateModal]);
 
   return (
     <>
@@ -228,12 +315,91 @@ const AccountProfile = ({ profile }: { profile: AccountResponse | null }) => {
         )}
 
         <button
-          className="group/btn self-end relative block h-10 w-full rounded-md bg-destructive font-medium text-white duration-150 hover:opacity-75 selection:opacity-75 active:opacity-75 shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:shadow-[0px_1px_0px_0px_#27272a_inset,0px_-1px_0px_0px_#27272a_inset]"
+          className="group/btn self-end relative block h-10 mb-4 w-full rounded-md bg-destructive font-medium text-white duration-150 hover:opacity-75 selection:opacity-75 active:opacity-75 shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:shadow-[0px_1px_0px_0px_#27272a_inset,0px_-1px_0px_0px_#27272a_inset]"
           onClick={() => signOut({ callbackUrl: "/", redirect: false })}
         >
           Log Out →
         </button>
+
+        <button
+          className="group/btn justify-self-center relative block h-10 w-fit font-medium text-accent duration-150 hover:opacity-75 selection:opacity-75 active:opacity-75"
+          onClick={openDeactivateModal}
+        >
+          Deactivate Account
+        </button>
       </div>
+
+      {/* Deactivate modal */}
+      {showDeactivateModal && (
+        <div
+          className="fixed inset-0 z-60 flex items-center justify-center bg-neutral-950/60"
+          onClick={() => closeDeactivateModal()}
+        >
+          <div
+            className="bg-background dark:bg-neutral-800 rounded-2xl max-w-lg w-full p-6 mx-4 grid justify-items-center"
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="deactivate-heading"
+          >
+            <div className="w-10 h-10 mb-4">
+              <SVG icon={"circle-x"} className={"stroke-destructive"} />
+            </div>
+            <h3 id="deactivate-heading" className="text-2xl font-semibold mb-4">
+              Are you sure?
+            </h3>
+            <p className="text-sm mb-8 text-foreground/70">
+              Deactivating will disable your account and you will be signed out. Your account data will be retained. Should you wish for a full deletion, please contact support.
+            </p>
+
+            <div className="w-full mb-8">
+              <Label htmlFor="confirm">
+                To confirm, type your display name:
+              </Label>
+              <Input
+                id="confirm"
+                type="text"
+                value={confirmText}
+                onChange={(e) => setConfirmText(e.target.value)}
+                placeholder={profile.display_name}
+                className="w-full border border-neutral-200 rounded-md px-3 py-2 my-2"
+                autoFocus
+              />
+              <p className="text-xs text-foreground/50">
+                This helps prevent accidental deactivation.
+              </p>
+            </div>
+
+            <div className="w-full flex items-center justify-between gap-4">
+              <button
+                onClick={() => closeDeactivateModal()}
+                className="px-4 py-2 rounded-md border border-neutral-200 bg-transparent duration-150 hover:opacity-75 selection:opacity-75 active:opacity-75 shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:shadow-[0px_1px_0px_0px_#27272a_inset,0px_-1px_0px_0px_#27272a_inset]"
+                disabled={deactivateMutation.isPending}
+              >
+                Cancel
+              </button>
+
+              <button
+                onClick={handleConfirmDeactivate}
+                className="px-4 py-2 rounded-md bg-destructive text-white disabled:opacity-50 duration-150 hover:opacity-75 selection:opacity-75 active:opacity-75 shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:shadow-[0px_1px_0px_0px_#27272a_inset,0px_-1px_0px_0px_#27272a_inset]"
+                disabled={
+                  deactivateMutation.isPending ||
+                  confirmText !== profile.display_name
+                }
+                title={
+                  confirmText !== profile.display_name
+                    ? `Type your display name to confirm`
+                    : "Deactivate account"
+                }
+              >
+                {deactivateMutation.isPending
+                  ? "Deactivating..."
+                  : "Deactivate"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 };
