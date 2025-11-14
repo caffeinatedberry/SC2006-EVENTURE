@@ -101,7 +101,7 @@ class Account(AbstractBaseUser, PermissionsMixin):
 # User Controller, profile & model
 class UserManager(models.Manager):
     def get_queryset(self) -> models.QuerySet:
-        return super().get_queryset().filter(role=Role.USER)
+        return super().get_queryset().filter(role=Role.USER, is_active=True)
 
 
 class UserProfile(models.Model):
@@ -124,7 +124,7 @@ class User(Account):
 # Organiser Controller, profile & model
 class OrganiserManager(models.Manager):
     def get_queryset(self) -> models.QuerySet:
-        return super().get_queryset().filter(role=Role.ORGANISER)
+        return super().get_queryset().filter(role=Role.ORGANISER, is_active=True)
 
 
 class OrganiserProfile(models.Model):
@@ -148,7 +148,7 @@ class Organiser(Account):
 # Admin Controller, profile & model
 class AdminManager(models.Manager):
     def get_queryset(self) -> models.QuerySet:
-        return super().get_queryset().filter(role=Role.ADMIN)
+        return super().get_queryset().filter(role=Role.ADMIN, is_active=True)
 
 
 class Admin(Account):

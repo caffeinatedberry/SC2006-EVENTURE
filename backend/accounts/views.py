@@ -25,6 +25,32 @@ class AccountViewSet(viewsets.ModelViewSet):
     filter_backends = [SearchFilter]
     search_fields = ['display_name', 'email']
 
+    def get_queryset(self):
+        """
+        Return only active accounts.
+        """
+        qs = super().get_queryset()
+        return qs.filter(is_active=True)
+
+    def destroy(self, request, *args, **kwargs):
+        """
+        Soft-delete: mark is_active=False instead of hard deleting.
+
+        Only the account owner or admin can deactivate an account.
+        """
+        instance = self.get_object()
+
+        if request.user != instance and not request.user.is_superuser:
+            return Response(
+                {"detail": "You do not have permission to perform this action."}, 
+                status=status.HTTP_403_FORBIDDEN
+            )
+
+        # soft-delete
+        instance.is_active = False
+        instance.save(update_fields=["is_active"])
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
 
 class RegistrationViewSet(viewsets.ModelViewSet):
     """
