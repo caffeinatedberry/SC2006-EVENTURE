@@ -57,6 +57,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'rest_framework.authtoken',
     'rest_framework_simplejwt',
+    'drf_spectacular',
     # our custom applications
     'api',
     'accounts',
@@ -171,7 +172,9 @@ REST_FRAMEWORK = {
     ),
     # Pagination settings
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
-    'PAGE_SIZE': 10
+    'PAGE_SIZE': 10,
+    # Schema settings
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
 }
 
 
@@ -189,6 +192,14 @@ SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=60),
     # Refresh tokens expire after 1 day(s)
     "REFRESH_TOKEN_LIFETIME": timedelta(days=1),
+}
+
+
+# Schema settings
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'Eventure Backend API',
+    'DESCRIPTION': 'Official documentation for Eventure backend REST API.',
+    'VERSION': '1.0.0',
 }
 
 
