@@ -1,11 +1,14 @@
-<h1 align="center">Eventure</h1>
+<h1 align="center">
+<b>Eventure</b><br/>
+<p style="font-size:16px;font-weight:normal;">The Easiest Way to Discover Events!</p>
+</h1>
 
 <div align="center">
 <p>NTU AY2025/26 Semester 1 | 2006-SCSA-100 Group Project</p>
 
 [![Use Case Diagram Badge](https://img.shields.io/badge/Use%20Case%20Diagram-D5E8D4?style=for-the-badge&logo=opsgenie&logoColor=FFFFFF&logoSize=auto&labelColor=222222)](https://github.com/softwarelab3/2006-SCSA-100/blob/main/lab3/Use_Case_Diagram.jpg "Use Case Diagram")
 &nbsp;
-[![Class Diagram Badge](https://img.shields.io/badge/Class%20Diagram-F8CECC?style=for-the-badge&logo=diagramsdotnet&logoColor=FFFFFF&logoSize=auto&labelColor=222222)](https://github.com/softwarelab3/2006-SCSA-100/blob/main/lab3/Class_Diagram.png "Class Diagram")
+[![Class Diagram Badge](https://img.shields.io/badge/Class%20Diagram-F8CECC?style=for-the-badge&logo=diagramsdotnet&logoColor=FFFFFF&logoSize=auto&labelColor=222222)](https://github.com/softwarelab3/2006-SCSA-100/blob/main/lab5/Class_Diagram.png "Class Diagram")
 &nbsp;
 [![Sequence Diagrams Badge](https://img.shields.io/badge/Sequence%20Diagrams-FFF6B6?style=for-the-badge&logo=miro&logoSize=auto&labelColor=222222)](https://github.com/softwarelab3/2006-SCSA-100/blob/main/lab3/sequence_diagrams/Sequence_Diagram-AuthFlow.jpg "Sequence Diagrams")
 
@@ -15,6 +18,7 @@
 <p align="center">
 <a href="#introduction">Introduction</a> &nbsp;&bull;&nbsp;
 <a href="#project-structure">Project Structure</a> &nbsp;&bull;&nbsp;
+<a href="#system-overview">System Overview</a> &nbsp;&bull;&nbsp;
 <a href="#team-members">Team Members</a> &nbsp;&bull;&nbsp;
 <a href="#getting-started">Getting Started</a>
 </p>
@@ -22,6 +26,18 @@
 
 ## Introduction
 This project is developed as part of the SC2006, Software Engineering, module assignment at Nanyang Technological University, Singapore. 
+
+***Eventure*** is a web application, built for both desktop and mobile, that **simplifies event discovery in Singapore** through an **interactive, swipe-based interface**. 
+
+The platform aggregates event listings from sources like *Ticketmaster* while **empowering small local organisers to create and promote their own events**. Built with software engineering best practices in mind, ***Eventure*** supports Singapore's Smart Nation initiative by enhancing community engagement and enabling digital transformation for local SMEs.
+
+![App Showcase 01](lab5/Showcase01.png)
+![App Showcase 02](lab5/Showcase02.png)
+![App Showcase 03](lab5/Showcase03.png)
+
+### [🔗 Watch our App Demo here!](https://youtu.be/Yu_0OTZsZuc)
+
+[![Watch the video](https://img.youtube.com/vi/Yu_0OTZsZuc/maxresdefault.jpg)](https://youtu.be/Yu_0OTZsZuc)
 
 
 ## Project Structure
