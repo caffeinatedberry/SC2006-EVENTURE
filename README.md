@@ -1,6 +1,6 @@
 <h1 align="center">
 <b>Eventure</b><br/>
-<p style="font-size:16px;font-weight:normal;">The Easiest Way to Discover Events!</p>
+<p style="font-size:16px;font-weight:normal;">✨The Easiest Way to Discover Events!✨</p>
 </h1>
 
 <div align="center">
