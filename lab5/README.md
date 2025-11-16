@@ -6,7 +6,8 @@ An index to all of our project's documentation.
 
 * [README (Project Overview)](https://github.com/softwarelab3/2006-SCSA-100)
 * [Application Links](https://github.com/softwarelab3/2006-SCSA-100/tree/main?tab=readme-ov-file#7-accessing-the-applications) (*requires running app*)
-* Software Requirements Specification (SRS)
+* [Software Requirements Specification (SRS)](https://github.com/softwarelab3/2006-SCSA-100/blob/main/lab5/SRS_SCSA_Group-5.pdf)
+* [Demo Video](./Demo_Video.mp4)
 
 
 ## 📂 LAB Deliverables
@@ -33,7 +34,3 @@ An index to all of our project's documentation.
 * [Getting Started / Local Setup](https://github.com/softwarelab3/2006-SCSA-100/tree/main?tab=readme-ov-file#getting-started)
 * [Backend API Documentation (OpenAPI / Swagger UI)](http://localhost:8000/api/docs/) (*requires running app*)
 * [Software Testing Documentation](https://github.com/softwarelab3/2006-SCSA-100/blob/main/lab4/LAB4_Deliverables.pdf)
-
-
-## 💻 Demo Video
-<video src="Demo_Video.mp4"></video>
