@@ -34,3 +34,9 @@ An index to all of our project's documentation.
 * [Getting Started / Local Setup](https://github.com/softwarelab3/2006-SCSA-100/tree/main?tab=readme-ov-file#getting-started)
 * [Backend API Documentation (OpenAPI / Swagger UI)](http://localhost:8000/api/docs/) (*requires running app*)
 * [Software Testing Documentation](https://github.com/softwarelab3/2006-SCSA-100/blob/main/lab4/LAB4_Deliverables.pdf)
+
+
+## 💻 Demo Video
+<video src="Demo_Video.mp4"></video>
+
+* [https://youtu.be/Yu_0OTZsZuc]
