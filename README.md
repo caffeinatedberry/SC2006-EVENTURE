@@ -33,12 +33,15 @@ This project is developed as part of the SC2006, Software Engineering, module as
   Stores the deliverables for Lab#3 (*System Architecture Diagram, and all previous deliverables*).
 - `lab4/`  
   Stores the deliverables for Lab#4 (*Test Case and Testing Results, and Demo Script*).
+- `lab5/`  
+  Stores the deliverables for Lab#5 (*Software Requirements Specifications (SRS), Meeting Minutes, Demo Video, Index File, etc*).
 - `backend/`  
   **Django REST API backend files.** Handles server-side logic and database management.
   - `accounts/` Handles account management, authentication APIs, and email service.
   - `api/` Handles generic application logic and APIs (*e.g. endpoint to trigger fetching of data from TicketMaster API*), and contains dummy data for testing.
   - `config/` Main Django project configuration and URL routing.
   - `event/` Handles event management and user-event interaction (*e.g. save/dismiss event*) APIs.
+  - `notifications/` Handles notification management APIs.
 - `frontend/`  
   **Next.js web application frontend files.** Handles client-side UI and user interaction.
   - `src/`
@@ -184,6 +187,9 @@ Once all the containers are up and running, you will be able to access the vario
 
   - **Django Admin Site**: http://localhost:8000/admin/  
         Admin interface for us to quickly and easily manage model data (*e.g. add new user, change user's email address*). To log in, use the superuser credentials as detailed above, [here](#4-load-initial-data).
+
+  - **API Documentation**: http://localhost:8000/api/docs/  
+        Auto-generated interactive OpenAPI 3.0 documentation using Swagger UI for exploring and testing all available API endpoints.
 
 - **Database (*PostgreSQL*) for pgAdmin**: `localhost:5432`  
     Credentials for establishing a connection are defined in the `docker-compose.yml` file under the `db` service.
